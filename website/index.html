@@ -382,6 +382,33 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .view{display:none}.view.on{display:block;animation:fade .45s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .sample{font-size:13px;color:var(--mute);margin-top:14px}
+/* cinematic first fold */
+.hero{margin:8px max(10px,1.6vw) 0;padding:0;background:none;border-radius:0;text-align:left}
+.hero .stage{max-width:none;margin:0;padding:0}
+.hero .frame{aspect-ratio:auto;height:calc(100svh - 130px);min-height:620px;max-height:900px;border-radius:clamp(24px,3vw,40px)}
+.hero .frame::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgb(6 14 32/.88) 0%,rgb(6 14 32/.6) 38%,rgb(6 14 32/0) 68%)}
+.hero .wrap{position:absolute;z-index:3;left:clamp(28px,5vw,80px);top:50%;transform:translateY(-50%);max-width:620px;margin:0;padding:0;color:#fff}
+.hero .lbl{display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:rgb(255 255 255/.82);margin-bottom:22px}
+.hero .lbl i{width:8px;height:8px;border-radius:50%;background:#ff4146;box-shadow:0 0 0 5px rgb(255 65 70/.22)}
+.hero h1{font-size:clamp(44px,5.6vw,82px);line-height:.98;letter-spacing:-.045em;font-weight:600;color:#fff}
+.hero .sub{color:rgb(255 255 255/.8);font-size:clamp(17px,1.5vw,20px);max-width:32ch;margin-top:20px}
+.hero .search{position:static;margin-top:32px;max-width:560px}
+.hero .search .sbox{border:0;box-shadow:0 20px 50px -20px rgb(0 0 0/.6)}
+.hero .stat3,.hero .f1{display:none}
+.hero .f2{right:clamp(24px,4vw,60px);top:22%}
+.hero .ctrls{position:absolute;right:clamp(24px,4vw,60px);bottom:24px;margin:0;z-index:3}
+.hero .ctrls button{background:rgb(255 255 255/.18);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero .ex{position:absolute;left:-9999px}
+.hero .ctaRow{position:absolute;z-index:3;left:clamp(28px,5vw,80px);bottom:28px;margin:0;justify-content:flex-start}
+.hero .ctaRow .pill{background:#fff;color:#0a1224}
+.hero .ctaRow .pill.ghost{background:rgb(255 255 255/.14);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero .cap{left:auto;right:clamp(24px,4vw,60px);bottom:84px;z-index:2}
+@media(max-width:760px){
+.hero .frame{height:auto;min-height:0;max-height:none;aspect-ratio:9/16}
+.hero .frame::before{background:linear-gradient(180deg,rgb(6 14 32/.85),rgb(6 14 32/.35) 70%,rgb(6 14 32/.2))}
+.hero .wrap{top:36px;transform:none;left:20px;right:20px}
+.hero .f2,.hero .ctrls,.hero .cap{display:none}
+.hero .ctaRow{left:20px;right:20px;bottom:20px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ecosystem v3 */
@@ -554,12 +581,17 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- HOME -->
 <section class="view" id="v-home">
   <div class="hero">
-    <div class="wrap">
-      <h1>CII AI</h1>
-      <p class="sub">Your AI business assistant, built on 130 years of CII research, policy work and member network.</p>
-    </div>
     <div class="stage">
       <div class="frame" id="frame">
+        <div id="scenes"></div>
+        <div class="float f1" id="fl1"></div>
+        <div class="float f2" id="fl2"></div>
+        <div class="stat3" id="fl3"></div>
+        <div class="cap" id="cap"></div>
+        <div class="wrap">
+          <div class="lbl"><i></i>CII AI · for Indian business</div>
+          <h1>Ask CII anything.<br>Act on it today.</h1>
+          <p class="sub">CII AI turns 130 years of CII research, policy work and member network into answers for your business.</p>
         <form class="search" id="heroForm" role="search">
           <div class="sbox">
             <label for="heroQ" class="small" style="position:absolute;left:-9999px">Describe what you need</label>
@@ -569,19 +601,15 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
             <button class="go" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </form>
-        <div id="scenes"></div>
-        <div class="float f1" id="fl1"></div>
-        <div class="float f2" id="fl2"></div>
-        <div class="stat3" id="fl3"></div>
-        <div class="cap" id="cap"></div>
-      </div>
-      <div class="ctrls">
+        </div>
+        <div class="ctrls">
         <button id="prev" aria-label="Previous picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
         <button id="pause" aria-label="Pause the example questions and pictures"><svg viewBox="0 0 24 24" fill="currentColor" id="pauseIc"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>
         <button id="next" aria-label="Next picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
+        <div class="ctaRow"><button class="pill" id="relBtn">How is CII AI relevant to me?</button><a class="pill ghost" href="#ecosystem">See where answers come from</a></div>
+      </div>
       <p class="ex" id="exCount" aria-live="polite"></p>
-      <div class="ctaRow"><button class="pill" id="relBtn">How is CII AI relevant to me?</button><a class="pill ghost" href="#ecosystem">See where answers come from</a></div>
     </div>
   </div>
 
