@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { Lock, GripVertical, AlertTriangle, ShieldCheck, Server, Cloud } from 'lucide-react'
+import { Lock, GripVertical, AlertTriangle, ShieldCheck, Server, Cloud, Check } from 'lucide-react'
+import { readBots, saveBots, type CustomBot } from '../ui/BotBuilder'
 import { NumberRoll, rise, stagger, spring, ease } from '../ui/kit'
 
 const MODELS = [
@@ -49,6 +50,8 @@ export default function Control() {
             </motion.div>
           ))}
         </motion.div>
+
+        <BotQueue />
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 16 }}>
           <motion.div variants={rise} className="card card-pad" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -120,5 +123,44 @@ export default function Control() {
         <div className="meta" style={{ marginTop: 16 }}>The full admin (companies, seats, plans, Insights, prompts, consent) follows the current portal and will be added here.</div>
       </motion.div>
     </div>
+  )
+}
+
+/* Community bots wait here until CII approves them for the Library, and then for the public */
+function BotQueue() {
+  const seed: CustomBot[] = [
+    { id: 'q1', name: 'GeM Seller Onboarding', goal: 'Gets an MSME listed and bidding on GeM in a week.', style: 'Step-by-step guide', inputs: ['PDF'], share: 'community', hue: '#f29900', status: 'pending', by: 'A member in Pune' },
+    { id: 'q2', name: 'Textile Export Pricing', goal: 'Works out landed price and margin for garment exports to the EU and UK.', style: 'Quick answers', inputs: ['PDF', 'Word'], share: 'community', hue: '#7b4bc4', status: 'pending', by: 'CII Textiles Council' },
+  ]
+  const [items, setItems] = useState<(CustomBot & { verdict?: 'members' | 'public' | 'no' })[]>(() => [...readBots().filter(b => b.status === 'pending'), ...seed])
+  const decide = (id: string, v: 'members' | 'public' | 'no') => {
+    setItems(x => x.map(b => (b.id === id ? { ...b, verdict: v } : b)))
+    if (v !== 'no') saveBots(readBots().map(b => (b.id === id ? { ...b, status: 'approved' } : b)))
+  }
+  return (
+    <motion.div variants={rise} className="card card-pad" style={{ marginBottom: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+        <div style={{ flex: 1 }}><div className="h3">Community bots waiting for review</div><div className="meta">Members built these. Approve for members, or feature them publicly.</div></div>
+        <span className="chip amber">{items.filter(b => !b.verdict).length} pending</span>
+      </div>
+      {items.map((b, i) => (
+        <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+          <span style={{ width: 36, height: 36, borderRadius: '46% 54% 50% 50% / 52% 48% 52% 48%', background: b.hue, position: 'relative', flex: 'none' }}>{[0.34, 0.6].map((x, k) => <span key={k} style={{ position: 'absolute', left: `${x * 100}%`, top: '36%', width: 3.5, height: 5.5, borderRadius: 3, background: '#fff' }} />)}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 500 }}>{b.name} <span className="muted" style={{ fontWeight: 400, fontSize: 12.5 }}>· by {b.by} · {b.style}</span></div>
+            <div className="muted" style={{ fontSize: 12.5 }}>{b.goal} Accepts: {b.inputs.join(', ')}.</div>
+          </div>
+          {b.verdict ? (
+            <span className={'chip ' + (b.verdict === 'no' ? 'line' : 'green')}>{b.verdict === 'no' ? 'Sent back with notes' : b.verdict === 'public' ? <><Check size={12} /> Approved and featured publicly</> : <><Check size={12} /> Approved for members</>}</span>
+          ) : (
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button className="btn ghost sm" onClick={() => decide(b.id, 'no')}>Send back</button>
+              <button className="btn ghost sm" onClick={() => decide(b.id, 'members')}>Approve for members</button>
+              <button className="btn primary sm" onClick={() => decide(b.id, 'public')}>Approve and feature</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </motion.div>
   )
 }

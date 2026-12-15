@@ -8,6 +8,7 @@ import KnowledgeGraph from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood } from '../ui/Orb'
 import FlowBar from '../ui/FlowBar'
 import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
+import { advisor, ABOUT, saveMine, type AdvisorId } from '../ui/advisors'
 import ReadyMap from './ReadyMap'
 import { HsPicker, SearchChips } from '../ui/Pickers'
 import { SUGGEST, SECTORS, AREAS, NETWORKING, hsFind } from '../ui/profileOptions'
@@ -215,6 +216,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
     const id = setInterval(() => { n += 3; setDraft(text.slice(0, n)); if (n >= text.length) { clearInterval(id); setListening(false) } }, 40)
   }
   const att = useAttachments()
+  const [recs, setRecs] = useState<AdvisorId[]>(['niti', 'setu'])
   const [voice, setVoice] = useState(false)
   const VOICE: VoiceLine[] = [
     { who: 'ai', t: "I'm listening, Rakesh. Tell me where you sell today, and where you want to sell next." },
@@ -340,8 +342,23 @@ function Flow({ go }: { go: (r: Route) => void }) {
         ].map(([k, v]) => (
           <div key={k} style={{ display: 'flex', gap: 14 }}><div className="meta" style={{ width: 80, paddingTop: 2 }}>{k}</div><div style={{ flex: 1, fontWeight: 500 }}>{v}</div></div>
         ))}
+        <div style={{ borderTop: '1px solid var(--line-2)', paddingTop: 14, marginTop: 2 }}>
+          <div style={{ fontWeight: 500, marginBottom: 2 }}>Two advisors I recommend for you</div>
+          <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>I can do everything they do. They each go deep on one job, in their own chat. Add more any time from the Library.</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
+            {(['niti', 'setu'] as AdvisorId[]).map(id => { const ad = advisor(id), on = recs.includes(id); return (
+              <button key={id} onClick={() => setRecs(r => (on ? r.filter(x => x !== id) : [...r, id]))} style={{ textAlign: 'left', padding: 14, borderRadius: 14, border: '1px solid ' + (on ? 'var(--cii)' : 'var(--line)'), background: on ? '#f4f7fc' : '#fff', display: 'flex', flexDirection: 'column', gap: 8, position: 'relative' }}>
+                <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><AdvisorIcon id={id} size={34} /><span><span style={{ display: 'block', fontWeight: 500 }}>{ad.name}</span><span className="muted" style={{ fontSize: 12 }}>{ad.role}</span></span></span>
+                <span style={{ fontSize: 12.5, lineHeight: 1.45 }}><b style={{ fontWeight: 500 }}>Goal: </b>{ABOUT[id].goal}</span>
+                <span style={{ fontSize: 12.5, lineHeight: 1.45, color: 'var(--ink-2)' }}><b style={{ fontWeight: 500 }}>How it works: </b>{ABOUT[id].experience}</span>
+                <span style={{ fontSize: 12, color: 'var(--mute)' }}>Why you: {id === 'niti' ? 'the new BIS order covers your flanges' : 'you want buyers in Germany'}</span>
+                <span style={{ position: 'absolute', right: 12, top: 12, width: 20, height: 20, borderRadius: 6, background: on ? 'var(--cii)' : '#fff', border: '1.5px solid ' + (on ? 'var(--cii)' : 'var(--line)'), display: 'grid', placeItems: 'center' }}>{on && <Check size={12} color="#fff" />}</span>
+              </button>
+            ) })}
+          </div>
+        </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-          <button className="btn primary" onClick={() => setMap(true)}>Build my CII <ArrowRight size={14} /></button>
+          <button className="btn primary" onClick={() => { saveMine(recs); setMap(true) }}>Build my CII <ArrowRight size={14} /></button>
           <span className="meta" style={{ alignSelf: 'center' }}>You can change any of this later</span>
         </div>
       </motion.div>
@@ -565,7 +582,7 @@ function ToolsWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOth
 function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: () => void }) {
   const a = readAuth()
   const HEAD = "Hi Rakesh. I'm CII AI."
-  const TAG = 'Your business co-pilot from CII. Answers, buyers, tenders and policy, for your business.'
+  const TAG = 'I can do everything the specialist advisors do. They each go deep on one job; I give you the general focus, for your business.'
   const [n, setN] = useState(0)
   const [phase, setPhase] = useState(0) // 0 typing, 1 tagline, 2 cards, 3 ask
   const [why, setWhy] = useState(false)
@@ -582,12 +599,12 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
         <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }} style={{ width: 132, margin: '0 auto' }}>
           <Orb mood={phase === 0 ? 'responding' : phase < 3 ? 'listening' : 'idle'} particles={1600} label="CII AI" />
         </motion.div>
-        <h1 aria-label={HEAD} style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 'clamp(34px, 4.4vw, 52px)', letterSpacing: '-0.02em', lineHeight: 1.1, margin: '26px 0 0', minHeight: '1.1em' }}>
-          <span aria-hidden>{HEAD.slice(0, n)}</span>
+        <h1 aria-label={HEAD} style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 'clamp(34px, 4.4vw, 52px)', letterSpacing: '-0.02em', lineHeight: 1.1, margin: '26px 0 0', minHeight: '1.1em' }}>
+          <span aria-hidden className="gtext">{HEAD.slice(0, n)}</span>
           {n < HEAD.length && <motion.span aria-hidden animate={{ opacity: [1, 1, 0, 0] }} transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
             style={{ display: 'inline-block', width: '0.42em', height: '0.9em', background: 'var(--ink)', marginLeft: 6, verticalAlign: '-0.08em' }} />}
         </h1>
-        <p style={{ fontFamily: 'var(--serif)', fontSize: 19, color: 'var(--mute)', margin: '14px auto 0', maxWidth: 560, minHeight: '3em', lineHeight: 1.5 }}>
+        <p style={{ fontFamily: 'var(--display)', fontSize: 19, color: 'var(--mute)', margin: '14px auto 0', maxWidth: 560, minHeight: '3em', lineHeight: 1.5 }}>
           {phase >= 1 && words.map((w, i) => (
             <motion.span key={i} initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ delay: i * 0.05, duration: 0.4 }}>{w} </motion.span>
           ))}
@@ -600,7 +617,7 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
         <AnimatePresence>
           {phase >= 2 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 22, letterSpacing: '-0.01em' }}>To do this well, I need two minutes with you.</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 22, letterSpacing: '-0.01em' }}>To do this well, I need two minutes with you.</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
                 <button className="btn primary" style={{ height: 42, borderRadius: 12, padding: '0 18px' }} onClick={() => onChoose("Let's chat")}><Sparkles size={14} /> Let's chat</button>
                 <button className="btn ghost" style={{ height: 42, borderRadius: 12, padding: '0 18px' }} onClick={() => onChoose("I'd rather fill a form")}><ListChecks size={14} /> Fill a form instead</button>
@@ -626,7 +643,7 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
                     className="card" style={{ position: 'relative', padding: '22px 18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, boxShadow: 'none' }}>
                     <span className="meta" style={{ position: 'absolute', left: 12, top: 10, fontSize: 10 }}>{String(i + 1).padStart(2, '0')}</span>
                     <span style={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}><c.icon size={17} strokeWidth={1.5} /></span>
-                    <span style={{ fontFamily: 'var(--serif)', fontSize: 19, letterSpacing: '-0.01em' }}>{c.t}</span>
+                    <span style={{ fontFamily: 'var(--display)', fontSize: 19, letterSpacing: '-0.01em' }}>{c.t}</span>
                     <span className="muted" style={{ fontSize: 12.5, lineHeight: 1.5, maxWidth: 220 }}>{c.d}</span>
                   </motion.div>
                 ))}

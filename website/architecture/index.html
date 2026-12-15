@@ -7,24 +7,30 @@
 <meta name="description" content="An interactive system architecture diagram for the CII AI app, running in CII's own AWS account in Mumbai. Click any component to read what it does, the tech picked and why; play animated flows for asking a question, ingesting content, long-chat summaries and sign-in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="only light">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1214);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#4c5560,#9fb0b6);--rule:light-dark(#dfe3e8,#26343a);--card:light-dark(#f6f8fa,#121d21);
---hero:light-dark(#0b5d63,#083f44);--hl:light-dark(#e8590c,#ff8a3d);--line:light-dark(#8a939c,#6e7f86);
---blue-f:light-dark(#c2e5ff,#123248);--blue-s:light-dark(#3dadff,#4fb4ff);
---vio-f:light-dark(#dcccff,#2a2148);--vio-s:light-dark(#9747ff,#b085ff);
---teal-f:light-dark(#c6faf6,#0f3634);--teal-s:light-dark(#2ec7bb,#3fd6ca);
---yel-f:light-dark(#ffecbd,#3a2f12);--yel-s:light-dark(#ffc943,#f0b92e);
---grn-f:light-dark(#cdf4d3,#123a1c);--grn-s:light-dark(#66d575,#5ccb6b);
---pink-f:light-dark(#ffc2ec,#3e1631);--pink-s:light-dark(#ff24bd,#ff5cce);
---org-f:light-dark(#ffd9b3,#3d2614);--org-s:light-dark(#ff9e42,#ffa553);
---gray-f:light-dark(#e6e6e6,#262b2e);--gray-s:light-dark(#b3b3b3,#7d878c);
---wht-f:light-dark(#ffffff,#162024);--wht-s:light-dark(#b3b3b3,#5f6d73);
---zone:light-dark(#f4f8fb,#0f191c);--zone-s:light-dark(#cfd8df,#2b3b41)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;
+--bg:#ffffff;--ink:#0a0a0a;--ink2:#3f3f46;--mut:#71717a;--faint:#a1a1aa;--rule:#dde3ea;--line2:#e9eef4;--card:#ffffff;--soft:#f3f2ef;--soft2:#e9e7e2;--side:#f7f6f3;
+--navy:#0b3d91;--blue2:#3b6cf6;--red:#d71f26;
+--hero:#0b3d91;--hl:#3b6cf6;--line:#a1a1aa;
+--gemini:linear-gradient(74deg,#0b3d91 0,#3b6cf6 14%,#d71f26 28%,#3b6cf6 42%,#0b3d91 56%,#141414 75%,#141414 100%);
+--grad:linear-gradient(90deg,#0b3d91,#3b6cf6,#d71f26);
+--mono:"JetBrains Mono",ui-monospace,monospace;
+--shadow:0 1px 2px rgb(10 10 10/.04),0 4px 16px rgb(10 10 10/.05);
+--blue-f:#eef3fc;--blue-s:#0b3d91;
+--vio-f:#f1effd;--vio-s:#6d5ae6;
+--teal-f:#ebf6f5;--teal-s:#0f8b80;
+--yel-f:#fbf6ea;--yel-s:#b7861f;
+--grn-f:#edf6ef;--grn-s:#2f9e55;
+--pink-f:#fdeef0;--pink-s:#d71f26;
+--org-f:#fff3ea;--org-s:#d9772b;
+--gray-f:#f3f2ef;--gray-s:#a1a1aa;
+--wht-f:#ffffff;--wht-s:#c9d1da;
+--zone:#f7f6f3;--zone-s:#e3e0d9}
+html{background:#fff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Google Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .wrap{max-width:1400px;margin:0 auto;padding:0 20px}
 .topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 22px;font-size:15px}
@@ -72,7 +78,7 @@ aside#panel.open{display:block}
 #panel h3{font-size:14px;margin:14px 0 4px;color:var(--mut);font-weight:700}
 #panel ul{margin:0;padding-left:18px}#panel li{margin:3px 0;font-size:15px}
 #panel p{margin:0;font-size:15px}
-#panel .chk{background:light-dark(#fff3cd,#3a2f12);border-radius:6px;padding:0 4px}
+#panel .chk{background:#fff3cd;border-radius:6px;padding:0 4px}
 #panel .x{position:sticky;float:right;top:0;margin:-6px -6px 0 8px;min-height:40px;background:var(--bg)}
 #panel .empty{color:var(--mut)}
 #panel .plain{font-size:16.5px;line-height:1.5;margin:4px 0 6px}
@@ -86,7 +92,7 @@ aside#panel.open{display:block}
 .cols i{width:12px;height:12px;border-radius:3px;flex:none;border:1.5px solid}
 .src{font-size:13px;color:var(--mut);padding:0 0 30px}
 /* svg */
-svg text{fill:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif}
+svg text{fill:var(--ink);font-family:"Google Sans",system-ui,sans-serif}
 .zone rect{fill:var(--zone);stroke:var(--zone-s);stroke-width:1.5}
 .zone.sub rect{fill:none;stroke-dasharray:5 4}
 .zone text{font-size:14px;font-weight:700;fill:var(--mut);paint-order:stroke;stroke:var(--zone);stroke-width:5px;stroke-linejoin:round}
@@ -133,13 +139,145 @@ svg.zdim .zone.zon rect{stroke:var(--hl);stroke-width:3}
 @media(max-width:860px){.pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.pts{grid-template-columns:minmax(0,1fr)}.pt b{font-size:19px}#cap{grid-template-columns:minmax(0,1fr)}#cap .ctl{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.edge.on path{animation:none}#stream .cur{animation:none}.node,.edge{transition:none}}
+
+/* ===== CII AI design family (matches / and /app) ===== */
+body{font-family:"Google Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink)}
+::selection{background:#dbe4ff}
+.wrap{max-width:1240px;padding-inline:max(16px,4vw)}
+.wrap.wide{max-width:1480px}
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,#fff 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line2)}
+.hbar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.bmk{font-family:"Google Sans",system-ui,sans-serif;font-weight:600;font-size:14px;font-style:italic;letter-spacing:-.01em;border:1.5px solid var(--ink);border-radius:7px;padding:1px 7px;line-height:1.3}
+.bnm{font-weight:500;font-size:20px;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:7px}
+.brand span{color:var(--mut);font-weight:500;font-size:13px;border-left:1px solid var(--rule);padding-left:10px;margin-left:2px}
+.ldot{width:7px;height:7px;border-radius:50%;background:conic-gradient(#3b6cf6,#8b5cf6,#d71f26,#f59e0b,#3b6cf6);box-shadow:0 0 10px rgb(139 92 246/.55);animation:spin 2.4s linear infinite;display:inline-block;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hnav{display:flex;gap:4px;align-items:center}
+.hnav a{text-decoration:none;font-size:15px;padding:10px 12px;border-radius:10px;color:var(--mut)}
+.hnav a:hover,.hnav a[aria-current=page]{color:var(--ink);background:var(--soft)}
+.hnav a.pill{background:var(--grad);color:#fff;font-weight:600;border-radius:12px;padding:10px 18px}
+.hnav a.pill:hover{filter:brightness(1.08);background:var(--grad)}
+@media(max-width:900px){.hnav a.opt{display:none}.brand span{display:none}}
+.gtext{background:var(--gemini);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gshift 8s ease-in-out infinite alternate}
+@keyframes gshift{from{background-position:0% 50%}to{background-position:40% 50%}}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--mut);margin:0 0 14px;display:flex;align-items:center;gap:8px;letter-spacing:0}
+/* hero */
+section.hero{margin:8px max(10px,1.6vw) 0;border-radius:clamp(24px,3vw,44px);background:linear-gradient(180deg,var(--side) 0%,#fff 100%);padding:clamp(40px,6vw,80px) 0 clamp(28px,4vw,48px);color:var(--ink)}
+.hero h1{font-size:clamp(46px,7.6vw,96px);font-weight:500;letter-spacing:-.04em;line-height:1.02;padding-bottom:.06em;margin:0 0 16px}
+.hero .lede{font-size:clamp(17px,1.5vw,20px);color:var(--mut);max-width:60ch;margin:0 0 clamp(28px,4vw,44px)}
+.hero .lede b{color:var(--ink);font-weight:500}
+.pts{gap:14px}
+.pt{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:22px 20px 20px;transition:box-shadow .25s,transform .25s;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.pt:nth-child(2){animation-delay:.07s}.pt:nth-child(3){animation-delay:.14s}.pt:nth-child(4){animation-delay:.21s}
+.pt:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.pt svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--soft);stroke:var(--navy);margin-bottom:16px}
+.pt:nth-child(2) svg{stroke:var(--blue2)}.pt:nth-child(3) svg{stroke:var(--red);background:#fdeef0}.pt:nth-child(4) svg{stroke:var(--ink)}
+.pt b{font-size:19px;font-weight:500;letter-spacing:-.015em;margin-bottom:8px}
+.pt p{color:var(--mut);font-size:14.5px}
+.pt a{color:var(--navy)}
+.hero .foot{color:var(--mut);font-size:14px;margin-top:20px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mtag{font-family:var(--mono);font-size:11px;background:#dfe8f8;color:var(--navy);padding:3px 8px;border-radius:6px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* section head + controls */
+.secthead{padding:clamp(48px,7vw,96px) 0 4px;text-align:center}
+.secthead .eyebrow{justify-content:center}
+.secthead h2,.list h2{font-size:clamp(30px,3.6vw,44px);font-weight:500;letter-spacing:-.035em;line-height:1.06;margin:0}
+.bar{justify-content:center;gap:12px 14px;padding:24px 0 18px}
+.grp{background:var(--soft);border-radius:14px;padding:4px;gap:2px}
+.grp>span{font-family:var(--mono);font-size:11px;color:var(--mut);padding:0 8px 0 10px;margin:0}
+button{font-family:"Google Sans",system-ui,sans-serif;font-size:14.5px;min-height:38px;padding:6px 14px;border-radius:10px;border:0;background:transparent;color:var(--ink2);transition:background .2s,color .2s,box-shadow .2s}
+button:hover{background:rgb(255 255 255/.7);border-color:transparent}
+button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgb(10 10 10/.08),0 2px 8px rgb(10 10 10/.06)}
+#flows button[aria-pressed=true]{background:var(--ink);color:#fff}
+.flowbtn{font-weight:500}
+button:focus-visible,.node:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+#gsel{font-size:14px}#gsel b{color:var(--navy)}#gsel button{background:#fff;border:1px solid var(--rule)}
+/* caption */
+#cap{background:color-mix(in srgb,#fff 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--rule);border-radius:18px;box-shadow:0 12px 32px -14px rgb(10 18 36/.22);top:72px;overflow:hidden}
+#cap::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--grad)}
+#cap{position:sticky}
+#cap .n{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--navy)}
+#cap .t{font-size:17px;color:var(--ink)}
+#cap .ctl button{background:var(--soft);min-width:40px}
+#cap .ctl button:hover{background:var(--soft2)}
+#stream{border-left:0;background:var(--side);border-radius:12px;padding:12px 14px;position:relative}
+#stream::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--grad)}
+#stream .q{font-family:var(--mono);font-size:11.5px}
+#stream .cur{background:var(--blue2);border-radius:2px}
+/* diagram */
+.dia{border:1px solid var(--rule);border-radius:22px;background:#fff;box-shadow:var(--shadow)}
+.hint{font-family:var(--mono);font-size:12px;text-align:center;margin-top:14px}
+svg text{font-family:"Google Sans",system-ui,sans-serif}
+.zone text{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:0;stroke:var(--zone)}
+.zone.sub text{stroke:#fff}
+.zone rect{stroke-width:1}
+.node rect{stroke-width:1.2;filter:drop-shadow(0 1px 1.5px rgb(10 10 10/.06))}
+.node .t{font-weight:600;letter-spacing:-.01em}
+.node:hover rect{stroke-width:2}
+.node{transition:opacity .25s,transform .25s}
+.node.sel rect{stroke:var(--blue2)!important;stroke-width:2.5}
+.edge path{stroke:#c3c8cf;stroke-width:1.3}
+.edge text{font-family:var(--mono);font-size:10.5px;fill:var(--mut)}
+.edge.on path{stroke:var(--blue2);stroke-width:2.6}
+.edge.on text{fill:var(--navy);font-weight:500}
+svg.dim .node.on rect{stroke:var(--blue2);stroke-width:2.4}
+svg.zdim .zone.zon rect{stroke:var(--blue2);stroke-width:2}
+#ov .node rect{stroke-width:1.4}
+#ov .node .t{font-weight:500;letter-spacing:-.02em}
+#ov .edge path{stroke-width:1.8}
+#ov .edge text{font-family:var(--mono);font-size:13px;font-weight:500}
+#ov .bound rect{fill:var(--side);stroke:var(--zone-s);stroke-width:1.2}
+#ov .bound text{font-family:var(--mono);font-size:14px;font-weight:500}
+#ov .apps rect{stroke:var(--blue2);stroke-width:1.4}#ov .apps text{font-family:var(--mono);font-size:14px;font-weight:500}
+#ov .strip{fill:#fff;stroke:var(--zone-s)}
+#ov .stripl{font-family:var(--mono);font-size:13px;font-weight:500}
+#ov .priv rect{fill:#0a0a0a}
+#ov .priv .pb{font-weight:500;letter-spacing:-.02em}
+#ov .priv .ps{fill:#c9ccd3}
+#ov .lock circle{stroke:var(--blue2);stroke-width:1.6}#ov .lock rect{fill:var(--blue2)}#ov .lock path{stroke:var(--blue2)}
+#ov .foot{font-family:var(--mono);font-size:12px}
+/* panel */
+aside#panel{background:#fff;border:1px solid var(--rule);border-radius:18px;box-shadow:0 24px 60px -20px rgb(10 18 36/.35);padding:20px 20px 12px;animation:pop .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+#panel h2{font-size:24px;font-weight:500;letter-spacing:-.025em}
+#panel .tag{font-family:var(--mono);font-size:11px;border-width:1px;border-radius:6px;padding:3px 8px}
+#panel h3{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--mut);text-transform:none}
+#panel li,#panel p{color:var(--ink2)}
+#panel .plain{color:var(--ink);font-size:16px}
+#panel .x{background:var(--soft);border-radius:10px;font-size:13.5px}
+#panel details{border-top:1px solid var(--line2)}
+#panel summary{font-weight:500;font-size:14.5px;color:var(--navy)}
+/* list + footer */
+.list{padding:clamp(48px,7vw,96px) 0 40px}
+.list h2{margin-bottom:28px}
+.cols h3{font-family:var(--mono);font-size:11.5px;font-weight:500;margin-bottom:10px}
+.cols button{background:#fff;border:1px solid var(--rule);border-radius:12px;min-height:44px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.cols button:hover{border-color:var(--ink);box-shadow:var(--shadow);background:#fff}
+.cols i{border-radius:50%;border-width:1.5px}
+.foot2{border-top:1px solid var(--line2);padding:28px 0 40px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.foot2 .src{font-family:var(--mono);font-size:11.5px;padding:0;max-width:80ch}
+@media(prefers-reduced-motion:reduce){.gtext,.ldot{animation:none}.pt,aside#panel{animation:none}}
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="top" id="top">
+ <div class="wrap hbar">
+  <a class="brand" href="/" aria-label="CII AI home"><i class="bmk">CII</i><b class="bnm">AI<em class="ldot"></em></b><span>Business intelligence for Indian industry</span></a>
+  <nav class="hnav" aria-label="Main">
+   <a class="opt" href="/#platform">Platform</a>
+   <a class="opt" href="/#insights">Insights</a>
+   <a class="opt" href="/#ecosystem">Ecosystem</a>
+   <a class="opt" href="/architecture/" aria-current="page">Architecture</a>
+   <a class="opt" href="/app/#login">Log in</a>
+   <a class="pill" href="/app/#signup">Sign up</a>
+  </nav>
+ </div>
+</header>
+<section class="hero">
  <div class="wrap">
-  <nav class="topnav" aria-label="Site"><a href="/">← CII AI</a><span><a href="/app/">Open the app</a></span></nav>
-  <h1>How CII AI works</h1>
+  <p class="eyebrow"><span class="ldot"></span>System architecture · first release</p>
+  <h1 class="gtext">How CII AI works</h1>
   <p class="lede">What happens behind the screen when a member asks CII AI a question. Everything runs on CII's own servers in Mumbai. Press <b>Ask a question</b> below to watch it happen step by step, or tap any box to learn what it does.</p>
   <div class="pts">
    <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M17 31s10-9.3 10-17a10 10 0 1 0-20 0c0 7.7 10 17 10 17z"/><circle cx="17" cy="14" r="3.6"/></svg><b>Your data stays in India</b><p>CII's reports, member details, chats and backups are kept on CII's own servers in Mumbai. Questions are answered by computers in Mumbai and Hyderabad.</p></div>
@@ -147,11 +285,12 @@ svg.zdim .zone.zon rect{stroke:var(--hl);stroke-width:3}
    <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M3 17s5-9 14-9 14 9 14 9-5 9-14 9S3 17 3 17z"/><circle cx="17" cy="17" r="4"/><path d="M5 29L29 5"/></svg><b>No outside company reads your questions</b><p>The software that writes answers runs inside CII's own cloud account. The companies that built it cannot see questions or answers, and nothing is used to train their products (<a href="https://aws.amazon.com/bedrock/faqs/">AWS FAQs</a>).</p></div>
    <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M17 3l11 4v9c0 7-5 12.5-11 15-6-2.5-11-8-11-15V7z"/><path d="M12 17l3.5 3.5L22 14"/></svg><b>Private by design</b><p>Sensitive names in CII documents are hidden before they are stored. Members only see what their plan includes, and every change made by CII staff is recorded.</p></div>
   </div>
-  <p class="foot">One exception: if CII picks Sarvam, an Indian company, to turn event recordings into text, the recordings are sent to Sarvam. Tap Sarvam in the diagram for details.</p>
+  <p class="foot"><span class="mtag">Note</span> One exception: if CII picks Sarvam, an Indian company, to turn event recordings into text, the recordings are sent to Sarvam. Tap Sarvam in the diagram for details.</p>
  </div>
-</header>
+</section>
 
 <div class="wrap wide">
+ <div class="secthead"><p class="eyebrow">Interactive diagram</p><h2>Tap anything. Play a flow.</h2></div>
  <div class="bar">
   <div class="grp" id="lang"><span>Explain it</span><button data-l="simple" aria-pressed="true">Simply</button><button data-l="tech" aria-pressed="false">Technically</button></div>
   <div class="grp" id="mode"><span>View</span><button data-m="ov" aria-pressed="true">Overview</button><button data-m="det" aria-pressed="false">Detailed</button></div>
@@ -175,10 +314,10 @@ svg.zdim .zone.zon rect{stroke:var(--hl);stroke-width:3}
  </div>
 
  <section class="list">
-  <h2>Every component</h2>
+  <p class="eyebrow">Index</p><h2>Every component</h2>
   <div class="cols" id="cols"></div>
  </section>
- <p class="src">Based on the proposed architecture and tech stack for the first release, as of 15 Dec 2026. Items marked "to check" are not yet confirmed.</p>
+ <footer class="foot2"><div><i class="bmk">CII</i> <b class="bnm">AI</b></div><p class="src">Based on the proposed architecture and tech stack for the first release, as of 15 Dec 2026. Items marked "to check" are not yet confirmed. © 2026 CII. Concept design.</p></footer>
 </div>
 
 <script>

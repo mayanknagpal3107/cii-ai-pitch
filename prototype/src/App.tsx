@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Settings, Blocks } from 'lucide-react'
-import { ADVISORS, AdvisorIcon } from './ui/advisors'
-import { CHATS } from './ui/chats'
+import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass } from 'lucide-react'
+import { advisor, readMine, AdvisorIcon, type AdvisorId } from './ui/advisors'
+import { CHATS, STATUS_LABEL } from './ui/chats'
 import Chats from './screens/Chats'
 import Profile from './screens/Profile'
 import Library from './screens/Library'
@@ -10,25 +10,28 @@ import { HorizonCtx, ease, type Horizon } from './ui/kit'
 import Today from './screens/Today'
 import Ask from './screens/Ask'
 import Connect from './screens/Connect'
-import Advisors from './screens/Advisors'
 import Onboarding from './screens/Onboarding'
 import Plans from './screens/Plans'
 import WhatsApp from './screens/WhatsApp'
 import Control from './screens/Control'
 import Tour from './ui/Tour'
+import MeMenu from './ui/MeMenu'
+import Inbox from './screens/Inbox'
+import BotBuilder from './ui/BotBuilder'
 import CommandMenu from './ui/CommandMenu'
 import Auth, { readAuth } from './screens/Auth'
 import Mobile from './screens/Mobile'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'mobile'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
   { id: 'today', label: 'Home', icon: Sun, key: '1', group: 'member' },
   { id: 'ask', label: 'Ask CII AI', icon: Sparkles, key: '2', group: 'member' },
-  { id: 'advisors', label: 'Advisors', icon: LayoutGrid, key: '3', group: 'member' },
+  { id: 'advisors', label: 'Library · Bots', icon: LayoutGrid, key: '3', group: 'member' },
   { id: 'library', label: 'Library', icon: Gem, key: 'l', group: 'member' },
   { id: 'chats', label: 'Recent chats', icon: MessageCircle, key: '8', group: 'member' },
+  { id: 'inbox', label: 'Email inbox', icon: Mail, key: 'e', group: 'member' },
   { id: 'profile', label: 'Profile', icon: Fingerprint, key: '9', group: 'member' },
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
   { id: 'whatsapp', label: 'Everywhere', icon: MessageCircle, key: '5', group: 'surface', h: 1 },
@@ -46,7 +49,15 @@ export default function App() {
   const [route, setRoute] = useState<Route>(readHash)
   const [h, setH] = useState<Horizon>(0)
   const [cmd, setCmd] = useState(false)
-  const [showBots, setShowBots] = useState(false)
+  const [bot, setBot] = useState<AdvisorId>('cii')
+  const [mine, setMine] = useState<AdvisorId[]>(readMine)
+  const [newMenu, setNewMenu] = useState(false)
+  const [builder, setBuilder] = useState(false)
+  useEffect(() => { const on = () => setMine(readMine()); addEventListener('cii-mine', on); return () => removeEventListener('cii-mine', on) }, [])
+  useEffect(() => { const on = () => setBuilder(true); addEventListener('cii-new-bot', on); return () => removeEventListener('cii-new-bot', on) }, [])
+  const openBot = (id: AdvisorId) => { setBot(id); go('ask') }
+  const [live, setLive] = useState<AdvisorId | null>(null)
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail; setLive(d.busy ? d.who : null) }; addEventListener('cii-chat', on); return () => removeEventListener('cii-chat', on) }, [])
 
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -88,36 +99,48 @@ export default function App() {
             <span className="brand" style={{ padding: '0 6px', flex: 1 }}><span className="brand-mark">CII</span><span className="brand-name">AI</span></span>
             <button className="icon-btn" aria-label="Search chats" onClick={() => setCmd(true)}><Search size={18} /></button>
           </div>
-          <button data-tour="newchat" className="newchat" onClick={() => go('ask')}><Plus size={18} color="#fff" /> New chat</button>
+          <span style={{ position: 'relative' }}>
+            <button data-tour="newchat" className="newchat" onClick={() => setNewMenu(v => !v)}><Plus size={18} color="#fff" /> New</button>
+            <AnimatePresence>{newMenu && (
+              <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}
+                style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, width: 250, background: '#fff', border: '1px solid var(--line)', borderRadius: 14, boxShadow: '0 16px 40px rgba(0,0,0,.14)', padding: 6, zIndex: 30 }}>
+                {([[MessageSquarePlus, 'New chat', 'Ask CII AI anything', () => openBot('cii')], [Bot, 'New bot', 'Make an advisor for one job', () => setBuilder(true)]] as const).map(([I, t, d, f]) => (
+                  <button key={t} className="menu-row" onClick={() => { setNewMenu(false); f() }} style={{ display: 'flex', gap: 12, alignItems: 'center', width: '100%', textAlign: 'left', padding: '9px 10px', borderRadius: 10 }}>
+                    <span style={{ width: 32, height: 32, borderRadius: 9, background: 'var(--sunk)', display: 'grid', placeItems: 'center', color: 'var(--cii)' }}><I size={16} /></span>
+                    <span><span style={{ display: 'block', fontWeight: 500, fontSize: 13.5 }}>{t}</span><span className="muted" style={{ fontSize: 12 }}>{d}</span></span>
+                  </button>
+                ))}
+              </motion.div>
+            )}</AnimatePresence>
+          </span>
 
           <div className="nav">
-            {([['today', Home, 'Home'], ['advisors', LayoutGrid, 'Advisors'], ['library', Blocks, 'Library'], ['chats', History, 'Recent chats']] as const).map(([id, I, l]) => (
+            {([['today', Home, 'Home'], ['library', Blocks, 'Library'], ['chats', History, 'Recent chats'], ['inbox', Mail, 'Email inbox']] as const).map(([id, I, l]) => (
               <button key={id} data-tour={'nav-' + id} className={'s-item' + (route === id ? ' on' : '')} onClick={() => go(id)}><I size={18} strokeWidth={1.8} /><span className="t">{l}</span></button>
             ))}
           </div>
 
           <div className="nav">
-            <div className="s-label" data-tour="bots">Advisors<button onClick={() => go('advisors')}>See all</button></div>
-            {ADVISORS.slice(0, showBots ? 6 : 4).map(a => (
-              <button key={a.id} data-tour={'bot-' + a.id} className="s-item" onClick={() => go(a.id === 'setu' ? 'connect' : 'ask')}>
-                <AdvisorIcon id={a.id} size={24} /><span className="t">{a.name}</span>{(a.id === 'nivida' || a.id === 'niti') && <span className="u" />}
+            <div className="s-label" data-tour="bots">Your advisors<button onClick={() => go('advisors')}>Explore</button></div>
+            {(['cii', ...mine] as AdvisorId[]).map(id => advisor(id)).map(a => (
+              <button key={a.id} data-tour={'bot-' + a.id} className={'s-item' + (route === 'ask' && bot === a.id ? ' on' : '')} onClick={() => openBot(a.id)}>
+                <AdvisorIcon id={a.id} size={24} live={live === a.id} /><span className="t">{a.name}{live === a.id && <span className="s-sub shimmer">Answering…</span>}</span>{live === a.id ? <span className="s-status"><span className="spin-arc" /></span> : a.id === 'niti' && <span className="u" />}
               </button>
             ))}
-            <button className="s-more" onClick={() => setShowBots(v => !v)}>{showBots ? 'Show less' : 'Show more'}</button>
           </div>
 
           <div className="nav">
             <div className="s-label"><Pin size={12} style={{ marginRight: 6 }} />Pinned</div>
             {CHATS.filter(c => c.pinned).map(c => (
-              <button key={c.id} className="s-item" onClick={() => go('ask')}><AdvisorIcon id={c.who} size={18} /><span className="t">{c.title}</span>{c.unread && <span className="u" />}</button>
+              <button key={c.id} className="s-item" title={c.status ? STATUS_LABEL[c.status] + ': ' + c.sub : c.title} onClick={() => openBot(c.who)} style={{ height: c.status ? 46 : undefined }}>
+                <AdvisorIcon id={c.who} size={18} live={c.status === 'running'} />
+                <span className="t">{c.title}{c.sub && <span className={'s-sub' + (c.status === 'running' ? ' shimmer' : '')}>{c.sub}</span>}</span>
+                <span className="s-status">{c.status === 'running' ? <span className="spin-arc" /> : c.status === 'needs-you' ? <span className="pulse-dot" /> : c.status === 'waiting' ? <Hourglass size={12} color="var(--mute)" /> : c.unread ? <span className="u" /> : null}</span>
+              </button>
             ))}
           </div>
 
-          <button data-tour="profile" className={'s-foot' + (route === 'profile' ? ' on' : '')} onClick={() => go('profile')} style={{ background: route === 'profile' ? '#ffffff' : undefined }}>
-            {auth ? <img src={auth.photo} alt="" className="avatar" style={{ objectFit: 'cover', width: 34, height: 34 }} /> : <div className="avatar">RG</div>}
-            <span style={{ flex: 1, textAlign: 'left' }}><span className="me-name" style={{ display: 'block' }}>Rakesh Gupta</span><span className="me-sub">Profile, settings and admin</span></span>
-            <span className="icon-btn" style={{ width: 30, height: 30 }}><Settings size={16} /></span>
-          </button>
+          <MeMenu go={go} photo={auth?.photo} active={route === 'profile'} />
         </aside>
 
         <main className="main">
@@ -136,14 +159,15 @@ export default function App() {
                 style={{ minHeight: '100%' }}
               >
                 {route === 'today' && <Today go={go} />}
-                {route === 'ask' && <Ask go={go} />}
+                {route === 'ask' && <Ask key={bot} who={bot} go={go} />}
                 {route === 'connect' && <Connect />}
-                {route === 'advisors' && <Advisors />}
+                {route === 'advisors' && <Library go={go} openBot={openBot} start="Bots" />}
                 {route === 'plans' && <Plans />}
                 {route === 'whatsapp' && <WhatsApp />}
                 {route === 'control' && <Control />}
                 {route === 'chats' && <Chats go={go} />}
-                {route === 'library' && <Library go={go} />}
+                {route === 'inbox' && <Inbox go={go} />}
+                {route === 'library' && <Library go={go} openBot={openBot} />}
                 {route === 'profile' && <Profile go={go} />}
               </motion.div>
             </AnimatePresence>
@@ -151,6 +175,7 @@ export default function App() {
         </main>
       </div>
       {route === 'today' && <Tour />}
+      <AnimatePresence>{builder && <BotBuilder onClose={() => setBuilder(false)} />}</AnimatePresence>
       <CommandMenu open={cmd} onClose={() => setCmd(false)} go={go} />
     </HorizonCtx.Provider>
   )

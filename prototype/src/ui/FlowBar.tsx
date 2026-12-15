@@ -22,7 +22,7 @@ export default function FlowBar({ step, left, right }: { step: 0 | 1 | 2; left?:
             <li key={s} aria-current={on ? 'step' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {i > 0 && <span style={{ width: 28, height: 1, background: done || on ? 'var(--ink)' : 'var(--line)' }} />}
               <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 7, height: 28, padding: '0 11px', borderRadius: 999, fontSize: 12.5, fontWeight: 500, color: on ? '#fff' : done ? 'var(--ink)' : 'var(--faint)' }}>
-                {on && <motion.span layoutId="flowbar-pill" transition={spring} style={{ position: 'absolute', inset: 0, borderRadius: 999, background: 'var(--ink)' }} />}
+                {on && <motion.span layoutId="flowbar-pill" transition={spring} style={{ position: 'absolute', inset: 0, borderRadius: 999, background: 'var(--cii)' }} />}
                 <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   {done ? <Check size={12} /> : <span className="meta" style={{ fontSize: 10.5, color: 'inherit', opacity: 0.8 }}>{i + 1}</span>}
                   {s}

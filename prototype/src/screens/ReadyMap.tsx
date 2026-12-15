@@ -175,7 +175,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
         <AnimatePresence mode="wait">
           {stage === 0 && (
             <motion.div key="s0" exit={{ opacity: 0, y: -8 }} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Collecting what matters to your company</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Collecting what matters to your company</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                 <span style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 56, lineHeight: 1 }}>{lit}</span>
                 <span style={{ color: '#a1a1aa' }}>of 112 sources read</span>
@@ -195,7 +195,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
 
           {stage === 1 && (
             <motion.div key="s1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Matched you with 312 members</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Matched you with 312 members</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {MEMBERS.slice(0, 5).map((m, i) => (
                   <motion.div key={m.name} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.18, duration: 0.45, ease }}
@@ -218,7 +218,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
 
           {stage === 2 && (
             <motion.div key="s2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Curating your personalised timeline</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Curating your personalised timeline</div>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: '#a1a1aa', marginBottom: 8 }}>
                   <TextSwap text={pct < 0.3 ? 'Ranking 27 tenders by fit…' : pct < 0.6 ? 'Reading 14 policies for your HS codes…' : pct < 0.85 ? 'Picking the right people to meet…' : 'Scheduling your first week…'} />
@@ -235,7 +235,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
 
           {stage === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Your personalised timeline is ready</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Your personalised timeline is ready</div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {TIMELINE.map((e, i) => (
                   <motion.div key={e.t} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.12, duration: 0.45, ease }}
@@ -295,7 +295,7 @@ function WhileYouWait() {
                 <span style={{ fontSize: 12, color: '#a1a1aa' }}>Which HS chapter does this belong to?</span>
                 <span style={{ fontSize: 11, color: '#71717a', fontFamily: 'var(--mono)' }}>{r + 1}/{ROUNDS.length} · score {score}</span>
               </div>
-              <div style={{ fontFamily: 'var(--serif)', fontSize: 22 }}>{ROUNDS[r].item}</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 22 }}>{ROUNDS[r].item}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {ROUNDS[r].opts.map((o, i) => {
                   const right = pick !== null && i === ROUNDS[r].a, wrong = pick === i && i !== ROUNDS[r].a
@@ -311,7 +311,7 @@ function WhileYouWait() {
             </motion.div>
           )
         ) : (
-          <motion.div key={'f' + f} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} style={{ fontFamily: 'var(--serif)', fontSize: 18, lineHeight: 1.45, minHeight: 120 }}>
+          <motion.div key={'f' + f} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} style={{ fontFamily: 'var(--display)', fontSize: 18, lineHeight: 1.45, minHeight: 120 }}>
             {FACTS[f]}
           </motion.div>
         )}

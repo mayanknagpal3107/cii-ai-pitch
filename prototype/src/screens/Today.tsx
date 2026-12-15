@@ -8,6 +8,8 @@ import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
 import { WIDGETS, readBoard } from '../ui/widgets'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { VoiceSheet, type VoiceLine } from '../ui/Voice'
 import { X, Plus, Check } from 'lucide-react'
 
 function Countdown() {
@@ -105,6 +107,8 @@ function BrainCard() {
 
 export default function Today({ go }: { go: (r: Route) => void }) {
   const [interview, setInterview] = useState(false)
+  const [tuned, setTuned] = useState<string[]>([])
+  const [intro, setIntro] = useState<string[]>([])
   const [board] = useState<string[]>(readBoard)
   const [gone, setGone] = useState<string[]>([])
   const widget = (id: string) => WIDGETS.find(w => w.id === id)
@@ -132,18 +136,20 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             <img src={m.photo} alt="" width={52} height={52} style={{ borderRadius: '50%', objectFit: 'cover' }} />
             <div style={{ fontWeight: 500, fontSize: 13.5, lineHeight: 1.2 }}>{m.name}</div>
             <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.3 }}>{m.role}<br />{m.at}</div>
-            <button className="btn ghost sm" style={{ height: 28, fontSize: 12 }} onClick={() => go('connect')}>Connect</button>
+            <button className={'btn sm ' + (intro.includes(m.name) ? 'ghost' : 'primary')} style={{ height: 28, fontSize: 12 }} onClick={() => setIntro(x => (x.includes(m.name) ? x : [...x, m.name]))}>{intro.includes(m.name) ? <><Check size={12} /> Intro requested</> : 'Request intro'}</button>
           </div>
         ))}
       </div>) },
-    { id: 'insight', who: 'cii', kind: 'Insight', t: '8h', why: 'For exporters to the EU', body: (
-      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-        <div className="grid-bg" style={{ width: 150, height: 90, borderRadius: 14, display: 'grid', placeItems: 'center', border: '1px solid var(--line-2)', flex: 'none', position: 'relative' }}>
-          <span style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--ink)', display: 'grid', placeItems: 'center' }}><Play size={14} fill="#fff" color="#fff" /></span>
-          <span className="chip line" style={{ position: 'absolute', right: 6, bottom: 6, height: 20, fontSize: 10.5 }}>1:37</span>
-        </div>
-        <div><div style={{ fontWeight: 500, fontSize: 16 }}>CBAM: why carbon is now part of your export price</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>CII Centre for Sustainable Development · a 90-second explainer and a checklist for your EU buyers.</div></div>
-      </div>) },
+    { id: 'insight', who: 'cii', kind: 'CII Insights', t: '8h', why: 'New videos on your HS codes and markets', body: (
+      <div className="ins-row">
+        {INSIGHTS.map(v => (
+          <button key={v.id} className="ins-card" onClick={() => go('ask')}>
+            <span className="ins-img"><img src={'../img/p-' + v.im + '.jpg'} alt="" loading="lazy" /><span className="ins-play"><Play size={12} fill="#fff" color="#fff" /></span><span className="ins-dur">{v.d}</span></span>
+            <span className="meta" style={{ fontSize: 10, display: 'block', marginTop: 8 }}>{v.k}</span>
+            <span style={{ display: 'block', fontWeight: 500, fontSize: 13.5, lineHeight: 1.3, marginTop: 2 }}>{v.t}</span>
+          </button>
+        ))}
+      </div>), acts: <span className="muted" style={{ fontSize: 12.5 }}>Two-minute videos from CII Insights, on the current CII AI platform</span> },
     { id: 'market', who: 'vyapar', kind: 'Market', t: 'Yesterday', why: 'Your HS codes', body: (
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 18, alignItems: 'center' }}>
         <div><div className="big-num" style={{ fontSize: 40 }}>+<NumberRoll to={18.4} decimals={1} />%</div><div className="muted" style={{ fontSize: 13 }}>EU imports of your products, year on year. The India–EU FTA cuts duty to 0% on 8708.99 from 2027.</div></div>
@@ -158,6 +164,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
         <div><div style={{ fontWeight: 500, fontSize: 16 }}>CII Northern Region MSME Export Conclave</div><div className="muted" style={{ fontSize: 13 }}>Faridabad · 10 AM to 5 PM</div></div>
       </div>), acts: <button className="btn ghost sm">Register in one tap</button> },
   ]
+  if (intro.length) posts[2].acts = <span className="muted" style={{ fontSize: 12.5 }}>Network is drafting {intro.length === 1 ? 'the intro' : intro.length + ' intros'} for you to approve. <button className="s-more" style={{ padding: 0, color: 'var(--cii)' }} onClick={() => go('connect')}>See drafts</button></span>
   // widgets from the board slot in between posts, like cards in a feed
   const feed: React.ReactNode[] = []
   const ws = mine.filter(w => w.C && !['people', 'tenders', 'insights'].includes(w.id))
@@ -191,6 +198,13 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             <button className="icon-btn" aria-label="Talk to CII AI" onClick={() => { sessionStorage.setItem('cii-voice', '1'); go('ask') }}><AudioLines size={17} /></button>
           </motion.div>
 
+          <AnimatePresence>{tuned.length > 0 && (
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ padding: 16, marginBottom: 14, boxShadow: 'none', display: 'flex', gap: 12, alignItems: 'center', background: '#f4f7fc', borderColor: '#d9e3f5' }}>
+              <Orb size={34} mood="happy" particles={480} />
+              <div style={{ flex: 1 }}><div style={{ fontWeight: 500 }}>I tuned your feed from our interview</div><div className="muted" style={{ fontSize: 12.5 }}>{tuned.join(' · ')}</div></div>
+              <button className="icon-btn" aria-label="Dismiss" onClick={() => setTuned([])}><X size={15} /></button>
+            </motion.div>
+          )}</AnimatePresence>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{feed}</div>
           <BrainCard />
           <div className="meta" style={{ marginTop: 18, textAlign: 'center' }}>You're all caught up · Sample member and data, for illustration.</div>
@@ -214,10 +228,18 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           </motion.div>
         </aside>
       </motion.div>
-      <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} />}</AnimatePresence>
+      <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} onApplied={setTuned} />}</AnimatePresence>
     </div>
   )
 }
+
+const INSIGHTS = [
+  { id: 'cbam', t: 'CBAM: Why Carbon Is Now Part of Your Export Price', k: 'Trade', d: '01:37', im: 'port' },
+  { id: 'bis', t: "BIS Quality Control Orders: What's Changed for Your Business", k: 'Compliance', d: '01:21', im: 'qc' },
+  { id: 'ustariff', t: 'US Tariffs on Indian Exports: What You Actually Pay Today', k: 'Trade', d: '02:13', im: 'forge' },
+  { id: 'indiaeu', t: 'India-EU Trade Deal: Is Your Export Ready for Zero Duty?', k: 'Trade', d: '01:44', im: 'textile' },
+  { id: 'delhi', t: 'Delhi Industrial Policy 2026: What It Means for Your Business', k: 'Policy', d: '01:21', im: 'owner' },
+]
 
 function Post({ who, kind, t, why, body, acts, onHide, go }: { id: string; who: AdvisorId; kind: string; t: string; why: string; body: React.ReactNode; acts?: React.ReactNode; onHide: () => void; go: (r: Route) => void }) {
   const a = ADVISORS.find(x => x.id === who)
@@ -275,12 +297,23 @@ const QS = [
   { q: 'When do you like to hear from me?', a: ['8 AM brief only', 'Only when something is urgent', 'Morning and evening'] },
   { q: 'How do you like answers?', a: ['Short, with next steps', 'Detailed, with sources', 'Voice note in Hindi'] },
 ]
-function Interview({ onClose }: { onClose: () => void }) {
+const INTERVIEW: VoiceLine[] = [
+  { who: 'ai', t: 'Two minutes, Rakesh, and I will tune your Home. What would make this a good week for you?' },
+  { who: 'me', t: 'Honestly, a new export order. And clearing BIS before March.', act: 'Ranked export buyers and BIS steps higher' },
+  { who: 'ai', t: 'When do you like to hear from me?' },
+  { who: 'me', t: 'Eight in the morning is fine. Only call me out for urgent things.', act: 'Brief at 8 AM · urgent alerts only' },
+  { who: 'ai', t: 'And how do you like answers?' },
+  { who: 'me', t: 'Short, with next steps. Hindi voice notes when I am on the floor.', act: 'Short answers · Hindi voice notes on WhatsApp' },
+  { who: 'ai', t: 'Done. Your feed now leads with buyers and BIS, and I will keep it short.' },
+]
+function Interview({ onClose, onApplied }: { onClose: () => void; onApplied: (a: string[]) => void }) {
   const [i, setI] = useState(0)
   const [ans, setAns] = useState<string[]>([])
+  const [voice, setVoice] = useState(false)
   const done = i >= QS.length
   const pick = (a: string) => { setAns(x => [...x, a]); setI(n => n + 1) }
-  return (
+  if (voice) return <VoiceSheet title="Interview with CII AI" script={INTERVIEW} onClose={() => setVoice(false)} onDone={() => { onApplied(['A new export order', 'Clearing BIS certification', '8 AM brief', 'Short, with next steps']); onClose() }} />
+  return createPortal(
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
       style={{ position: 'fixed', inset: 0, background: 'rgba(255,255,255,.75)', backdropFilter: 'blur(10px)', display: 'grid', placeItems: 'center', zIndex: 40 }}>
       <motion.div initial={{ y: 16, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, opacity: 0 }} transition={spring} onClick={e => e.stopPropagation()}
@@ -295,17 +328,18 @@ function Interview({ onClose }: { onClose: () => void }) {
               <>
                 <div className="muted" style={{ fontSize: 14 }}>{ans.join(' · ')}</div>
                 <div style={{ display: 'flex', gap: 8 }}><span className="chip green"><Check size={12} /> 3 new signals in your brain</span><span className="chip">Brief moved to 8 AM</span></div>
-                <button className="btn primary" onClick={onClose}>See my Home</button>
+                <button className="btn primary" onClick={() => { onApplied(ans); onClose() }}>See my Home</button>
               </>
             ) : (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
                 {QS[i].a.map(a => <button key={a} className="chip line" style={{ height: 38, padding: '0 16px', fontSize: 14 }} onClick={() => pick(a)}>{a}</button>)}
-                <button className="chip line" style={{ height: 38, padding: '0 16px', fontSize: 14 }}><Mic size={13} /> Say it</button>
+                <button className="chip line" style={{ height: 38, padding: '0 16px', fontSize: 14 }} onClick={() => setVoice(true)}><Mic size={13} /> Say it instead</button>
               </div>
             )}
           </motion.div>
         </AnimatePresence>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   )
 }
