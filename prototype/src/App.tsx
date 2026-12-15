@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Settings, Blocks } from 'lucide-react'
+import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Settings, Blocks } from 'lucide-react'
 import { ADVISORS, AdvisorIcon } from './ui/advisors'
 import { CHATS } from './ui/chats'
 import Chats from './screens/Chats'
@@ -18,8 +18,9 @@ import Control from './screens/Control'
 import Tour from './ui/Tour'
 import CommandMenu from './ui/CommandMenu'
 import Auth, { readAuth } from './screens/Auth'
+import Mobile from './screens/Mobile'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'mobile'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
@@ -31,6 +32,7 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
   { id: 'profile', label: 'Profile', icon: Fingerprint, key: '9', group: 'member' },
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
   { id: 'whatsapp', label: 'Everywhere', icon: MessageCircle, key: '5', group: 'surface', h: 1 },
+  { id: 'mobile', label: 'Mobile and chat apps', icon: Smartphone, key: 'm', group: 'surface' },
   { id: 'plans', label: 'Membership', icon: Gem, key: '6', group: 'surface' },
   { id: 'control', label: 'Admin portal', icon: SlidersHorizontal, key: '7', group: 'cii' },
 ]
@@ -69,6 +71,8 @@ export default function App() {
   const auth = readAuth()
 
   if (route === 'login' || route === 'signup') return <Auth key={route} mode={route} go={go} />
+
+  if (route === 'mobile') return <Mobile go={go} />
 
   if (route === 'welcome') return (
     <HorizonCtx.Provider value={{ h, setH }}>
