@@ -382,6 +382,42 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .view{display:none}.view.on{display:block;animation:fade .45s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .sample{font-size:13px;color:var(--mute);margin-top:14px}
+/* gemini-inspired: use-case carousel, plans with tabs, FAQ */
+.lwcd{padding-block:clamp(48px,7vw,100px)}
+.lwcd .sh{align-items:center}
+.lwcd .nav{display:flex;gap:8px}.lwcd .nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}.lwcd .nav svg{width:18px;height:18px}
+.rail{--rp:max(16px,calc((100vw - 1240px)/2 + 4vw));display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px var(--rp) 24px;scroll-padding-inline:var(--rp);scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.uc{flex:none;width:min(78vw,340px);aspect-ratio:3/4.2;border-radius:28px;overflow:hidden;position:relative;scroll-snap-align:start;color:#fff;text-decoration:none;background:#0a1224;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.uc:hover{transform:translateY(-6px)}
+.uc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.uc:hover img{transform:scale(1.06)}
+.uc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(6 14 32/0) 35%,rgb(6 14 32/.9))}
+.uc .k{position:absolute;z-index:1;left:18px;top:18px;font-size:13px;font-weight:500;background:rgb(255 255 255/.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px}
+.uc .bd{position:absolute;z-index:1;left:18px;right:18px;bottom:18px}
+.uc h3{font-size:24px;line-height:1.1;letter-spacing:-.02em;font-weight:500}
+.uc .pr{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fff;color:#0a1224;border-radius:999px;padding:8px 8px 8px 16px;font-size:14px}
+.uc .pr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uc .pr i{flex:none;width:30px;height:30px;border-radius:50%;background:#0b3d91;color:#fff;display:grid;place-items:center}.uc .pr svg{width:14px;height:14px}
+.tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:5px;gap:4px;margin-bottom:28px}
+.tabs button{border:0;background:none;border-radius:999px;padding:10px 20px;font:inherit;font-weight:500;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgb(10 18 36/.1)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.plan{border:1px solid var(--line);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.plan.hot{background:#0a1224;color:#fff;border-color:#0a1224}
+.plan .tg{font-size:12.5px;font-weight:500;color:var(--mute)}.plan.hot .tg{color:#9fb3d9}
+.plan h3{font-size:24px;letter-spacing:-.02em;font-weight:500}
+.plan .who{font-size:14px;color:var(--mute);margin-top:-8px}.plan.hot .who{color:#9fb3d9}
+.plan .pr{font-size:40px;letter-spacing:-.04em;font-weight:500;line-height:1}.plan .pr small{font-size:14px;letter-spacing:0;color:var(--mute);font-weight:400;margin-left:4px}.plan.hot .pr small{color:#9fb3d9}
+.plan ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px}
+.plan li{display:flex;gap:10px}.plan li svg{flex:none;width:16px;height:16px;margin-top:3px;color:#0b3d91}.plan.hot li svg{color:#7fb0ff}
+.plan .pill{margin-top:auto}.plan.hot .pill{background:#fff;color:#0a1224}
+.pnote{font-size:13px;color:var(--mute);margin-top:16px}
+.faq{max-width:900px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:24px 0;font-size:clamp(18px,1.6vw,21px);font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .3s}
+.faq summary i svg{width:16px;height:16px}
+.faq details[open] summary i{transform:rotate(45deg)}
+.faq details p{margin:0 0 24px;color:var(--mute);max-width:70ch;font-size:16px}
 /* cinematic first fold */
 .hero{margin:8px max(10px,1.6vw) 0;padding:0;background:none;border-radius:0;text-align:left}
 .hero .stage{max-width:none;margin:0;padding:0}
@@ -613,6 +649,11 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
     </div>
   </div>
 
+  <section class="lwcd" aria-labelledby="lwcdH">
+    <div class="wrap"><div class="sh"><h2 id="lwcdH">Look what you can do.</h2><div class="nav"><button id="ucPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><button id="ucNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div></div>
+    <div class="rail" id="ucRail"></div>
+  </section>
+
   <div class="band wrap">
     <p class="statement">CII AI <span class="bub b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span> turns 130 years of CII knowledge into clear answers for <span class="bub b3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 21V10l6 4V10l6 4V6l6 4v11z"/></svg></span> every business decision. <span class="dim">It is grounded in trusted sources and keeps <span class="bub b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></span> your data private.</span></p>
   </div>
@@ -722,6 +763,18 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
   <div class="band wrap">
     <div class="sh"><h2>Latest insights.</h2><a class="link" href="#insights">View all</a></div>
     <div class="grid g3" id="insHome"></div>
+  </div>
+
+  <div class="band wrap" id="plansH">
+    <div class="sh"><h2>Choose how you use CII AI.</h2><p>CII members get Plus included. Prices are a starting point for discussion with CII.</p></div>
+    <div class="tabs" role="tablist"><button class="on" data-pt="ind" role="tab" aria-selected="true">Individuals and MSMEs</button><button data-pt="org" role="tab" aria-selected="false">Organisations and CII teams</button></div>
+    <div class="plans" id="plans"></div>
+    <p class="pnote">Monthly prices when billed yearly. Plans are illustrative for this proposal.</p>
+  </div>
+
+  <div class="band wrap">
+    <div class="sh"><h2>Any questions? We've got answers.</h2></div>
+    <div class="faq" id="faq"></div>
   </div>
 
   <div class="wrap">
@@ -1015,6 +1068,42 @@ const SEALS=[
 const seal=([m,n,c],i)=>{const id='sp'+i,fs=m.length>5?26:m.length>3?34:44;
  return `<div class="seal" title="${esc(n)}"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(n)}"><circle cx="100" cy="100" r="98" fill="${c}"/><circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/><defs><path id="${id}" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1-148 0"/></defs><text fill="#fff" font-family="'Google Sans',sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(n.toUpperCase())} ★</textPath></text><circle cx="100" cy="100" r="56" fill="#fff"/><circle cx="100" cy="100" r="50" fill="none" stroke="${c}" stroke-width="1.5" opacity=".35"/><text x="100" y="${100+fs*.36}" text-anchor="middle" fill="${c}" font-family="'Google Sans',sans-serif" font-weight="600" font-size="${fs}" letter-spacing="-.5">${m}</text></svg></div>`};
 $('#seals').innerHTML='<div class="strip">'+[...SEALS,...SEALS,...SEALS.slice(0,3)].map(seal).join('')+'</div>';
+/* look what you can do */
+const UC=[
+ ['Exports','Check if CBAM affects your steel exports','p-port','How will CBAM affect my steel exports to the EU?'],
+ ['Schemes','Find schemes your unit qualifies for','p-forge','Which schemes can a forging unit in Faridabad apply for?'],
+ ['Network','Meet buyers inside the CII network','p-summit','Find buyers in Pune for precision machined components'],
+ ['Compliance','Know which BIS orders cover your products','p-qc','What changed in BIS quality control orders this quarter?'],
+ ['Markets','Spot demand before your competitors','p-textile','Which export markets are growing for Indian textiles?'],
+ ['Energy','Cut energy costs with rooftop solar','p-solar','What support is there for rooftop solar for MSMEs?'],
+ ['Your morning','Start every day knowing what matters','p-owner','What should I know about my business today?']];
+const UGO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+$('#ucRail').innerHTML=UC.map(([k,t,im,q])=>`<a class="uc" href="#ask" data-q="${esc(q)}"><img src="img/${im}.jpg" alt="" loading="lazy"><span class="k">${esc(k)}</span><div class="bd"><h3>${esc(t)}</h3><div class="pr"><span>${esc(q)}</span><i>${UGO}</i></div></div></a>`).join('');
+{const r=$('#ucRail'),st=()=>r.querySelector('.uc').offsetWidth+16;$('#ucPrev').onclick=()=>r.scrollBy({left:-st(),behavior:'smooth'});$('#ucNext').onclick=()=>r.scrollBy({left:st(),behavior:'smooth'});}
+/* plans */
+const PCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const PLANS={ind:[
+ {n:'Guest',w:'Anyone, no login',p:'Free',tg:'Try it',f:['5 questions a day','Public CII reports and Insights','Answers with sources'],c:'Start as guest'},
+ {n:'CII AI Plus',w:'Individuals and non-members',p:'₹1,249',m:1,tg:'Included for CII members',f:['Unlimited questions','Policy and tender alerts for your HS codes','PDF and Word uploads','Voice in English and Hindi','WhatsApp companion'],c:'Get Plus'},
+ {n:'CII AI Connect',w:'Growing MSMEs',p:'₹3,333',m:1,tg:'Most chosen',hot:1,f:['Everything in Plus','Network: verified B2B introductions','Mentor: weekly check-ins','Reports and slides','Skills, reminders and triggers'],c:'Get Connect'},
+ {n:'CII AI Intelligence',w:'Exporters and Tier-1 suppliers',p:'₹8,333',m:1,tg:'For exporters',f:['Everything in Connect','Market and export reports','Agents that pre-fill bids and filings','Team seats and admin','Tally, Drive and email connectors'],c:'Get Intelligence'}],
+org:[
+ {n:'Team',w:'Companies with several users',p:'Per seat',tg:'For companies',f:['Everything in Intelligence','Shared workspace and saved answers','Seat management and usage','Company documents kept private'],c:'Talk to CII'},
+ {n:'Enterprise',w:'Large enterprises and associations',p:'Custom',tg:'For large organisations',hot:1,f:['Your own sources added to CII AI','Single sign-on and audit logs','Data hosted in India','Dedicated CII support'],c:'Talk to CII'},
+ {n:'CII councils and teams',w:'State councils, sector teams, CII staff',p:'Included',tg:'For CII',f:['Control room: models, sources, quality','Member questions and trends dashboard','Publish briefs to members','Answer quality reviews'],c:'Open the control room'}]};
+const planH=k=>PLANS[k].map(o=>`<div class="plan${o.hot?' hot':''}"><span class="tg">${esc(o.tg)}</span><h3>${esc(o.n)}</h3><p class="who">${esc(o.w)}</p><div class="pr">${esc(o.p)}${o.m?'<small>/ month</small>':''}</div><ul>${o.f.map(f=>`<li>${PCK}${esc(f)}</li>`).join('')}</ul><a class="pill" href="/app/${o.n.startsWith('CII councils')?'#control':'#plans'}">${esc(o.c)}</a></div>`).join('');
+$('#plans').innerHTML=planH('ind');
+document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-pt]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});$('#plans').innerHTML=planH(b.dataset.pt)});
+/* faq */
+const FPLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const FAQ=[
+ ['Who can use CII AI?','Anyone can try it as a guest. CII members get CII AI Plus included with their membership, and can upgrade for introductions, mentoring and reports.'],
+ ['Where do the answers come from?','From CII research, event transcripts and policy notes first, then official central and state government sources. Every line of an answer links to the document it came from.'],
+ ['Is my business data used to train AI models?','No. Your questions and documents are not used to train public AI models. Personal details are masked before any model reads them, and you can delete a conversation at any time.'],
+ ['Which languages does it support?','English and Hindi today, by text and by voice. More Indian languages are on the plan.'],
+ ['Can I use it on WhatsApp?','Yes. Plus and above include a WhatsApp companion for quick questions, alerts and voice notes.'],
+ ['How do I change or cancel my plan?','Change or cancel from your account at any time. Yearly plans include two months free.']];
+$('#faq').innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}<i>${FPLUS}</i></summary><p>${esc(a)}</p></details>`).join('');
 $('#srcGrid').innerHTML=SRC.map(card).join('');$('#srcHome').innerHTML=SRC.map(card).join('');
 $('#how').innerHTML=HOW.map((o,i)=>`<div class="card"><div class="glyph">${ico(o.i)}</div><span class="small mute">Step ${i+1}</span><h3>${esc(o.t)}</h3><p>${esc(o.d)}</p></div>`).join('');
 $('#insHome').innerHTML=INS.slice(0,6).map(insCard).join('');
