@@ -687,7 +687,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
       </div>
       <div class="row">
         <div class="art" aria-label="Seals of the official sources CII AI reads"><div class="seals" id="seals"></div></div>
-        <div><h2>Clear answers. Official sources.</h2><p>Every answer is sourced from CII's own research and from official government, regulatory and international websites.</p><a class="link" href="#sources">Learn about sources</a></div>
+        <div><h2>Clear answers. Official sources.</h2><p>Every answer is sourced from CII's own research and from official Indian government and regulatory websites.</p><a class="link" href="#sources">Learn about sources</a></div>
       </div>
       <div class="row">
         <div class="art" id="artSources" aria-label="An answer with numbered citations linked to its sources"><div class="tsrc"><div class="tc"><div class="tq">How will CBAM affect my steel exports?</div><p class="ta">CBAM entered its definitive phase on 1 January 2026<sup>1</sup>. In iron and steel it already reaches fittings, screws, bolts and nuts<sup>2</sup>. Certificates are priced off the EU carbon market<sup>3</sup>.</p><div class="tl"><div><i>1</i><span>India and Europe: a newer path</span><em>CII Knowledge</em></div><div><i>2</i><span>CII Pascheem, April 2026</span><em>CII Knowledge</em></div><div><i>3</i><span>Industrial Decarbonisation session</span><em>CII Event</em></div></div></div></div></div>
@@ -771,7 +771,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
   <div class="wrap"><div class="grid g4" id="srcGrid"></div></div>
   <div class="band wrap">
     <div class="two"><p class="lead">CII decides which sources rank first, adds new ones, and can see every source an answer used.</p>
-      <div class="copy"><p>Internal collections such as CII research, event transcripts and policy advocacy notes are searched first. Government and international data come next, followed by a controlled set of news and market sources.</p><p>When sources disagree, CII AI says so and shows both.</p></div></div>
+      <div class="copy"><p>Internal collections such as CII research, event transcripts and policy advocacy notes are searched first. Central and state government data come next, followed by a controlled set of news and market sources.</p><p>When sources disagree, CII AI says so and shows both.</p></div></div>
   </div>
 </section>
 
@@ -935,12 +935,12 @@ const SRC=[
  {i:'trend',t:'Business and market reports',d:'Market research, competitive analysis and industry reports.'},
  {i:'mic',t:'Conferences and seminars',d:'Insights from industry events and expert discussions.'},
  {i:'news',t:'News and media',d:'Business developments and economic shifts from credible outlets.'},
- {i:'globe',t:'International and global data',d:'Global economic indicators, trade data and international research.'},
+ {i:'globe',t:'State government sources',d:'State industrial policies, incentives and investment portals across India.'},
  {i:'gear',t:'Industry and sector expertise',d:'Specialised knowledge for energy, manufacturing, healthcare, infrastructure and IT.'}
 ];
 const HOW=[
  {i:'search',t:'Ask in your words',d:'Type, speak or drop a document. English, Hindi and more.'},
- {i:'book',t:'CII AI reads the sources',d:'It searches CII collections first, then government and global data, and checks they agree.'},
+ {i:'book',t:'CII AI reads the sources',d:'It searches CII collections first, then central and state government data, and checks they agree.'},
  {i:'check',t:'Get an answer you can act on',d:'A clear answer with sources, plus next steps: a checklist, a contact, a deadline.'}
 ];
 const INS=[
@@ -1001,10 +1001,10 @@ const SEALS=[
  ['BIS','Bureau of Indian Standards','#8a1c1c'],
  ['RBI','Reserve Bank of India','#3d2c8d'],
  ['CII','Confederation of Indian Industry · 1895','#0b3d91'],
- ['CBAM','European Commission · Carbon Border','#003399'],
+ ['DPIIT','Dept for Promotion of Industry & Internal Trade','#7a3e9d'],
  ['PIB','Press Information Bureau','#3f4a5a'],
  ['HARYANA','Invest Haryana · HEPC','#0f766e'],
- ['WTO','World Trade Organization','#1c5d99']
+ ['GeM','Government e-Marketplace','#1c5d99']
 ];
 const seal=([m,n,c],i)=>{const id='sp'+i,fs=m.length>5?26:m.length>3?34:44;
  return `<div class="seal" title="${esc(n)}"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(n)}"><circle cx="100" cy="100" r="98" fill="${c}"/><circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/><defs><path id="${id}" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1-148 0"/></defs><text fill="#fff" font-family="'Google Sans',sans-serif" font-size="13.5" font-weight="600" letter-spacing="1.6"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(n.toUpperCase())} ★</textPath></text><circle cx="100" cy="100" r="56" fill="#fff"/><circle cx="100" cy="100" r="50" fill="none" stroke="${c}" stroke-width="1.5" opacity=".35"/><text x="100" y="${100+fs*.36}" text-anchor="middle" fill="${c}" font-family="'Google Sans',sans-serif" font-weight="600" font-size="${fs}" letter-spacing="-.5">${m}</text></svg></div>`};
@@ -1042,7 +1042,7 @@ function stat3(i){const el=$('#fl3');if(!el)return;const[v,l,s,b]=STAT[i];el.cla
 
 /* real source websites, stacked */
 const SRCW=[['www.cii.in','src-cii'],['msme.gov.in','src-msme'],['www.bis.gov.in','src-bis'],['taxation-customs.ec.europa.eu','src-cbam'],['cam.mycii.in','src-mycii'],['investharyana.in','src-haryana'],['ciiai.cii.in/insights','src-insights']];
-{const IM=[...SRCW.map(x=>x[1]),'bis','cbam','delhi','gcc','indiaeu','ustariff','wb'],N=28;let h='';
+{const IM=[...SRCW.filter(x=>x[1]!=='src-cbam').map(x=>x[1]),'bis','cbam','delhi','gcc','indiaeu','ustariff','wb'],N=28;let h='';
  for(let k=0;k<N;k++){const a=(k*137.5)*Math.PI/180,r=14+((k*53)%34),x=50+Math.cos(a)*r,y=50+Math.sin(a)*r*.9,w=26+((k*29)%22);
   h+=`<div class="t" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--w:${w}%;--d:${(-k*18/N).toFixed(2)}s;background-image:url(img/${IM[k%IM.length]}.jpg)"></div>`}
  const sp=$('#space'),PA='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>',PL='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';sp.innerHTML=h+'<span class="cnt">Reading 1,00,000+ sources</span><button class="pp" aria-label="Pause animation">'+PA+'</button>';
