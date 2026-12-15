@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowDown, Mic, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, ChevronRight, Volume2, RotateCcw, Pencil, Square, AudioLines } from 'lucide-react'
+import { ArrowUp, ArrowDown, Mic, Check, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, ShieldCheck, CornerDownRight, ChevronRight, Volume2, RotateCcw, Pencil, Square, AudioLines, Maximize2, Minimize2 } from 'lucide-react'
 import Orb, { type OrbMood } from '../ui/Orb'
 import { ABOUT, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
-import { ease, spring, TextSwap, NumberRoll } from '../ui/kit'
+import { ease, spring, TextSwap } from '../ui/kit'
 import type { Route } from '../App'
 import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
 
@@ -16,16 +16,17 @@ const STEPS = [
   'Cross-checking USTR and EU sources',
   'Working out what applies to you, not everyone',
 ]
+// Same source types the live CII AI portal shows: CII's own (Knowledge Management, Intelscribe, Policy Advocacy, Info Tracker, notifications) vs External
 const SOURCES = [
-  { icon: Landmark, label: 'US Section 232: autos and parts', kind: 'Verified web · Federal Register', quote: 'Auto parts listed in Annex I are subject to an additional 25% ad valorem duty.' },
-  { icon: Landmark, label: 'CII note to MoCI: the 50% tariff challenge', kind: 'CII Policy Advocacy · Dec 2025', quote: 'Goods already covered under Section 232 are not subject to the additional reciprocal duties.' },
-  { icon: Globe, label: 'EU CBAM Regulation 2023/956, Annex I', kind: 'Verified web · EUR-Lex', quote: 'Articles of iron or steel of CN 7326 are covered goods. Chapter 87 goods are not listed.' },
-  { icon: Radio, label: 'CBAM for engineering exporters', kind: 'Intelscribe · CII webinar, Sep 2026', quote: 'Buyers are asking for plant-level emissions now, months before any certificate is bought.' },
-  { icon: FileText, label: 'CII CBAM MRV Toolkit for MSMEs', kind: 'Knowledge Mgmt', quote: 'A plant-level MRV set-up takes 6 to 8 weeks for a single-site forging unit.' },
+  { type: 'External Data Source', date: '', label: 'US Section 232: autos and parts', host: 'federalregister.gov', quote: 'Auto parts listed in Annex I are subject to an additional 25% ad valorem duty.' },
+  { type: 'Policy Advocacy', date: '2025-12-04', label: 'CII note to MoCI: the 50% tariff challenge', host: '', quote: 'Goods already covered under Section 232 are not subject to the additional reciprocal duties.' },
+  { type: 'External Data Source', date: '', label: 'EU CBAM Regulation 2023/956, Annex I', host: 'eur-lex.europa.eu', quote: 'Articles of iron or steel of CN 7326 are covered goods. Chapter 87 goods are not listed.' },
+  { type: 'Intelscribe', date: '2026-09-18', label: 'CBAM for engineering exporters · CII webinar', host: '', quote: 'Buyers are asking for plant-level emissions now, months before any certificate is bought.' },
+  { type: 'Knowledge Management', date: '', label: 'CII CBAM MRV Toolkit for MSMEs', host: '', quote: 'A plant-level MRV set-up takes 6 to 8 weeks for a single-site forging unit.' },
 ]
+const SRC_TONE: Record<string, string> = { 'Knowledge Management': 'green', 'Info Tracker': 'amber', 'Intelscribe': 'violet', 'Policy Advocacy': 'blue', 'Government notification': 'amber', 'External Data Source': 'line' }
 const FOLLOWUPS = [
-  { id: 'report', icon: FileText, t: 'Make a one-page CBAM brief for my EU buyer' },
-  { id: 'slides', icon: Presentation, t: 'Turn this into 3 slides for my board' },
+  { id: 'email', icon: FileText, t: 'Draft an email to my EU buyer about CBAM' },
   { id: 'people', icon: ShieldCheck, t: 'Who in CII can verify my emissions data?' },
   { id: 'hindi', icon: Globe, t: 'Explain the tariff part in Hindi' },
 ]
@@ -41,7 +42,7 @@ function Cite({ n }: { n: number }) {
         {o && (
           <motion.span initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.18 }}
             style={{ position: 'absolute', bottom: 24, left: -20, width: 300, zIndex: 20, background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 12, boxShadow: 'var(--shadow-lg)', padding: 12, display: 'block', fontSize: 14 }}>
-            <span className="meta" style={{ display: 'block', marginBottom: 4 }}>{s.kind}</span>
+            <span className="meta" style={{ display: 'block', marginBottom: 4 }}>{s.type}{s.date ? ' · ' + s.date : ''}</span>
             <b style={{ fontWeight: 500, display: 'block', marginBottom: 6 }}>{s.label}</b>
             <span className="muted" style={{ fontSize: 12.5, display: 'block' }}>"{s.quote}"</span>
           </motion.span>
@@ -51,159 +52,95 @@ function Cite({ n }: { n: number }) {
   )
 }
 
-const Block = ({ title, tag, children, delay = 0 }: { title: string; tag?: string; children: React.ReactNode; delay?: number }) => (
-  <motion.div initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.55, ease, delay }} className="card" style={{ overflow: 'hidden' }}>
-    <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--line-2)', display: 'flex', alignItems: 'center', gap: 8 }}>
-      <b style={{ fontWeight: 500 }}>{title}</b>
-      {tag && <span className="meta" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5 }}><Sparkles size={11} /> {tag}</span>}
-    </div>
-    {children}
-  </motion.div>
-)
 
-/* ---------- generative UI blocks ---------- */
-function TariffBlock() {
-  const [v, setV] = useState(40)
-  const duty = (v * 0.275).toFixed(1)
+/* ---------- plain markdown table (what any model on Bedrock can return) ---------- */
+function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <Block title="What you pay in the US, per shipment" tag="Generated table + calculator">
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)' }}>
-        <div style={{ padding: 16, borderRight: '1px solid var(--line-2)' }}>
-          {[
-            { l: 'Base MFN duty (8708.99)', r: '2.5%', on: true },
-            { l: 'Section 232 autos and parts', r: '25%', on: true },
-            { l: 'Reciprocal tariff on India', r: 'Does not stack', on: false },
-          ].map((x, i) => (
-            <motion.div key={x.l} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.1 }}
-              style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px dashed var(--line)', color: x.on ? 'var(--ink)' : 'var(--mute)', textDecoration: x.on ? 'none' : 'line-through' }}>
-              <span>{x.l}</span><span style={{ fontFamily: 'var(--mono)' }}>{x.r}</span>
-            </motion.div>
-          ))}
-          <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0 0', fontWeight: 600 }}><span>Effective rate</span><span style={{ fontFamily: 'var(--mono)' }}>27.5%</span></div>
-        </div>
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="meta">Your shipment value</div>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 26, fontWeight: 300 }}>${v}K</div>
-          <input type="range" min={10} max={200} value={v} onChange={e => setV(+e.target.value)} style={{ width: '100%', accentColor: '#0a0a0a' }} />
-          <div className="meta">US duty on this shipment</div>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 34, fontWeight: 300, letterSpacing: '-0.03em' }}><TextSwap text={'$' + duty + 'K'} /></div>
-        </div>
-      </div>
-    </Block>
+    <div style={{ border: '1px solid var(--line)', borderRadius: 14, overflow: 'hidden', margin: '10px 0 14px' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+        <thead><tr>{head.map(h => <th key={h} className="meta" style={{ textAlign: 'left', padding: '10px 14px', fontSize: 10.5, background: 'var(--side)', borderBottom: '1px solid var(--line)' }}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} style={{ padding: '10px 14px', borderTop: i ? '1px solid var(--line-2)' : 0, verticalAlign: 'top' }}><Rich s={c} /></td>)}</tr>)}</tbody>
+      </table>
+    </div>
   )
 }
 
-function CbamBlock() {
-  const rows = [
-    { hs: '8708.99', p: 'Auto components', s: 'Not in CBAM scope', ok: true },
-    { hs: '7326.19', p: 'Open-die forgings', s: 'In scope · report emissions', ok: false },
-  ]
-  const steps = [
-    { w: 'Now', t: 'Tell Bremen Autoteile which lines are in scope', d: 'Avoids them asking for data on parts that are exempt.' },
-    { w: '6 to 8 weeks', t: 'Set up plant-level emissions tracking (MRV)', d: 'Electricity, furnace fuel and steel inputs per tonne.' },
-    { w: 'Before Feb 2027', t: 'Get emissions verified', d: 'Your importer buys CBAM certificates against this number.' },
-  ]
+/** People, the way the live portal lists them: contact, why relevant, source, and a CII-verified flag. */
+const PEOPLE = [
+  { n: 'Dr Anjali Mehta', r: 'Head, Sustainability Services', c: 'CII Centre of Excellence for Sustainable Development', why: 'Runs the CBAM verification desk. Has helped 40+ forging units this year.', v: true, src: 'CII Sources' },
+  { n: 'Vikram Sood', r: 'Director', c: 'Sood Forge Tech, Ludhiana', why: 'Same products as you, already shipping CBAM data to 2 German buyers.', v: true, src: 'CII Sources' },
+  { n: 'Meera Nair', r: 'Lead Auditor, GHG verification', c: 'Independent verifier, Gurugram', why: 'Accredited verifier listed on her firm\'s website. Not a CII member yet.', v: false, src: 'Public Sources', host: 'example-verifier.in' },
+]
+export function Verified({ v }: { v: boolean }) {
+  return <span className={'chip ' + (v ? 'green' : 'amber')} style={{ height: 19, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', padding: '0 7px' }}>{v ? <><Check size={10} /> VERIFIED</> : 'UNVERIFIED'}</span>
+}
+function PeopleTable() {
+  const [asked, setAsked] = useState<string[]>([])
+  const [writing, setWriting] = useState<string | null>(null)
   return (
-    <Block title="CBAM: what applies to you" tag="Generated checklist" delay={0.15}>
-      <div style={{ padding: '6px 16px' }}>
-        {rows.map(r => (
-          <div key={r.hs} style={{ display: 'grid', gridTemplateColumns: '80px minmax(0,1fr) auto', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--line-2)', alignItems: 'center' }}>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 12.5 }}>{r.hs}</span><span>{r.p}</span>
-            <span className={'chip ' + (r.ok ? 'green' : 'amber')}>{r.s}</span>
-          </div>
-        ))}
+    <div style={{ border: '1px solid var(--line)', borderRadius: 14, overflow: 'hidden', margin: '10px 0 14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1.3fr) 130px', background: 'var(--side)', borderBottom: '1px solid var(--line)' }}>
+        {['Contact', 'Why relevant', 'Source'].map(h => <span key={h} className="meta" style={{ padding: '10px 14px', fontSize: 10.5 }}>{h}</span>)}
       </div>
-      {steps.map((s, i) => (
-        <div key={s.t} style={{ display: 'grid', gridTemplateColumns: '110px 14px minmax(0,1fr) auto', gap: 12, padding: '12px 16px', borderTop: '1px solid var(--line-2)' }}>
-          <span className="meta" style={{ paddingTop: 2 }}>{s.w}</span>
-          <span style={{ width: 10, height: 10, borderRadius: '50%', border: '1.5px solid var(--ink)', marginTop: 6, background: i === 0 ? 'var(--ink)' : 'transparent' }} />
-          <div><div style={{ fontWeight: 500 }}>{s.t}</div><div className="muted" style={{ fontSize: 13 }}>{s.d}</div></div>
-          <button className="btn ghost sm" style={{ width: 30, padding: 0 }} aria-label="Remind me"><Bell size={13} /></button>
+      {PEOPLE.map((p, i) => (
+        <div key={p.n} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1.3fr) 130px', borderTop: i ? '1px solid var(--line-2)' : 0, fontSize: 13.5 }}>
+          <div style={{ padding: '12px 14px' }}>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}><b style={{ fontWeight: 500 }}>{p.n}</b><Verified v={p.v} /></div>
+            <div className="muted" style={{ fontSize: 12.5 }}>{p.r}</div>
+            <div style={{ fontSize: 12.5, fontWeight: 500 }}>{p.c}</div>
+            {p.v && (asked.includes(p.n)
+              ? <div className="meta" style={{ marginTop: 8, fontSize: 10.5, display: 'flex', gap: 5, alignItems: 'center' }}><Check size={11} /> Request sent · awaiting reply</div>
+              : <button className="btn primary sm" style={{ marginTop: 8, height: 26, fontSize: 12 }} onClick={() => setWriting(p.n)}>Connect</button>)}
+          </div>
+          <div style={{ padding: '12px 14px' }}>{p.why}</div>
+          <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+            <span className="chip line" style={{ height: 22, fontSize: 11 }}>{p.src}</span>
+            {p.host && <span style={{ fontSize: 12, textDecoration: 'underline' }}>{p.host}</span>}
+          </div>
         </div>
       ))}
-    </Block>
-  )
-}
-
-function ReportBlock() {
-  return (
-    <Block title="CBAM brief for Bremen Autoteile GmbH" tag="Generated report">
-      <div style={{ display: 'grid', gridTemplateColumns: '180px minmax(0,1fr)' }}>
-        <div style={{ padding: 16, borderRight: '1px solid var(--line-2)', background: 'var(--bg)' }}>
-          {['Summary', 'Products in scope', 'Emissions method', 'Timeline', 'Contacts'].map((s, i) => (
-            <motion.div key={s} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.12 }} style={{ padding: '6px 0', fontSize: 13, color: i === 0 ? 'var(--ink)' : 'var(--mute)', display: 'flex', gap: 8, alignItems: 'center' }}>
-              {i < 3 ? <Check size={12} /> : <span className="shimmer" style={{ fontSize: 12 }}>●</span>} {s}
-            </motion.div>
-          ))}
-        </div>
-        <div style={{ padding: 20 }}>
-          <div className="meta">Gupta Precision Forgings · 1 page · English and German</div>
-          <div className="h2" style={{ margin: '8px 0 10px' }}>CBAM readiness: 1 of 2 product lines in scope</div>
-          {[92, 100, 76, 88, 60].map((w, i) => <motion.div key={i} initial={{ width: 0 }} animate={{ width: w + '%' }} transition={{ delay: 0.3 + i * 0.1, duration: 0.6, ease }} style={{ height: 8, borderRadius: 4, background: 'var(--sunk)', margin: '8px 0' }} />)}
-          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-            <button className="btn primary sm"><Download size={13} /> PDF</button>
-            <button className="btn ghost sm"><Mail size={13} /> Email to buyer</button>
-          </div>
-        </div>
-      </div>
-    </Block>
-  )
-}
-
-function SlidesBlock() {
-  const s = [
-    { t: 'US: 27.5%, not 50%', b: ['232 covers our parts', 'Reciprocal does not stack'] },
-    { t: 'EU: one line in CBAM', b: ['Forgings in scope', 'Auto parts exempt'] },
-    { t: 'Plan: 8 weeks, ₹3 lakh', b: ['MRV set-up', 'Verification by Feb'] },
-  ]
-  return (
-    <Block title="Board update · 3 slides" tag="Generated slides">
-      <div style={{ display: 'flex', gap: 12, padding: 16, overflowX: 'auto', scrollSnapType: 'x mandatory' }}>
-        {s.map((x, i) => (
-          <motion.div key={x.t} initial={{ opacity: 0, y: 12, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.15, ...spring }} whileHover={{ y: -4 }}
-            style={{ flex: '0 0 230px', aspectRatio: '16/9', borderRadius: 10, border: '1px solid var(--line)', background: i === 0 ? '#0a0a0a' : '#fff', color: i === 0 ? '#fff' : 'var(--ink)', padding: 14, display: 'flex', flexDirection: 'column', scrollSnapAlign: 'start' }}>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 9, opacity: 0.6 }}>0{i + 1}</span>
-            <span style={{ fontFamily: 'var(--display)', fontSize: 17, fontWeight: 500, letterSpacing: '-0.02em', marginTop: 'auto' }}>{x.t}</span>
-            {x.b.map(b => <span key={b} style={{ fontSize: 10.5, opacity: 0.7 }}>{b}</span>)}
-          </motion.div>
-        ))}
-      </div>
-      <div style={{ padding: '0 16px 14px', display: 'flex', gap: 8 }}><button className="btn ghost sm"><Download size={13} /> PowerPoint</button><button className="btn ghost sm">Edit report</button></div>
-    </Block>
-  )
-}
-
-function PeopleBlock() {
-  const ppl = [
-    { n: 'Dr Anjali Mehta', r: 'Head, Sustainability Services', c: 'CII Centre of Excellence for Sustainable Development', why: 'Runs the CBAM verification desk. Has helped 40+ forging units this year.', m: 96, ini: 'AM' },
-    { n: 'Vikram Sood', r: 'Director', c: 'Sood Forge Tech, Ludhiana', why: 'Same products as you, already shipping CBAM data to 2 German buyers.', m: 89, ini: 'VS' },
-  ]
-  return (
-    <Block title="People who can help" tag="Generated member profiles">
-      {ppl.map((p, i) => (
-        <motion.div key={p.n} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.12 }} style={{ display: 'flex', gap: 14, padding: 16, borderBottom: i === 0 ? '1px solid var(--line-2)' : 0, alignItems: 'flex-start' }}>
-          <div className="avatar" style={{ width: 42, height: 42, background: i ? '#f3efff' : '#e8eefc' }}>{p.ini}</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{p.n}</b><span className="chip green" style={{ height: 20, fontSize: 11 }}><Check size={10} /> Verified</span></div>
-            <div className="muted" style={{ fontSize: 13 }}>{p.r} · {p.c}</div>
-            <div style={{ fontSize: 13.5, marginTop: 6 }}>{p.why}</div>
-          </div>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 300 }}><NumberRoll to={p.m} />%</div>
-            <div className="meta">match</div>
-            <button className="btn primary sm" style={{ marginTop: 8 }}>Request intro</button>
+      <AnimatePresence>{writing && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden', borderTop: '1px solid var(--line)', background: 'var(--side)' }}>
+          <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontWeight: 500, fontSize: 13.5 }}>Message to {writing}</div>
+            <textarea className="bb-in" rows={3} defaultValue={`Hello, I run Gupta Precision Forgings in Faridabad. Only our 7326 forgings are in CBAM scope and we need plant-level emissions verified before February. Could we speak this week? Rakesh`} style={{ fontSize: 13 }} />
+            <div className="meta" style={{ fontSize: 10.5, lineHeight: 1.5 }}>Sent by CII AI on your behalf. Your email is shared with them; theirs stays hidden until they reply. Requests count towards your Connect plan.</div>
+            <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}><button className="btn ghost sm" onClick={() => setWriting(null)}>Cancel</button><button className="btn primary sm" onClick={() => { setAsked(a => [...a, writing]); setWriting(null) }}>Send request</button></div>
           </div>
         </motion.div>
-      ))}
-    </Block>
+      )}</AnimatePresence>
+    </div>
   )
 }
 
-function HindiBlock() {
+function SourcesUsed({ ids }: { ids: number[] }) {
+  const [open, setOpen] = useState(false)
+  const [big, setBig] = useState<number | null>(null)
   return (
-    <Block title="हिन्दी में" tag="Translated, same sources">
-      <div style={{ padding: 16, fontSize: 15, lineHeight: 1.7 }}>आपके ऑटो पार्ट्स (8708.99) पर अमेरिका में कुल <b>27.5%</b> ड्यूटी लगती है: 2.5% बेस और 25% सेक्शन 232। 50% वाला टैरिफ आपके पार्ट्स पर लागू नहीं होता, क्योंकि सेक्शन 232 वाले सामान पर रेसिप्रोकल टैरिफ नहीं जुड़ता।</div>
-    </Block>
+    <div>
+      <button onClick={() => setOpen(o => !o)} className="muted" style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <ChevronRight size={13} style={{ transform: open ? 'rotate(90deg)' : 'none', transition: 'transform .2s' }} /> Sources used <span className="chip line" style={{ height: 20, fontSize: 11, padding: '0 7px' }}>{ids.length}</span>
+      </button>
+      <AnimatePresence>{open && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8, paddingTop: 10 }}>
+            {ids.map((n, i) => { const S = SOURCES[n - 1]; const on = big === n; return (
+              <motion.button key={n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} onClick={() => setBig(on ? null : n)} className="card" style={{ padding: '10px 12px', boxShadow: 'none', textAlign: 'left', gridColumn: on ? '1 / -1' : undefined }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span className="meta" style={{ fontSize: 11 }}>[{n}]</span>
+                  <span className={'chip ' + SRC_TONE[S.type]} style={{ height: 20, fontSize: 10.5 }}>{S.type}</span>
+                  {S.date && <span className="meta" style={{ fontSize: 10.5 }}>{S.date}</span>}
+                  <span style={{ marginLeft: 'auto', color: 'var(--mute)' }}>{on ? <Minimize2 size={13} /> : <Maximize2 size={13} />}</span>
+                </div>
+                <div style={{ fontSize: 13.5, fontWeight: 500, marginTop: 6 }}>{S.label}</div>
+                {S.host && <div className="meta" style={{ fontSize: 10.5, marginTop: 2 }}>{S.host}</div>}
+                {on && <div className="muted" style={{ fontSize: 13, marginTop: 8, borderLeft: '2px solid var(--line)', paddingLeft: 10 }}>“{S.quote}”</div>}
+              </motion.button>
+            ) })}
+          </div>
+        </motion.div>
+      )}</AnimatePresence>
+    </div>
   )
 }
 
@@ -220,28 +157,30 @@ const ASK_VOICE: VoiceLine[] = [
 
 /* ---------- screen ---------- */
 /* ---------- chat engine ---------- */
-type Part = { t: 'p' | 'h' | 'li'; s: string } | { t: 'block'; id: 'tariff' | 'cbam' | 'report' | 'slides' | 'people' | 'hindi' }
+type Part = { t: 'p' | 'h' | 'li'; s: string } | { t: 'table'; head: string[]; rows: string[][] } | { t: 'people' }
 type Answer = { steps: string[]; src: number[]; parts: Part[]; follow?: string[] }
 type Msg = { id: number; role: 'user' | 'ai'; text?: string; files?: string[]; ans?: Answer; status?: 'thinking' | 'streaming' | 'done' | 'stopped'; shown?: number; step?: number; ms?: number; fb?: 'up' | 'down'; ver?: number; vers?: number }
 
-const BLOCKS = { tariff: TariffBlock, cbam: CbamBlock, report: ReportBlock, slides: SlidesBlock, people: PeopleBlock, hindi: HindiBlock }
 const BLOCK_COST = 60
 const ANSWERS: Record<string, Answer> = {
   main: { steps: STEPS, src: [1, 2, 3, 4, 5], parts: [
     { t: 'p', s: '**Short answer: you pay 27.5% in the US, not 50%, and only your forgings need CBAM work.**' },
     { t: 'p', s: "Your auto parts are covered by the Section 232 duty [1], and goods under 232 don't get the reciprocal tariff on top [2]. In the EU, chapter 87 auto parts are outside CBAM, but your 7326 forgings are in scope [3]." },
-    { t: 'h', s: 'US tariffs on your shipments' }, { t: 'block', id: 'tariff' },
+    { t: 'h', s: 'US tariffs on your shipments' }, { t: 'table', head: ['Duty', 'Rate', 'Applies to you?'], rows: [['Base MFN duty (8708.99)', '2.5%', 'Yes'], ['Section 232 autos and parts [1]', '25%', 'Yes'], ['Reciprocal tariff on India [2]', '25%', 'No, does not stack on 232'], ['**Effective rate**', '**27.5%**', '']] },
     { t: 'h', s: 'CBAM: what applies to you' },
-    { t: 'p', s: 'German buyers are already asking for plant-level data [4], so start tracking emissions now [5].' }, { t: 'block', id: 'cbam' },
+    { t: 'p', s: 'German buyers are already asking for plant-level data [4], so start tracking emissions now [5].' }, { t: 'table', head: ['HS code', 'Product', 'CBAM'], rows: [['8708.99', 'Auto components', 'Not in scope'], ['7326.19', 'Open-die forgings', 'In scope · report emissions']] },
     { t: 'h', s: 'This week' },
     { t: 'li', s: 'Tell Bremen Autoteile that only your **7326 forgings** are in CBAM scope.' },
     { t: 'li', s: 'Start plant-level emissions tracking. It takes **6 to 8 weeks**.' },
     { t: 'li', s: 'Keep quoting US buyers at **27.5%** effective duty.' },
-  ], follow: ['report', 'slides', 'people', 'hindi'] },
-  report: { steps: ['Pulling your CBAM facts', 'Drafting in English and German', 'Formatting one page'], src: [3, 5], parts: [{ t: 'p', s: 'Here is a one-page brief you can send to **Bremen Autoteile GmbH**. It covers scope, method and timeline [3][5].' }, { t: 'block', id: 'report' }], follow: ['slides', 'people'] },
-  slides: { steps: ['Picking the 3 decisions for your board', 'Building slides'], src: [1, 3], parts: [{ t: 'p', s: 'Three slides for your board: the tariff picture, CBAM exposure, and the ask.' }, { t: 'block', id: 'slides' }], follow: ['report', 'hindi'] },
-  people: { steps: ['Searching the CII network', 'Checking who verifies emissions'], src: [5], parts: [{ t: 'p', s: 'These members and CII centres can verify plant-level emissions. I can draft an intro to any of them.' }, { t: 'block', id: 'people' }], follow: ['report'] },
-  hindi: { steps: ['Translating to Hindi'], src: [1, 2], parts: [{ t: 'p', s: 'हिंदी में सारांश:' }, { t: 'block', id: 'hindi' }], follow: ['report'] },
+  ], follow: ['email', 'people', 'hindi'] },
+  email: { steps: ['Pulling your CBAM facts', 'Drafting the email'], src: [3, 5], parts: [
+    { t: 'p', s: 'Here is a draft for **Bremen Autoteile GmbH**. Edit it, then copy it into your email.' },
+    { t: 'p', s: '**Subject:** CBAM data for our forged parts' },
+    { t: 'p', s: 'Dear Mr Weber, only our open-die forgings (CN 7326.19) fall under CBAM [3]. Our auto components (8708.99) are outside its scope. We have started plant-level emissions tracking and will share verified data before February 2027 [5]. Regards, Rakesh Gupta' },
+  ], follow: ['people'] },
+  people: { steps: ['Searching the CII network', 'Checking who verifies emissions'], src: [4, 5], parts: [{ t: 'p', s: 'These people can verify plant-level emissions. **Verified** means CII has confirmed who they are and that they are open to requests.' }, { t: 'people' }], follow: ['email'] },
+  hindi: { steps: ['Translating to Hindi'], src: [1, 2], parts: [{ t: 'p', s: 'आपके ऑटो पार्ट्स (8708.99) पर अमेरिका में कुल **27.5%** ड्यूटी लगती है: 2.5% बेस और 25% सेक्शन 232 [1]। 50% वाला टैरिफ आपके पार्ट्स पर लागू नहीं होता, क्योंकि सेक्शन 232 वाले सामान पर रेसिप्रोकल टैरिफ नहीं जुड़ता [2]।' }], follow: ['email'] },
 }
 const FOLLOW_Q: Record<string, string> = Object.fromEntries(FOLLOWUPS.map(f => [f.id, f.t]))
 const generic = (q: string, who: AdvisorId): Answer => {
@@ -251,9 +190,9 @@ const generic = (q: string, who: AdvisorId): Answer => {
     { t: 'li', s: who === 'niti' ? 'Two schemes fit you today: **PLI for auto components** (partly) and **Haryana MSME capital subsidy**.' : who === 'setu' ? '**3 members** in NCR match: two buyers and one forging-simulation specialist.' : 'The most relevant CII material is the **CBAM MRV Toolkit** and last month\'s policy note.' },
     { t: 'li', s: 'Your biggest lever this quarter is **BIS certification** for flanges, before 1 March 2027.' },
     { t: 'li', s: `I can turn this into a plan with dates${who !== 'cii' ? ', as your ' + a.name + ' advisor' : ''}.` },
-  ], follow: ['report', 'people'] }
+  ], follow: ['email', 'people'] }
 }
-const plen = (p: Part) => (p.t === 'block' ? BLOCK_COST : p.s.length + 1)
+const plen = (p: Part) => (p.t === 'table' || p.t === 'people' ? BLOCK_COST : p.s.length + 1)
 const total = (a: Answer) => a.parts.reduce((n, p) => n + plen(p), 0)
 
 function Rich({ s }: { s: string }) {
@@ -306,15 +245,6 @@ function AiMessage({ m, last, onStop, onContinue, onRegen, onFollow, onFb, who }
             {a.steps.map(s => <div key={s} className="muted" style={{ fontSize: 13, padding: '3px 0', display: 'flex', gap: 6, alignItems: 'center' }}><Check size={12} /> {s}</div>)}
           </motion.div>
         )}</AnimatePresence>
-        {m.status !== 'thinking' && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {a.src.map((n, i) => { const S = SOURCES[n - 1]; return (
-              <motion.span key={n} className="chip line" initial={{ opacity: 0, scale: 0.7, y: 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ ...spring, delay: i * 0.06 }} style={{ height: 26 }}>
-                <span className="meta" style={{ fontSize: 10 }}>{n}</span><S.icon size={12} />{S.label}
-              </motion.span>
-            ) })}
-          </div>
-        )}
         {/* streamed body */}
         {m.status !== 'thinking' && (
           <div className="md" style={{ fontSize: 15.5, lineHeight: 1.65 }}>
@@ -322,7 +252,7 @@ function AiMessage({ m, last, onStop, onContinue, onRegen, onFollow, onFb, who }
               if (budget <= 0) return null
               const cost = plen(p); const n = Math.min(budget, cost); budget -= cost
               const cur = budget < 0 && streaming
-              if (p.t === 'block') { const B = BLOCKS[p.id]; return n >= cost ? <div key={i} style={{ margin: '12px 0' }}><B /></div> : <div key={i} className="sk" style={{ height: 120, borderRadius: 16, margin: '12px 0' }} /> }
+              if (p.t === 'table' || p.t === 'people') return n >= cost ? (p.t === 'table' ? <Table key={i} head={p.head} rows={p.rows} /> : <PeopleTable key={i} />) : <div key={i} className="sk" style={{ height: 96, borderRadius: 14, margin: '12px 0' }} />
               const txt = partial(p.s, n)
               const caret = cur ? <span className="caret" /> : null
               if (p.t === 'h') return <h3 key={i} className="h3" style={{ fontSize: 17, margin: '18px 0 6px' }}>{txt}{caret}</h3>
@@ -331,6 +261,7 @@ function AiMessage({ m, last, onStop, onContinue, onRegen, onFollow, onFb, who }
             })}
           </div>
         )}
+        {m.status === 'done' && <SourcesUsed ids={a.src} />}
         {m.status === 'stopped' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="muted" style={{ fontSize: 13 }}>You stopped this response.</span><button className="btn ghost sm" onClick={onContinue}>Continue</button></div>
         )}

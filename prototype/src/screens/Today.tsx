@@ -5,7 +5,8 @@ import { ADVISORS, AdvisorIcon, type AdvisorId } from '../ui/advisors'
 import { MEMBERS } from './ReadyMap'
 import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
-import { WIDGETS, readBoard } from '../ui/widgets'
+import { WIDGETS, readBoard, MVP_WIDGETS } from '../ui/widgets'
+import { Verified } from './Ask'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -25,21 +26,6 @@ function Countdown() {
   return <div style={{ display: 'flex', gap: 16 }}>{cell(d, 'days')}{cell(hh, 'hrs')}{cell(mm, 'min')}{cell(ss, 'sec')}</div>
 }
 
-function Spark() {
-  const pts = [22, 24, 23, 27, 26, 31, 30, 34, 33, 38, 41, 44]
-  const w = 220, hgt = 56
-  const max = Math.max(...pts), min = Math.min(...pts)
-  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * w, hgt - ((p - min) / (max - min)) * (hgt - 8) - 4])
-  const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')
-  return (
-    <svg width="100%" viewBox={`0 0 ${w} ${hgt}`} style={{ overflow: 'visible' }}>
-      <motion.path d={d + ` L ${w} ${hgt} L 0 ${hgt} Z`} fill="url(#sg)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.8 }} />
-      <motion.path d={d} fill="none" stroke="var(--ink)" strokeWidth={1.5} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />
-      <motion.circle cx={xy[xy.length - 1][0]} cy={xy[xy.length - 1][1]} r={3.5} fill="var(--ink)" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.4, ...spring }} />
-      <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0a0a0a" stopOpacity="0.08" /><stop offset="1" stopColor="#0a0a0a" stopOpacity="0" /></linearGradient></defs>
-    </svg>
-  )
-}
 
 const BASE: KNode[] = [
   { id: 'c1', label: 'Gupta Forgings', group: 'Company' }, { id: 'c2', label: 'Faridabad', group: 'Company' }, { id: 'c3', label: 'CII North', group: 'Company' }, { id: 'c4', label: '140 people', group: 'Company' },
@@ -111,11 +97,33 @@ export default function Today({ go }: { go: (r: Route) => void }) {
   const [intro, setIntro] = useState<string[]>([])
   const [board] = useState<string[]>(readBoard)
   const [gone, setGone] = useState<string[]>([])
+  const [reqs, setReqs] = useState<Record<string, 'yes' | 'no'>>({})
   const widget = (id: string) => WIDGETS.find(w => w.id === id)
   const dismiss = (id: string) => setGone(g => [...g, id])
   const mine = board.map(widget).filter(Boolean) as typeof WIDGETS
 
   const posts: { id: string; who: AdvisorId; kind: string; t: string; why: string; body: React.ReactNode; acts?: React.ReactNode }[] = [
+    { id: 'requests', who: 'setu', kind: 'Connection requests', t: '1h', why: 'Members who asked to connect with you', body: (
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {REQUESTS.map((r, i) => {
+          const st = reqs[r.name]
+          return (
+            <div key={r.name} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
+              <img src={r.photo} alt="" width={44} height={44} style={{ borderRadius: '50%', objectFit: 'cover', flex: 'none' }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{r.name}</b><Verified v /></div>
+                <div className="muted" style={{ fontSize: 12.5 }}>{r.role} · {r.at}</div>
+                <div style={{ fontSize: 13.5, marginTop: 6, color: 'var(--ink-2)' }}>"{r.msg}"</div>
+              </div>
+              {st ? <span className="meta" style={{ fontSize: 10.5, display: 'flex', gap: 5, alignItems: 'center', paddingTop: 4 }}>{st === 'yes' ? <><Check size={11} /> Connected · email shared</> : 'Declined'}</span> : (
+                <div style={{ display: 'flex', gap: 6, flex: 'none' }}>
+                  <button className="btn ghost sm" onClick={() => setReqs(x => ({ ...x, [r.name]: 'no' }))}>Decline</button>
+                  <button className="btn primary sm" onClick={() => setReqs(x => ({ ...x, [r.name]: 'yes' }))}>Accept</button>
+                </div>)}
+            </div>
+          )
+        })}
+      </div>), acts: <span className="muted" style={{ fontSize: 12.5 }}>Their email stays hidden until you accept. Accepting shares yours.</span> },
     { id: 'policy', who: 'niti', kind: 'Policy', t: '2h', why: 'You make HS 7307.91 flanges', body: (
       <>
         <div className="h2" style={{ fontSize: 22, lineHeight: 1.2 }}>New BIS Quality Control Order covers forged steel flanges from 1 March 2027.</div>
@@ -135,6 +143,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           <div key={m.name} style={{ border: '1px solid var(--line)', borderRadius: 18, padding: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }}>
             <img src={m.photo} alt="" width={52} height={52} style={{ borderRadius: '50%', objectFit: 'cover' }} />
             <div style={{ fontWeight: 500, fontSize: 13.5, lineHeight: 1.2 }}>{m.name}</div>
+            <Verified v />
             <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.3 }}>{m.role}<br />{m.at}</div>
             <button className={'btn sm ' + (intro.includes(m.name) ? 'ghost' : 'primary')} style={{ height: 28, fontSize: 12 }} onClick={() => setIntro(x => (x.includes(m.name) ? x : [...x, m.name]))}>{intro.includes(m.name) ? <><Check size={12} /> Intro requested</> : 'Request intro'}</button>
           </div>
@@ -150,11 +159,6 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           </button>
         ))}
       </div>), acts: <span className="muted" style={{ fontSize: 12.5 }}>Two-minute videos from CII Insights, on the current CII AI platform</span> },
-    { id: 'market', who: 'vyapar', kind: 'Market', t: 'Yesterday', why: 'Your HS codes', body: (
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 18, alignItems: 'center' }}>
-        <div><div className="big-num" style={{ fontSize: 40 }}>+<NumberRoll to={18.4} decimals={1} />%</div><div className="muted" style={{ fontSize: 13 }}>EU imports of your products, year on year. The India–EU FTA cuts duty to 0% on 8708.99 from 2027.</div></div>
-        <Spark />
-      </div>) },
     { id: 'event', who: 'cii', kind: 'Event', t: 'Yesterday', why: '3 of your target buyers are speaking', body: (
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
         <div style={{ border: '1px solid var(--line)', borderRadius: 12, width: 54, textAlign: 'center', overflow: 'hidden', flex: 'none' }}>
@@ -164,10 +168,10 @@ export default function Today({ go }: { go: (r: Route) => void }) {
         <div><div style={{ fontWeight: 500, fontSize: 16 }}>CII Northern Region MSME Export Conclave</div><div className="muted" style={{ fontSize: 13 }}>Faridabad · 10 AM to 5 PM</div></div>
       </div>), acts: <button className="btn ghost sm">Register in one tap</button> },
   ]
-  if (intro.length) posts[2].acts = <span className="muted" style={{ fontSize: 12.5 }}>Network is drafting {intro.length === 1 ? 'the intro' : intro.length + ' intros'} for you to approve. <button className="s-more" style={{ padding: 0, color: 'var(--cii)' }} onClick={() => go('connect')}>See drafts</button></span>
+  if (intro.length) posts[3].acts = <span className="muted" style={{ fontSize: 12.5 }}>Network is drafting {intro.length === 1 ? 'the intro' : intro.length + ' intros'} for you to approve. <button className="s-more" style={{ padding: 0, color: 'var(--cii)' }} onClick={() => go('connect')}>See drafts</button></span>
   // widgets from the board slot in between posts, like cards in a feed
   const feed: React.ReactNode[] = []
-  const ws = mine.filter(w => w.C && !['people', 'tenders', 'insights'].includes(w.id))
+  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights'].includes(w.id))
   posts.filter(p => !gone.includes(p.id)).forEach((p, i) => {
     feed.push(<Post key={p.id} {...p} onHide={() => dismiss(p.id)} go={go} />)
     const w = ws[i]
@@ -216,12 +220,24 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>Talk to CII AI for two minutes and your feed gets sharper.</div>
             <button className="btn primary sm" onClick={() => setInterview(true)} style={{ borderRadius: 999, background: 'linear-gradient(90deg,#0b3d91,#3b6cf6,#d71f26)', border: 'none' }}><Mic size={13} /> Interview me</button>
           </motion.div>
+          <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}><span style={{ fontWeight: 500 }}>Your connections</span><span className="meta" style={{ marginLeft: 'auto', fontSize: 10.5 }}>This month</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              {[['Sent', CONNECT_STATS.sent], ['Received', CONNECT_STATS.received], ['Replied', CONNECT_STATS.replied]].map(([l, n]) => (
+                <div key={l} style={{ background: 'var(--side)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+                  <div style={{ fontFamily: 'var(--display)', fontSize: 22 }}>{n}</div><div className="meta" style={{ fontSize: 10 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+            <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>{CONNECT_STATS.left} requests left on your Connect plan</div>
+          </motion.div>
           <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }} data-tour="widgets">
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}><span style={{ fontWeight: 500 }}>Your widgets</span><button className="s-more" style={{ marginLeft: 'auto', padding: 0 }} onClick={() => go('library')}>Library</button></div>
             {mine.map(w => (
               <div key={w.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0' }}>
                 <span style={{ width: 28, height: 28, borderRadius: 9, background: w.hue + '1f', color: w.hue, display: 'grid', placeItems: 'center' }}><w.icon size={14} /></span>
                 <span style={{ fontSize: 13.5, flex: 1 }}>{w.name}</span>
+                {!MVP_WIDGETS.includes(w.id) && <span className="meta" style={{ fontSize: 10 }}>Later</span>}
               </div>
             ))}
             <button className="btn ghost sm" style={{ width: '100%', marginTop: 8 }} onClick={() => go('library')}><Plus size={13} /> Add a widget</button>
@@ -232,6 +248,12 @@ export default function Today({ go }: { go: (r: Route) => void }) {
     </div>
   )
 }
+
+const REQUESTS = [
+  { name: MEMBERS[2].name, role: MEMBERS[2].role, at: MEMBERS[2].at, photo: MEMBERS[2].photo, msg: 'We buy 400 flanges a month for a Chennai plant. Can you share your capacity for DN 50 to DN 150?' },
+  { name: MEMBERS[4].name, role: MEMBERS[4].role, at: MEMBERS[4].at, photo: MEMBERS[4].photo, msg: 'Saw you are starting CBAM work. Happy to share how we did ours for German buyers.' },
+]
+export const CONNECT_STATS = { sent: 6, received: 2, replied: 3, left: 14 }
 
 const INSIGHTS = [
   { id: 'cbam', t: 'CBAM: Why Carbon Is Now Part of Your Export Price', k: 'Trade', d: '01:37', im: 'port' },

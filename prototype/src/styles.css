@@ -345,3 +345,5 @@ input, textarea { font: inherit; color: inherit; }
   .mb-mail-side { display: none; }
   .mb-nav { display: none; }
 }
+.chip.violet { background: #f1ecfd; color: #6b3fc9; }
+.chip.blue { background: #e9effb; color: var(--cii); }

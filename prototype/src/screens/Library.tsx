@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Search, Plus, Check, Users, MessageCircle, ShieldCheck, Clock, Bot } from 'lucide-react'
-import { WIDGETS, readBoard, saveBoard, type WidgetDef } from '../ui/widgets'
+import { MVP_WIDGETS, WIDGETS, readBoard, saveBoard, type WidgetDef } from '../ui/widgets'
 import { ADVISORS, ABOUT, AdvisorIcon, readMine, saveMine, type AdvisorId } from '../ui/advisors'
 import { readBots, type CustomBot } from '../ui/BotBuilder'
 import { ease, spring } from '../ui/kit'
@@ -55,7 +55,7 @@ export default function Library({ openBot, start = 'All' }: { go: (r: Route) => 
     <motion.div {...rise(i)} className="card" style={card}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <span style={{ width: 44, height: 44, borderRadius: 14, background: w.hue + '1a', color: w.hue, display: 'grid', placeItems: 'center', flex: 'none' }}><w.icon size={20} /></span>
-        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{w.name}</span><span className="muted" style={{ fontSize: 12 }}>Widget · {w.by}</span></span>
+        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{w.name}</span><span className="muted" style={{ fontSize: 12 }}>Widget · {w.by}{!MVP_WIDGETS.includes(w.id) && <span className="chip line" style={{ height: 18, fontSize: 10, marginLeft: 6 }}>Coming later</span>}</span></span>
       </div>
       <div style={{ fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.5, flex: 1 }}>{w.d}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

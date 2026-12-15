@@ -164,6 +164,9 @@ function Events() {
 }
 
 export type WidgetDef = { id: string; name: string; by: string; cat: string; d: string; icon: LucideIcon; hue: string; users: string; span?: 1 | 2; C?: () => React.ReactElement }
+/** In the MVP: widgets built only on data CII already has. The rest are on the roadmap. */
+export const MVP_WIDGETS = ['people', 'tenders', 'insights', 'compliance', 'policy', 'events', 'schemes']
+
 export const WIDGETS: WidgetDef[] = [
   { id: 'people', name: 'People to meet', by: 'CII Business Network', cat: 'Network', d: 'Members who buy, supply or mentor in your space, with one-tap intros.', icon: Users, hue: '#4285f4', users: '9.2k', C: People },
   { id: 'tenders', name: 'Tender radar', by: 'CII Tenders', cat: 'Growth', d: 'GeM, CPPP and PSU tenders scored against your HS codes and capacity.', icon: Gavel, hue: '#f29900', users: '6.8k', C: Tenders },
