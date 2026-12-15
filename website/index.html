@@ -8,11 +8,11 @@
 <meta name="claude:search" content="A concept public website for CII AI, the business assistant of the Confederation of Indian Industry. A landing page with a large search bar that stays docked at the bottom of every page, a who-are-you picker with an animated map of CII sources flowing into CII AI, an ecosystem page, sample answers that also explain the site itself, and an About CII page. Light, editorial layout with a serif display face, rounded panels and illustrated industry scenes, in the style of a modern government services portal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:only light;
---bg:#ffffff;--ink:#0a1224;--mute:#5a6375;
---soft:#f2f4f7;--soft2:#e8ebf0;--line:#dde1e8;
+--bg:#ffffff;--ink:#0a0a0a;--mute:#71717a;
+--soft:#f2f4f7;--soft2:#e8ebf0;--line:#dde3ea;
 --blue:#0b3d91;--btn:#0b3d91;--btnink:#fff;
 --red:#d71f26;--card:#ffffff;--shadow:0 1px 2px rgb(10 18 36/.06),0 12px 32px -12px rgb(10 18 36/.18)}
 html,:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:only light;background:#fff}
@@ -74,7 +74,7 @@ header.top.lined{border-color:var(--line)}
 .mk i{position:absolute;width:16px;height:16px;border:2px solid #fff}
 .mk i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.mk i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
 .mk i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.mk i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.mk b{position:absolute;left:0;top:-34px;white-space:nowrap;background:#fff;color:#0a1224;font:600 12.5px/1 "Google Sans",system-ui,sans-serif;padding:7px 10px 7px 22px;border-radius:999px;box-shadow:0 8px 20px -10px rgb(0 0 0/.5)}
+.mk b{position:absolute;left:0;top:-34px;white-space:nowrap;background:#fff;color:#0a0a0a;font:600 12.5px/1 "Google Sans",system-ui,sans-serif;padding:7px 10px 7px 22px;border-radius:999px;box-shadow:0 8px 20px -10px rgb(0 0 0/.5)}
 .mk b::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#d71f26}
 @media(max-width:640px){.mk{display:none}}
 .promo .ph{width:100%;max-width:360px;aspect-ratio:3/2;object-fit:cover;border-radius:20px}
@@ -171,7 +171,7 @@ a.card:hover,.card.lift:hover{transform:translateY(-3px);box-shadow:var(--shadow
 .ins:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
 .thumb{aspect-ratio:16/9;position:relative;display:grid;place-items:center}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%}
-.play{position:relative;width:52px;height:52px;border-radius:999px;background:rgb(255 255 255/.92);display:grid;place-items:center;color:#0a1224}
+.play{position:relative;width:52px;height:52px;border-radius:999px;background:rgb(255 255 255/.92);display:grid;place-items:center;color:#0a0a0a}
 .play svg{position:static;width:20px;height:20px}
 .dur{position:absolute;right:12px;bottom:12px;background:rgb(0 0 0/.55);color:#fff;font-size:13px;border-radius:8px;padding:2px 8px}
 .ins .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px}
@@ -296,7 +296,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .tl2 div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .tl2 div:first-child{border-top:0}.tl2 b{font-weight:600}
 .vid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center;cursor:pointer;text-decoration:none}
-.vid .im{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#0a1224}
+.vid .im{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#0a0a0a}
 .vid img{width:100%;height:100%;object-fit:cover;display:block}
 .vid .play{position:absolute;inset:0;margin:auto;width:42px;height:42px}
 .vid small{color:var(--mute);font-size:13px;display:block;margin-top:4px}
@@ -326,13 +326,13 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .modal{position:fixed;inset:0;z-index:70;background:rgb(10 18 36/.72);display:none;place-items:center;padding:16px}
 .modal.open{display:grid}
 .player{width:min(860px,100%);background:#000;border-radius:22px;overflow:hidden;color:#fff}
-.player .scr{position:relative;aspect-ratio:16/9;background:#0a1224}
+.player .scr{position:relative;aspect-ratio:16/9;background:#0a0a0a}
 .player .scr img{width:100%;height:100%;object-fit:cover}
 .player .cc{position:absolute;left:0;right:0;bottom:22px;text-align:center}
 .player .cc span{background:rgb(0 0 0/.65);padding:6px 12px;border-radius:8px;font-size:16px}
 .player .bar{height:4px;background:rgb(255 255 255/.2)}.player .bar i{display:block;height:100%;width:0;background:var(--red)}
 .player .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}
-.player .meta button{background:#fff;color:#0a1224;border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:600;cursor:pointer}
+.player .meta button{background:#fff;color:#0a0a0a;border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:600;cursor:pointer}
 .ins .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* hero AI cards */
@@ -388,7 +388,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .lwcd .sh{align-items:center}
 .lwcd .nav{display:flex;gap:8px}.lwcd .nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}.lwcd .nav svg{width:18px;height:18px}
 .rail{--rp:max(16px,calc((100vw - 1240px)/2 + 4vw));display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px var(--rp) 24px;scroll-padding-inline:var(--rp);scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
-.uc{flex:none;width:min(78vw,340px);aspect-ratio:3/4.2;border-radius:28px;overflow:hidden;position:relative;scroll-snap-align:start;color:#fff;text-decoration:none;background:#0a1224;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.uc{flex:none;width:min(78vw,340px);aspect-ratio:3/4.2;border-radius:28px;overflow:hidden;position:relative;scroll-snap-align:start;color:#fff;text-decoration:none;background:#0a0a0a;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .uc:hover{transform:translateY(-6px)}
 .uc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.uc:hover img{transform:scale(1.06)}
 .uc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(6 14 32/0) 35%,rgb(6 14 32/.9))}
@@ -398,21 +398,21 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .uc .who{display:block;font-size:13px;color:rgb(255 255 255/.78);margin-bottom:8px}
 .uc .get{margin-top:12px;font-size:14px;line-height:1.4;color:rgb(255 255 255/.9)}.uc .get b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:rgb(255 255 255/.6);margin-bottom:3px}
 .uc::after{background:linear-gradient(180deg,rgb(6 14 32/0) 25%,rgb(6 14 32/.55) 50%,rgb(6 14 32/.94))!important}
-.uc .pr{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fff;color:#0a1224;border-radius:999px;padding:8px 8px 8px 16px;font-size:14px}
+.uc .pr{margin-top:14px;display:flex;gap:10px;align-items:center;background:#fff;color:#0a0a0a;border-radius:999px;padding:8px 8px 8px 16px;font-size:14px}
 .uc .pr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uc .pr i{flex:none;width:30px;height:30px;border-radius:50%;background:#0b3d91;color:#fff;display:grid;place-items:center}.uc .pr svg{width:14px;height:14px}
 .tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:5px;gap:4px;margin-bottom:28px}
 .tabs button{border:0;background:none;border-radius:999px;padding:10px 20px;font:inherit;font-weight:500;cursor:pointer;color:var(--mute)}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgb(10 18 36/.1)}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
 .plan{border:1px solid var(--line);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:14px;background:#fff}
-.plan.hot{background:#0a1224;color:#fff;border-color:#0a1224}
+.plan.hot{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
 .plan .tg{font-size:12.5px;font-weight:500;color:var(--mute)}.plan.hot .tg{color:#9fb3d9}
 .plan h3{font-size:24px;letter-spacing:-.02em;font-weight:500}
 .plan .who{font-size:14px;color:var(--mute);margin-top:-8px}.plan.hot .who{color:#9fb3d9}
 .plan .pr{font-size:40px;letter-spacing:-.04em;font-weight:500;line-height:1}.plan .pr small{font-size:14px;letter-spacing:0;color:var(--mute);font-weight:400;margin-left:4px}.plan.hot .pr small{color:#9fb3d9}
 .plan ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px}
 .plan li{display:flex;gap:10px}.plan li svg{flex:none;width:16px;height:16px;margin-top:3px;color:#0b3d91}.plan.hot li svg{color:#7fb0ff}
-.plan .pill{margin-top:auto}.plan.hot .pill{background:#fff;color:#0a1224}
+.plan .pill{margin-top:auto}.plan.hot .pill{background:#fff;color:#0a0a0a}
 .pnote{font-size:13px;color:var(--mute);margin-top:16px}
 .faq{max-width:900px}
 .faq details{border-bottom:1px solid var(--line)}
@@ -476,29 +476,29 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .ecoDet .its b{display:block;font-weight:600;margin-bottom:2px}.ecoDet .its small{color:var(--mute)}
 @media(max-width:760px){.ecoDet{grid-template-columns:minmax(0,1fr)}}
 /* relevance: phone */
-.relGrid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,5vw,72px);align-items:center;margin-top:clamp(32px,5vw,56px);background:linear-gradient(135deg,#0b3d91,#0a1224);border-radius:36px;padding:clamp(24px,4vw,56px);color:#fff;overflow:hidden}
+.relGrid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,5vw,72px);align-items:center;margin-top:clamp(32px,5vw,56px);background:linear-gradient(135deg,#0b3d91,#0a0a0a);border-radius:36px;padding:clamp(24px,4vw,56px);color:#fff;overflow:hidden}
 .relCopy h3{font-family:"Google Sans",system-ui,sans-serif;font-weight:600;font-size:clamp(28px,3.2vw,40px);line-height:1.1;margin:14px 0 14px;color:#fff;letter-spacing:-.01em}
 .relCopy p{color:#c9d5ee;font-size:17px;line-height:1.55;max-width:46ch}
 .relCopy .tag{background:rgb(255 255 255/.14);color:#fff}
 .relCopy .pill{background:#fff;color:#0b3d91;box-shadow:none}
 .relCopy .sample{color:#9fb0d0}
 .phone{width:340px;justify-self:center;border-radius:46px;padding:10px;background:#11151f;box-shadow:0 40px 80px -30px rgb(0 0 0/.7),inset 0 0 0 2px #2a3040;transform:rotate(-2deg)}
-.phone .scr{background:#f4f6fa;border-radius:38px;overflow:hidden;height:640px;display:flex;flex-direction:column;color:#0a1224;position:relative}
+.phone .scr{background:#f4f6fa;border-radius:38px;overflow:hidden;height:640px;display:flex;flex-direction:column;color:#0a0a0a;position:relative}
 .sbar{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:13px;font-weight:600}
-.sic{display:flex;gap:3px;align-items:flex-end}.sic i{width:4px;background:#0a1224;border-radius:1px}.sic i:nth-child(1){height:6px}.sic i:nth-child(2){height:9px}.sic i:nth-child(3){height:12px}
+.sic{display:flex;gap:3px;align-items:flex-end}.sic i{width:4px;background:#0a0a0a;border-radius:1px}.sic i:nth-child(1){height:6px}.sic i:nth-child(2){height:9px}.sic i:nth-child(3){height:12px}
 .papp{display:flex;align-items:center;gap:8px;padding:8px 20px}.papp .mark{width:22px;height:22px}.papp b{font-family:"Google Sans",system-ui,sans-serif;font-size:18px}
 .pav{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#0b3d91;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
-.pgreet{padding:6px 20px 10px}.pgreet small{color:#5a6375;font-size:12px}.pgreet b{display:block;font-size:24px;letter-spacing:-.02em}.pgreet span{display:block;font-size:12.5px;color:#0b3d91;font-weight:500;margin-top:2px}
-.pchips{display:flex;gap:6px;padding:0 20px 10px;overflow:hidden}.pchips span{font-size:12px;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid #e1e5ec;white-space:nowrap}.pchips .on{background:#0a1224;color:#fff;border-color:#0a1224}
+.pgreet{padding:6px 20px 10px}.pgreet small{color:#71717a;font-size:12px}.pgreet b{display:block;font-size:24px;letter-spacing:-.02em}.pgreet span{display:block;font-size:12.5px;color:#0b3d91;font-weight:500;margin-top:2px}
+.pchips{display:flex;gap:6px;padding:0 20px 10px;overflow:hidden}.pchips span{font-size:12px;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid #e1e5ec;white-space:nowrap}.pchips .on{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
 .pfeed{flex:1;overflow:hidden;padding:0 14px;display:flex;flex-direction:column;gap:10px}.pfeed>.pcard{flex:none}
 .pcard{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px -12px rgb(10 18 36/.35);animation:pin .6s cubic-bezier(.2,.7,.2,1) both}
 .pcard .pim{height:72px;position:relative}.pcard .pim img{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .pim span{position:absolute;left:10px;top:10px;background:rgb(255 255 255/.92);font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:999px;display:flex;gap:5px;align-items:center}
 .pcard .pim span::before{content:"";width:6px;height:6px;border-radius:50%;background:#d71f26}
-.pcard .pb{padding:10px 12px 12px;font-size:13.5px;line-height:1.35;font-weight:500}.pcard .pb small{display:block;color:#5a6375;font-weight:400;font-size:11.5px;margin-top:4px}
+.pcard .pb{padding:10px 12px 12px;font-size:13.5px;line-height:1.35;font-weight:500}.pcard .pb small{display:block;color:#71717a;font-weight:400;font-size:11.5px;margin-top:4px}
 .pcard.sm{display:grid;grid-template-columns:64px minmax(0,1fr)}.pcard.sm .pim{height:auto}
 @keyframes pin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-.pask{margin:10px 14px 8px;background:#fff;border-radius:999px;padding:11px 14px;font-size:13px;color:#5a6375;display:flex;justify-content:space-between;align-items:center;border:1px solid #e1e5ec}.pask i{width:24px;height:24px;border-radius:50%;background:#0b3d91}
+.pask{margin:10px 14px 8px;background:#fff;border-radius:999px;padding:11px 14px;font-size:13px;color:#71717a;display:flex;justify-content:space-between;align-items:center;border:1px solid #e1e5ec}.pask i{width:24px;height:24px;border-radius:50%;background:#0b3d91}
 .ptab{display:flex;justify-content:space-around;padding:8px 8px 16px;background:#fff;border-top:1px solid #e8ebf0}.ptab span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#7a8396}.ptab svg{width:20px;height:20px}.ptab .on{color:#0b3d91;font-weight:600}
 @media(max-width:860px){.relGrid2{grid-template-columns:minmax(0,1fr)}.phone{transform:none;width:min(340px,100%)}}
 
@@ -527,7 +527,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .cbx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .cbx .shot{position:sticky;top:96px}
 .bwin{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgb(10 18 36/.45);border:1px solid var(--line)}
-.bwin .bb{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#f1f3f7;border-bottom:1px solid var(--line);font-size:12px;color:#5a6375}
+.bwin .bb{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#f1f3f7;border-bottom:1px solid var(--line);font-size:12px;color:#71717a}
 .bwin .bb i{width:9px;height:9px;border-radius:50%;background:#d4d8e0}.bwin .bb i:nth-child(1){background:#ff6058}.bwin .bb i:nth-child(2){background:#ffbd2e}.bwin .bb i:nth-child(3){background:#28c940}
 .bwin .bb span{margin-left:8px;background:#fff;border-radius:7px;padding:3px 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bwin img{display:block;width:100%}
@@ -580,16 +580,55 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .tsrc .tl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsrc .tl i{flex:none;font-style:normal;font-weight:700;font-size:11px;width:22px;height:22px;border-radius:50%;background:var(--soft2);display:grid;place-items:center}
 .tsrc .tl em{flex:none;font-style:normal;font-size:11.5px;color:#0b3d91;background:#eef3fc;padding:3px 8px;border-radius:999px;white-space:nowrap}
 /* insight covers */
-.ins .cov{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a1224}
+.ins .cov{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a0a0a}
 .ins .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75;transition:transform .8s}
 .ins:hover .cov img{transform:scale(1.05)}
 .ins .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(10 18 36/.1),rgb(10 18 36/.85))}
-.ins .cov .k{position:absolute;z-index:1;left:16px;top:16px;background:#fff;color:#0a1224;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+.ins .cov .k{position:absolute;z-index:1;left:16px;top:16px;background:#fff;color:#0a0a0a;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
 .ins .cov .ct{position:absolute;z-index:1;left:16px;right:16px;bottom:14px;color:#fff;font-family:"Google Sans",system-ui,sans-serif;font-size:clamp(22px,2.2vw,28px);font-weight:600;line-height:1.08;letter-spacing:-.01em}
 .ins .cov .dur{position:absolute;z-index:1;right:14px;top:14px;color:#fff;font-size:12px;background:rgb(0 0 0/.45);padding:4px 8px;border-radius:999px;display:flex;gap:5px;align-items:center}
 .ins .cov .dur svg{width:10px;height:10px}
 .ins .tk{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px}
 .ins .tk li{font-size:14px;color:var(--mute);display:flex;gap:8px;line-height:1.4}.ins .tk li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#d71f26;margin-top:7px}
+
+/* ===== App family: same tokens as /app (prototype/src/styles.css) ===== */
+:root{--ink:#0a0a0a;--ink2:#3f3f46;--mute:#71717a;--faint:#a1a1aa;--soft:#f3f2ef;--soft2:#e9e7e2;--side:#f7f6f3;--line:#dde3ea;--line2:#e9eef4;
+--blue:#0b3d91;--blue2:#3b6cf6;--btn:#0a0a0a;--red:#d71f26;
+--gemini:linear-gradient(74deg,#0b3d91 0,#3b6cf6 14%,#d71f26 28%,#3b6cf6 42%,#0b3d91 56%,#141414 75%,#141414 100%);
+--hl:linear-gradient(90deg,#0b3d91,#3b6cf6,#d71f26);
+--mono:"JetBrains Mono",ui-monospace,monospace;
+--shadow:0 1px 2px rgb(10 10 10/.04),0 4px 16px rgb(10 10 10/.04)}
+::selection{background:#dbe4ff}
+:focus-visible{outline-color:#3b6cf6}
+.gtext{background:var(--gemini);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:gshift 8s ease-in-out infinite alternate}
+@keyframes gshift{from{background-position:0% 50%}to{background-position:40% 50%}}
+@media (prefers-reduced-motion:reduce){.gtext{animation:none}}
+h1,h2{font-weight:500}
+.hero h1{font-weight:500;letter-spacing:-.04em;padding-bottom:.06em}
+.sh h2,.phead h1{font-weight:500;letter-spacing:-.035em}
+h3{font-weight:500}
+/* brand, as in the app */
+.brand .bmk{font-family:"Google Sans",system-ui,sans-serif;font-weight:600;font-size:14px;font-style:italic;letter-spacing:-.01em;border:1.5px solid var(--ink);border-radius:7px;padding:1px 7px;line-height:1.3}
+.brand .bnm{font-weight:500;font-size:20px;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:7px}
+.brand .ldot{width:7px;height:7px;border-radius:50%;background:conic-gradient(#3b6cf6,#8b5cf6,#d71f26,#f59e0b,#3b6cf6);box-shadow:0 0 10px rgb(139 92 246/.55);animation:spin 2.4s linear infinite;display:inline-block}
+/* buttons and cards */
+.pill{border-radius:12px;box-shadow:none}
+.pill.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.hnav a{border-radius:10px}
+.hnav a.pill:not(.ghost){background:var(--hl)!important;color:#fff!important}
+.hnav a.pill:not(.ghost):hover{filter:brightness(1.08)}
+.chip,.who button,.tabs button,[data-pt]{border-radius:999px}
+.card{border-radius:18px;box-shadow:none}
+.card:hover{box-shadow:var(--shadow)}
+.uc{border-radius:20px}
+.plan{border-radius:18px}
+.hero{background:linear-gradient(180deg,var(--side) 0%,#fff 100%)}
+.eco{border-radius:22px}
+/* meta labels in mono, as in the app */
+.crumb,.cnt,.tlab,.uc .who,.uc .get b,.plan .tg,.ex,.pnote,.livetag,.trace,.srow span,.lwcd .cnt{font-family:var(--mono);letter-spacing:0}
+.crumb,.ex,.pnote{font-size:12px}
+.brand #markTop{display:none}
+.uc .who,.uc .get b{font-size:11px;text-transform:none;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -601,8 +640,8 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <header class="top" id="top">
   <div class="wrap hbar">
     <a class="brand" href="#home" aria-label="CII AI home">
-      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true" id="markTop"></svg>
-      <b>CII AI</b><span>Business intelligence for Indian industry</span>
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true" id="markTop" hidden></svg>
+      <i class="bmk">CII</i><b class="bnm">AI<em class="ldot"></em></b><span>Business intelligence for Indian industry</span>
     </a>
     <nav class="hnav" aria-label="Main">
       <a class="opt" href="#platform">Platform</a>
@@ -629,7 +668,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <section class="view" id="v-home">
   <div class="hero">
     <div class="wrap">
-      <h1>CII AI</h1>
+      <h1 class="gtext">CII AI</h1>
       <p class="sub">Your AI business assistant, built on 130 years of CII research, policy work and member network.</p>
     </div>
     <div class="stage">
@@ -762,7 +801,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
   </div>
 
   <div class="wrap close">
-    <h2>Have a question about your business?</h2>
+    <h2 class="gtext">Have a question about your business?</h2>
     <p>Ask in your own words. CII AI answers with CII's knowledge and tells you where every line came from.</p>
     <button class="pill" id="closeAsk">Ask CII AI</button>
   </div>
@@ -780,7 +819,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- PLATFORM -->
 <section class="view" id="v-platform">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Platform</div>
-    <h1>What CII AI does for your business.</h1>
+    <h1 class="gtext">What CII AI does for your business.</h1>
     <p>One assistant for the questions that slow businesses down: what changed, what it means for you, and who can help.</p></div>
   <div class="wrap"><div class="grid g3" id="outcomes2"></div></div>
   <div class="band wrap">
@@ -794,7 +833,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- ECOSYSTEM -->
 <section class="view" id="v-ecosystem">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Ecosystem</div>
-    <h1>The CII ecosystem, in one place to ask.</h1>
+    <h1 class="gtext">The CII ecosystem, in one place to ask.</h1>
     <p>CII knowledge, government, external sources, members, vendors and the community all feed CII AI. It reads your profile, searches CII first, and shows you what is relevant to your business, with the source for every line.</p></div>
   <div class="wrap">
     <div class="who" id="whoE" role="group" aria-label="Who you are"></div>
@@ -815,7 +854,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- SOURCES -->
 <section class="view" id="v-sources">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Sources</div>
-    <h1>Built on trusted knowledge sources.</h1>
+    <h1 class="gtext">Built on trusted knowledge sources.</h1>
     <p>Answers are grounded in credible research, government information, policy updates and industry knowledge. Each answer lists the sources it used.</p></div>
   <div class="wrap"><div class="grid g4" id="srcGrid"></div></div>
   <div class="band wrap">
@@ -827,7 +866,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- INSIGHTS -->
 <section class="view" id="v-insights">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Insights</div>
-    <h1>Latest insights.</h1>
+    <h1 class="gtext">Latest insights.</h1>
     <p>Short videos and briefs on trending topics, industry developments, policy updates and business opportunities.</p></div>
   <div class="wrap"><div class="filters" id="filters"></div><div class="grid g3" id="insAll"></div><p class="sample">Videos from CII Insights on the current CII AI platform.</p></div>
   <div class="band"></div>
@@ -836,7 +875,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- ROADMAP -->
 <section class="view" id="v-roadmap">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / What's ahead</div>
-    <h1>More coming in 2027.</h1>
+    <h1 class="gtext">More coming in 2027.</h1>
     <p>New capabilities arrive every month. Here is what members can expect next.</p></div>
   <div class="wrap"><div class="road" id="road"></div><p class="sample">Plan shown for discussion; dates may change.</p></div>
   <div class="band"></div>
@@ -845,7 +884,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- PRIVACY -->
 <section class="view" id="v-privacy">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Privacy</div>
-    <h1>Your data stays yours.</h1>
+    <h1 class="gtext">Your data stays yours.</h1>
     <p>How CII AI handles what you share with it.</p></div>
   <div class="wrap"><div class="grid g3" id="privGrid"></div></div>
   <div class="band"></div>
@@ -854,7 +893,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- CONTACT -->
 <section class="view" id="v-contact">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Contact us</div>
-    <h1>Talk to CII.</h1>
+    <h1 class="gtext">Talk to CII.</h1>
     <p>Questions about CII AI, membership or your account. Most answers are one question away.</p></div>
   <div class="wrap"><div class="grid g3 ctc">
     <div class="card"><div class="glyph">${'spark'}</div><h3>CII AI support</h3><p>Help with your account, plans, WhatsApp or an answer that looks wrong.</p><button class="pill" type="button" data-cbq="I need help with CII AI">Ask CII AI now</button></div>
@@ -867,7 +906,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <!-- ABOUT CII -->
 <section class="view" id="v-about-cii">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / About CII</div>
-    <h1>Confederation of Indian Industry.</h1>
+    <h1 class="gtext">Confederation of Indian Industry.</h1>
     <p>Partnering industry, government and civil society to accelerate India's development.</p></div>
   <div class="wrap">
     <div class="frame" style="aspect-ratio:21/8;border-radius:32px"><div class="scene on"><img src="img/p-skyline.jpg" alt="Business district at sunset" style="object-position:50% 60%"></div></div>
@@ -1294,8 +1333,8 @@ function ecoSvg(px){
  const nodes=GROUPS.map((g,i)=>{const[x,y]=GPOS[i];return `<g class="gnode" data-g="${i}" tabindex="0" role="button" aria-label="${esc(g.t)}: show details">
   <rect class="bg" x="${x}" y="${y}" width="280" height="124" rx="20" fill="#fff" stroke="#e3e6ec"/>
   <circle cx="${x+40}" cy="${y+42}" r="22" fill="#eef3fc"/><g transform="translate(${x+28} ${y+30})" style="color:#0b3d91">${ico(g.i).replace('<svg','<svg width="24" height="24"')}</g>
-  <text x="${x+74}" y="${y+38}" font-size="17" font-weight="600" fill="#0a1224">${esc(g.t)}</text>
-  <text x="${x+74}" y="${y+58}" font-size="12.5" fill="#5a6375">${esc(g.s)}</text>
+  <text x="${x+74}" y="${y+38}" font-size="17" font-weight="600" fill="#0a0a0a">${esc(g.t)}</text>
+  <text x="${x+74}" y="${y+58}" font-size="12.5" fill="#71717a">${esc(g.s)}</text>
   <rect class="lvb" x="${x+20}" y="${y+84}" width="96" height="24" rx="12" fill="#eef3fc"/><text class="lv" x="${x+68}" y="${y+100}" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0b3d91"></text>
   <text x="${x+258}" y="${y+101}" font-size="12.5" font-weight="600" text-anchor="end" fill="#0b3d91">Details ›</text></g>`}).join('');
  const tick=Array.from({length:120},(_,i)=>{const an=i*3*Math.PI/180,r1=i%10?171:166,r2=176;return `<line x1="${(cx+Math.cos(an)*r1).toFixed(1)}" y1="${(cy+Math.sin(an)*r1).toFixed(1)}" x2="${(cx+Math.cos(an)*r2).toFixed(1)}" y2="${(cy+Math.sin(an)*r2).toFixed(1)}"${i%10?'':' class="mj"'}/>`}).join('');
@@ -1322,7 +1361,7 @@ function ecoSvg(px){
  const res=`<g><rect x="${cx-210}" y="${cy+205}" width="420" height="92" rx="22" fill="#fff" stroke="#d71f26" stroke-width="1.5"/>
   <circle cx="${cx-178}" cy="${cy+251}" r="16" fill="#d71f26"/><path d="m${cx-185} ${cy+251} 5 5 9-10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="${cx-150}" y="${cy+236}" font-size="12" font-weight="600" fill="#d71f26">PERSONAL TO YOU</text>
-  <text class="otext" x="${cx-150}" y="${cy+257}" font-size="14.5" font-weight="500" fill="#0a1224"></text></g>`;
+  <text class="otext" x="${cx-150}" y="${cy+257}" font-size="14.5" font-weight="500" fill="#0a0a0a"></text></g>`;
  return `<svg viewBox="0 0 1200 560" role="img" aria-label="Diagram: six kinds of sources flow into CII AI, which reads them in your context and gives you what is relevant">${wires}${out}${packets}${nodes}${brain}${res}</svg>`;
 }
 let gsel={h:0,e:0};
@@ -1337,7 +1376,7 @@ function ecoPaint(root,px){
  const o=root.querySelector('#'+px+'o0');o.style.strokeWidth=2.4;o.style.strokeOpacity=.85;
  root.querySelectorAll('.pk').forEach(c=>{const id=c.dataset.w;if(id.includes(px+'o')){c.style.opacity=1;return}const i=+id.slice(px.length+1);c.style.opacity=gw(p,GROUPS[i])>=.7?1:0});
  root.querySelector('.tuned').textContent='Tuned for: '+p.l;
- const L=wrapT(p.b[0][0],46).slice(0,2);root.querySelector('.otext').innerHTML=L.map((l,k)=>`<tspan x="${600-150}" dy="${k?18:0}">${esc(l)}</tspan>`).join('')+`<tspan x="${600-150}" dy="18" font-size="11.5" fill="#5a6375">From ${esc(p.b[0][1])}</tspan>`;
+ const L=wrapT(p.b[0][0],46).slice(0,2);root.querySelector('.otext').innerHTML=L.map((l,k)=>`<tspan x="${600-150}" dy="${k?18:0}">${esc(l)}</tspan>`).join('')+`<tspan x="${600-150}" dy="18" font-size="11.5" fill="#71717a">From ${esc(p.b[0][1])}</tspan>`;
  ecoDet(px);
 }
 const BSTEPS=['Reading in your context','Searching 6 source groups','Checking sources agree','Ranking what matters to you','Citing every line'];let bsi=0;
