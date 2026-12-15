@@ -1,10 +1,12 @@
 import { motion } from 'motion/react'
-import { Check } from 'lucide-react'
+import { Check, LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { spring } from './kit'
 
 /** One bar for the whole first-run journey (details → meet CII AI → questions), so it reads as one app. */
 const STEPS = ['Your details', 'Meet CII AI', 'Your business']
+
+export function signOut() { sessionStorage.removeItem('cii-auth'); localStorage.removeItem('cii-tour-done'); location.hash = '#login' }
 
 export default function FlowBar({ step, left, right }: { step: 0 | 1 | 2; left?: ReactNode; right?: ReactNode }) {
   return (
@@ -32,7 +34,7 @@ export default function FlowBar({ step, left, right }: { step: 0 | 1 | 2; left?:
           )
         })}
       </ol>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>{right}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>{right}<button className="btn ghost sm" onClick={signOut} title="Sign out" style={{ whiteSpace: 'nowrap' }}><LogOut size={13} /> Sign out</button></div>
     </div>
   )
 }

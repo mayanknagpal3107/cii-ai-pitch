@@ -55,6 +55,8 @@ const CAN = [
 const HSN_USE = ['Export now', 'Planning to export', 'India only'] as const
 const CHANNELS = ['CII AI app', 'WhatsApp', 'Email', 'Voice, in Hindi']
 
+const HSN_Q = "What do you make? I didn't find shipping bills for you, so I've suggested HS codes from your sector. Search or browse to add your own."
+
 type Widget = 'start' | 'known' | 'hsn' | 'interests' | 'markets' | 'expect' | 'challenges' | 'channels' | 'tools' | 'plan' | null
 type Msg = { id: number; who: 'ai' | 'me'; text: string; widget?: Widget }
 
@@ -62,20 +64,21 @@ function Stream({ text, onDone }: { text: string; onDone: () => void }) {
   const [n, setN] = useState(0)
   const done = useRef(false)
   useEffect(() => {
-    const id = setInterval(() => setN(v => Math.min(text.length, v + 2)), 16)
+    const id = setInterval(() => setN(v => Math.min(text.length, v + 2 + Math.floor(Math.random() * 3))), 26)
     return () => clearInterval(id)
   }, [text])
   useEffect(() => { if (n >= text.length && !done.current) { done.current = true; onDone() } }, [n, text, onDone])
   return <>{text.slice(0, n)}{n < text.length && <span className="caret" />}</>
 }
 
-function Thinking() {
+const THINK = ['Reading your answer', 'Checking what CII already knows', 'Updating your profile', 'Choosing the next question']
+function Thinking({ short }: { short?: boolean }) {
+  const [k, setK] = useState(0)
+  useEffect(() => { const id = setInterval(() => setK(v => Math.min(THINK.length - 1, v + 1)), 600); return () => clearInterval(id) }, [])
   return (
-    <div style={{ display: 'flex', gap: 5, height: 22, alignItems: 'center' }}>
-      {[0, 1, 2].map(i => (
-        <motion.span key={i} style={{ width: 6, height: 6, borderRadius: 3, background: 'var(--ink)' }}
-          animate={{ opacity: [0.2, 1, 0.2], y: [0, -3, 0] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }} />
-      ))}
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 6 }}>
+      <span className="shimmer" style={{ fontWeight: 500, fontSize: 14.5 }}><TextSwap text={THINK[k] + '…'} /></span>
+      {!short && [88, 64].map((w, i) => <div key={i} className="sk" style={{ height: 12, borderRadius: 6, width: w + '%', animationDelay: i * 0.15 + 's' }} />)}
     </div>
   )
 }
@@ -121,13 +124,20 @@ function Flow({ go }: { go: (r: Route) => void }) {
   const [intro, setIntro] = useState(view === 'chat')
   useEffect(() => {
     if (intro) return
-    const t = setTimeout(() => say(["Hi Rakesh, I'm CII AI. Here is what I already know about you. Is this right?"], 'known'), 400)
+    const t = readAuth()?.confirmed
+      ? setTimeout(() => { setConfirmed(KNOWN.map(k => k.k)); say(["Hi Rakesh. Your details are saved, so let's talk about your business.", HSN_Q], 'hsn') }, 400)
+      : setTimeout(() => say(["Hi Rakesh, I'm CII AI. Here is what I already know about you. Is this right?"], 'known'), 400)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const choose = (c: string) => {
     setIntro(false)
     if (c.includes('form')) setView('form')
+    if (readAuth()?.confirmed) {
+      setConfirmed(KNOWN.map(k => k.k))
+      setTimeout(() => say(["Thanks for checking your details, Rakesh. They're saved, so I won't ask again.", HSN_Q], 'hsn'), 500)
+      return
+    }
     const lead = readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII.' : 'Here is what I found in MyCII.'
     setTimeout(() => say([`${lead} Is this right?`], 'known'), 500)
   }
@@ -146,7 +156,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
       setQueue(q => q.slice(1))
       setMsgs(m => [...m, next])
       setStreaming(next.id)
-    }, quick ? 350 : 900)
+    }, quick ? 700 : 1900)
   }, [queue, streaming, msgs])
 
   const doneStreaming = useRef<(id: number) => void>(() => {})
@@ -165,10 +175,11 @@ function Flow({ go }: { go: (r: Route) => void }) {
       me(values[0])
       if (values[0].startsWith('Why')) say(['So I can be useful from day one: the right buyers, tenders, rules and events for you, not for everyone.', 'Everything I learn is stored with your consent. You can see, export or delete it any time.'], 'start')
       else if (values[0].includes('form')) { setView('form'); say(["Sure. I've opened the form, already filled with what I know. You can switch back to chat any time."], 'known') }
+      else if (readAuth()?.confirmed) { setConfirmed(KNOWN.map(k => k.k)); say(["Your details are already saved.", HSN_Q], 'hsn') }
       else say([readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII. Is this right?' : 'I found your company in MyCII. Is this you?'], 'known')
     } else if (w === 'known') {
       me(values[0]); setConfirmed(KNOWN.map(k => k.k))
-      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', "What do you make? I didn't find shipping bills for you, so I've suggested HS codes from your sector. Search or browse to add your own."], 'hsn')
+      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', HSN_Q], 'hsn')
     } else if (w === 'hsn') {
       me(values.join(' · ')); setPicked(p => ({ ...p, Products: values.map(v => 'HS ' + (v.match(/\(([\d.]+)\)/)?.[1] || v)) }))
       say(["That's exactly what I need for duties and buyer matches.", 'Which sectors do you follow, and who do you want to meet through CII? I picked a few to start.'], 'interests')
@@ -403,8 +414,8 @@ function Flow({ go }: { go: (r: Route) => void }) {
               const prevAi = i > 0 && msgs[i - 1].who === 'ai'
               return m.who === 'ai' ? (
                 <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }}
-                  style={{ display: 'flex', gap: 12, marginTop: prevAi ? -8 : 0 }}>
-                  <div style={{ width: 28, flex: 'none' }}>{!prevAi && (i === lastAiStart ? <Orb size={28} mood={mood} particles={300} /> : <AdvisorIcon id="cii" size={28} />)}</div>
+                  style={{ display: 'flex', gap: 14, marginTop: prevAi ? -8 : 0 }}>
+                  <div style={{ width: 34, flex: 'none', marginTop: 2 }}>{!prevAi && (i === lastAiStart ? <Orb size={34} mood={mood} particles={520} /> : <AdvisorIcon id="cii" size={34} />)}</div>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ fontSize: 16, lineHeight: 1.55, paddingTop: 3 }}>
                       {streaming === m.id ? <Stream text={m.text} onDone={() => doneStreaming.current(m.id)} /> : m.text}
@@ -414,22 +425,22 @@ function Flow({ go }: { go: (r: Route) => void }) {
                 </motion.div>
               ) : (
                 <motion.div key={m.id} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring}
-                  style={{ alignSelf: 'flex-end', maxWidth: '78%', background: 'var(--sunk)', borderRadius: 18, padding: '10px 16px', fontSize: 15 }}>
+                  style={{ alignSelf: 'flex-end', maxWidth: '78%', background: 'var(--sunk)', borderRadius: '20px 20px 6px 20px', padding: '10px 16px', fontSize: 15, lineHeight: 1.5 }}>
                   {m.text}
                 </motion.div>
               )
             })}
             {thinking && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', gap: 12 }}>
-                <div style={{ width: 28 }}>{!(msgs.length && msgs[msgs.length - 1].who === 'ai') && <Orb size={28} mood="thinking" particles={300} />}</div>
-                <Thinking />
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', gap: 14 }}>
+                <div style={{ width: 34, flex: 'none', marginTop: 2 }}>{!(msgs.length && msgs[msgs.length - 1].who === 'ai') && <Orb size={34} mood="thinking" particles={520} />}</div>
+                <Thinking short={!!(msgs.length && msgs[msgs.length - 1].who === 'ai')} />
               </motion.div>
             )}
           </div>
         </div>
 
         <div style={{ padding: '12px 28px 24px' }}>
-          <div className="card" style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 8px 8px 16px', borderRadius: 22, borderColor: listening ? 'var(--ink)' : undefined }}>
+          <div className={'card composer' + (busy ? ' beam on' : '')} style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 8px 8px 16px', borderRadius: 24, borderColor: listening ? 'var(--ink)' : undefined }}>
             <AttachmentChips items={att.items} remove={att.remove} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()}
@@ -439,7 +450,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
             <button className="btn ghost sm" aria-label="Voice mode" title="Talk instead" onClick={() => setVoice(true)} disabled={!active || active === 'plan'}><AudioLines size={14} /></button>
             <motion.button className="btn ghost sm" aria-label="Speak" onClick={talk} animate={listening ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: 0.8, repeat: listening ? Infinity : 0 }}
               style={{ background: listening ? 'var(--ink)' : undefined, color: listening ? '#fff' : undefined }}><Mic size={14} /></motion.button>
-            <button className="btn primary sm" aria-label="Send" onClick={send} style={{ width: 32, padding: 0, justifyContent: 'center', opacity: draft.trim() || file ? 1 : 0.35 }}><ArrowUp size={15} /></button>
+            <motion.button whileTap={{ scale: 0.9 }} className="send-btn" aria-label="Send" onClick={send} style={{ background: draft.trim() || file ? 'var(--cii)' : 'var(--line)', transition: 'background .2s' }}><ArrowUp size={17} color="#fff" /></motion.button>
             </div>
           </div>
         </div>

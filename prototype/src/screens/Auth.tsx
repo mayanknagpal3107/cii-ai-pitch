@@ -12,7 +12,7 @@ import type { Route } from '../App'
    email domain adds about, industry and size. Keys live server-side only. */
 
 type Method = 'google' | 'linkedin' | 'email' | 'phone'
-export type AuthSession = { method: Method; mode: 'login' | 'signup'; photo: string; name: string; email: string }
+export type AuthSession = { method: Method; mode: 'login' | 'signup'; photo: string; name: string; email: string; confirmed?: boolean }
 
 const PHOTO = 'img/rakesh.jpg'
 const P = {
@@ -65,7 +65,7 @@ export default function Auth({ mode, go }: { mode: 'login' | 'signup'; go: (r: R
   const startOAuth = (m: 'google' | 'linkedin') => { setMethod(m); setConsent(m) }
   const sendOtp = () => { setMethod(idTab); if (!ident) setIdent(idTab === 'email' ? P.email : P.phone); setStage('otp') }
   const finish = () => {
-    const s: AuthSession = { method, mode, photo: PHOTO, name: P.name, email: P.email }
+    const s: AuthSession = { method, mode, photo: PHOTO, name: P.name, email: P.email, confirmed: true }
     sessionStorage.setItem('cii-auth', JSON.stringify(s))
     go('welcome')
   }
@@ -381,6 +381,60 @@ function Field({ k, v, on, delay = 0, src, conf = 'high', missing }: { k: string
   )
 }
 
+/** Paced on purpose: real lookups take a few seconds each, and people trust what they can watch. */
+const STEP_AT = [2600, 6000, 10400, 13200]
+const LOG: { at: number; t: string }[] = [
+  { at: 200, t: 'Verifying your sign-in' },
+  { at: 1200, t: 'Reading name, photo and work email' },
+  { at: 2900, t: 'Searching public professional profiles for your work email' },
+  { at: 4300, t: 'Profile matched · 96% confidence' },
+  { at: 5100, t: 'Estimating seniority from your title' },
+  { at: 6300, t: 'Opening guptaprecision.in' },
+  { at: 7300, t: 'Reading About, Products and Contact pages' },
+  { at: 8300, t: 'Looking up company registration' },
+  { at: 9300, t: 'Checking GST status · active' },
+  { at: 10000, t: 'Estimating size from public data' },
+  { at: 10800, t: 'Searching the CII member directory' },
+  { at: 12200, t: 'No membership yet · we will start one for you' },
+]
+
+function BehindTheScenes({ done }: { done: boolean }) {
+  const [n, setN] = useState(0)
+  const [open, setOpen] = useState(true)
+  useEffect(() => {
+    const ts = LOG.map((l, i) => setTimeout(() => setN(i + 1), l.at))
+    return () => ts.forEach(clearTimeout)
+  }, [])
+  useEffect(() => { if (done) { const t = setTimeout(() => setOpen(false), 900); return () => clearTimeout(t) } }, [done])
+  const shown = LOG.slice(0, n)
+  return (
+    <div className="card" style={{ padding: '10px 14px', boxShadow: 'none', background: 'var(--side)' }}>
+      <button onClick={() => setOpen(o => !o)} className="meta" style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', fontSize: 11 }}>
+        {done ? <Check size={12} /> : <Loader2 size={12} className="spin" />}
+        <span style={{ flex: 1, textAlign: 'left' }}>Behind the scenes · {n} of {LOG.length} checks</span>
+        <span>{open ? 'Hide' : 'Show'}</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} style={{ overflow: 'hidden' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingTop: 10, fontFamily: 'var(--mono)', fontSize: 11.5 }}>
+              {shown.map((l, i) => {
+                const live = i === shown.length - 1 && !done
+                return (
+                  <motion.div key={l.t} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} style={{ display: 'flex', gap: 10, color: live ? 'var(--ink)' : 'var(--mute)' }}>
+                    <span style={{ width: 38, flex: 'none', opacity: 0.6 }}>{(l.at / 1000).toFixed(1)}s</span>
+                    <span className={live ? 'shimmer' : undefined}>{l.t}{live ? '…' : ''}</span>
+                  </motion.div>
+                )
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mode: 'login' | 'signup'; onDone: () => void; onBack: () => void; onBlank: () => void }) {
   const [step, setStep] = useState(0) // 0..4, 4 = all done
   const [checked, setChecked] = useState<Set<string>>(new Set())
@@ -389,7 +443,7 @@ function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mod
   const FOUND = ['Designation', 'Seniority', 'Location', 'LinkedIn', ...(method === 'phone' ? ['Mobile'] : []), 'Industry', 'Size', 'Founded', 'Certified']
   const missingN = method === 'phone' ? 1 : 2
   useEffect(() => {
-    const ts = [1300, 2700, 4300, 5500].map((ms, i) => setTimeout(() => setStep(i + 1), ms))
+    const ts = STEP_AT.map((ms, i) => setTimeout(() => setStep(i + 1), ms))
     return () => ts.forEach(clearTimeout)
   }, [])
   const idSrc = method === 'google' ? 'Google (OpenID Connect)' : method === 'linkedin' ? 'LinkedIn (OpenID Connect)' : method === 'email' ? 'Verified email' : 'Verified mobile'
@@ -431,6 +485,7 @@ function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mod
               )
             })}
           </div>
+          <BehindTheScenes done={step >= 4} />
           <AnimatePresence>
             {step >= 4 && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
