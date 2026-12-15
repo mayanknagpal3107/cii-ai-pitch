@@ -46,7 +46,7 @@ export default function App() {
     const on = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmd(v => !v) }
       const t = e.target as HTMLElement
-      if (t.closest('input,textarea') || e.metaKey || e.ctrlKey) return
+      if (t.closest('input,textarea') || e.metaKey || e.ctrlKey || /login|signup/.test(location.hash)) return
       const n = NAV.find(n => n.key === e.key)
       if (n) go(n.id)
     }

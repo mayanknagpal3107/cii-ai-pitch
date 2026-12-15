@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowLeft, Check, Mail, Phone, ShieldCheck, Lock, Globe, Building2, BadgeCheck, Loader2, Sparkles, MessageSquareText } from 'lucide-react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowRight, ArrowLeft, Check, Mail, Pencil, CircleDashed, UserX, RotateCcw, SearchX, Phone, ShieldCheck, Lock, Globe, Building2, BadgeCheck, Loader2, Sparkles, MessageSquareText } from 'lucide-react'
 import { ease, spring } from '../ui/kit'
 import type { Route } from '../App'
 
@@ -73,7 +73,7 @@ export default function Auth({ mode, go }: { mode: 'login' | 'signup'; go: (r: R
       <AnimatePresence mode="wait">
         {stage === 'enrich' ? (
           <motion.div key="enrich" initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 0.5, ease }}>
-            <Enrich method={method} mode={mode} onDone={finish} onBack={() => setStage('choose')} />
+            <Enrich method={method} mode={mode} onDone={finish} onBack={() => setStage('choose')} onBlank={() => { sessionStorage.removeItem('cii-auth'); go('welcome') }} />
           </motion.div>
         ) : (
           <motion.div key="choose" exit={{ opacity: 0, filter: 'blur(6px)' }} transition={{ duration: 0.3 }} className="auth-grid">
@@ -324,23 +324,68 @@ function Showcase({ mode }: { mode: 'login' | 'signup' }) {
 }
 
 /* ---------------- the enrichment moment ---------------- */
-function Field({ k, v, on, delay = 0 }: { k: string; v: ReactNode; on: boolean; delay?: number }) {
+type Chk = { checked: Set<string>; toggle: (k: string) => void }
+const ChkCtx = createContext<Chk>({ checked: new Set(), toggle: () => {} })
+
+/** One fetched detail: shows where it came from, can be checked off or edited, or says it wasn't found. */
+function Field({ k, v, on, delay = 0, src, conf = 'high', missing }: { k: string; v?: string; on: boolean; delay?: number; src?: string; conf?: 'high' | 'medium'; missing?: string }) {
+  const { checked, toggle } = useContext(ChkCtx)
+  const [val, setVal] = useState(v ?? '')
+  const [edit, setEdit] = useState(false)
+  const ok = checked.has(k)
+  const empty = !val
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '108px 1fr', gap: 12, padding: '8px 0', borderTop: '1px solid var(--line-2)', alignItems: 'baseline' }}>
+    <div className="ef-row" style={{ display: 'grid', gridTemplateColumns: '96px 1fr auto', gap: 12, padding: '8px 0', borderTop: '1px solid var(--line-2)', alignItems: 'center' }}>
       <span className="meta" style={{ fontSize: 11 }}>{k}</span>
       <AnimatePresence mode="wait" initial={false}>
-        {on ? (
-          <motion.span key="v" initial={{ opacity: 0, filter: 'blur(6px)', y: 4 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }} transition={{ delay, duration: 0.45, ease }} style={{ fontWeight: 500, fontSize: 13.5 }}>{v}</motion.span>
+        {!on ? (
+          <motion.span key="s" exit={{ opacity: 0 }} className="sk" style={{ height: 12, borderRadius: 6, width: '60%' }} />
+        ) : edit ? (
+          <motion.input key="e" autoFocus value={val} placeholder={missing ? `Add ${k.toLowerCase()}` : ''} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            onChange={e => setVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { setEdit(false); if (val && !ok) toggle(k) } }}
+            onBlur={() => { setEdit(false); if (val && !ok) toggle(k) }}
+            style={{ height: 32, border: '1px solid var(--ink)', borderRadius: 9, padding: '0 10px', fontWeight: 500, fontSize: 13.5, outline: 'none', background: '#fff' }} />
+        ) : empty ? (
+          <motion.span key="m" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay }} style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13, color: 'var(--amber)', fontWeight: 500 }}><CircleDashed size={13} /> Not found</span>
+            <span className="meta" style={{ fontSize: 10.5 }}>{missing}</span>
+          </motion.span>
         ) : (
-          <motion.span key="s" exit={{ opacity: 0 }} className="sk" style={{ height: 12, borderRadius: 6, width: '60%', alignSelf: 'center' }} />
+          <motion.span key="v" initial={{ opacity: 0, filter: 'blur(6px)', y: 4 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }} transition={{ delay, duration: 0.45, ease }} style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontWeight: 500, fontSize: 13.5 }}>{val}</span>
+            <span className="meta" style={{ fontSize: 10.5, display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+              <span title={conf === 'high' ? 'High confidence' : 'Estimate, please check'} style={{ width: 6, height: 6, borderRadius: 3, background: conf === 'high' ? 'var(--green)' : '#f59e0b' }} />
+              {val !== v ? 'Edited by you' : src}{val === v && conf === 'medium' ? ' · please check' : ''}
+            </span>
+          </motion.span>
         )}
       </AnimatePresence>
+      {on ? (
+        <span style={{ display: 'flex', gap: 4 }}>
+          {empty && !edit ? (
+            <button className="btn ghost sm" onClick={() => setEdit(true)} style={{ height: 26, fontSize: 12 }}>Add</button>
+          ) : (
+            <>
+              <button className="ef-act" aria-label={`Edit ${k}`} onClick={() => setEdit(true)}><Pencil size={13} /></button>
+              <motion.button className="ef-act" aria-label={ok ? `Uncheck ${k}` : `Confirm ${k}`} onClick={() => toggle(k)} whileTap={{ scale: 0.85 }}
+                animate={{ background: ok ? '#0a0a0a' : '#ffffff', color: ok ? '#ffffff' : '#a1a1aa', borderColor: ok ? '#0a0a0a' : '#e7e5e4' }}>
+                <Check size={13} />
+              </motion.button>
+            </>
+          )}
+        </span>
+      ) : <span />}
     </div>
   )
 }
 
-function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login' | 'signup'; onDone: () => void; onBack: () => void }) {
+function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mode: 'login' | 'signup'; onDone: () => void; onBack: () => void; onBlank: () => void }) {
   const [step, setStep] = useState(0) // 0..4, 4 = all done
+  const [checked, setChecked] = useState<Set<string>>(new Set())
+  const [notMe, setNotMe] = useState(false)
+  const toggle = (k: string) => setChecked(c => { const n = new Set(c); if (n.has(k)) n.delete(k); else n.add(k); return n })
+  const FOUND = ['Designation', 'Seniority', 'Location', 'LinkedIn', ...(method === 'phone' ? ['Mobile'] : []), 'Industry', 'Size', 'Founded', 'Certified']
+  const missingN = method === 'phone' ? 1 : 2
   useEffect(() => {
     const ts = [1300, 2700, 4300, 5500].map((ms, i) => setTimeout(() => setStep(i + 1), ms))
     return () => ts.forEach(clearTimeout)
@@ -348,7 +393,7 @@ function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login
   const idSrc = method === 'google' ? 'Google (OpenID Connect)' : method === 'linkedin' ? 'LinkedIn (OpenID Connect)' : method === 'email' ? 'Verified email' : 'Verified mobile'
   const steps = [
     { t: 'Your identity', s: idSrc, icon: method === 'google' ? <GoogleG s={14} /> : method === 'linkedin' ? <LinkedInMark s={14} /> : method === 'email' ? <Mail size={14} /> : <Phone size={14} /> },
-    { t: 'Your professional profile', s: 'People enrichment on your work email (Apollo-style)', icon: <BadgeCheck size={14} /> },
+    { t: 'Your professional profile', s: 'Matched on your work email', icon: <BadgeCheck size={14} /> },
     { t: 'Your company', s: `Domain lookup on ${DOMAIN}: website, MCA, GST`, icon: <Globe size={14} /> },
     { t: 'Your place in CII', s: mode === 'login' ? 'Matched to MyCII membership' : 'Checked against MyCII', icon: <Sparkles size={14} /> },
   ]
@@ -364,7 +409,7 @@ function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login
           <div>
             <div className="meta" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><span className="dot live" /> {step < 4 ? 'Setting up your account' : 'Done'}</div>
             <h1 className="h1" style={{ fontSize: 36, marginTop: 10 }}>{step < 4 ? <>Getting to know you, Rakesh</> : <>Is this you?</>}</h1>
-            <p className="sub">{step < 4 ? 'Pulling what is already public, so you never fill a form.' : 'Check the details. Anything wrong, you can fix it in the next step.'}</p>
+            <p className="sub">{step < 4 ? 'Pulling what is already public, so you never fill a form.' : 'Tick what is right, edit what is not. Nothing is saved until you continue.'}</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {steps.map((s, i) => {
@@ -389,14 +434,23 @@ function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login
           <AnimatePresence>
             {step >= 4 && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button className="btn primary" style={{ height: 46, borderRadius: 12, fontSize: 14.5 }} onClick={onDone}>Looks right, continue <ArrowRight size={15} /></button>
-                <span className="meta" style={{ fontSize: 11, textAlign: 'center' }}>Nothing is saved until you continue · you can export or delete it any time</span>
+                <div className="card" style={{ padding: '12px 14px', boxShadow: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                    <span><b style={{ fontWeight: 600 }}>{checked.size}</b> of {FOUND.length} details checked</span>
+                    <button className="meta" style={{ color: 'var(--ink)' }} onClick={() => setChecked(new Set(FOUND))}>Check all</button>
+                  </div>
+                  <div className="bar" style={{ marginTop: 0 }}><motion.i animate={{ width: `${(checked.size / FOUND.length) * 100}%` }} transition={spring} /></div>
+                  <span className="meta" style={{ fontSize: 10.5, display: 'inline-flex', gap: 6, alignItems: 'center', color: 'var(--amber)' }}><CircleDashed size={11} /> {missingN} not found. Add now, or CII AI will ask later.</span>
+                </div>
+                <button className="btn primary" style={{ height: 46, borderRadius: 12, fontSize: 14.5 }} onClick={onDone}>{checked.size >= FOUND.length ? 'Confirm and continue' : 'Looks right, continue'} <ArrowRight size={15} /></button>
+                <button className="btn ghost" style={{ height: 40, borderRadius: 12 }} onClick={() => setNotMe(true)}><UserX size={14} /> This isn't me</button>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
         {/* right: the profile that builds itself */}
+        <ChkCtx.Provider value={{ checked, toggle }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <motion.div className={'card beam' + (step < 4 ? ' on' : '')} style={{ padding: 22 }} layout>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
@@ -418,11 +472,13 @@ function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login
             </div>
             <div style={{ marginTop: 16 }}>
               <SectionHead on={step >= 2} src="People enrichment · 96% match">Professional</SectionHead>
-              <Field k="Designation" v={P.title} on={step >= 2} />
-              <Field k="Seniority" v={`${P.seniority} · ${P.exp}`} on={step >= 2} delay={0.08} />
-              <Field k="Location" v={P.location} on={step >= 2} delay={0.16} />
-              <Field k="LinkedIn" v={<span className="meta" style={{ fontSize: 12.5, color: 'var(--ink)' }}>{P.linkedin}</span>} on={step >= 2} delay={0.24} />
-              <Field k="Mobile" v={method === 'phone' ? `${P.phone} · verified` : `${P.mobile} · to verify later`} on={step >= 2} delay={0.32} />
+              <Field k="Designation" v={P.title} on={step >= 2} src="Public professional profile" />
+              <Field k="Seniority" v={`${P.seniority} · ${P.exp}`} on={step >= 2} delay={0.08} src="Estimated from your role" conf="medium" />
+              <Field k="Location" v={P.location} on={step >= 2} delay={0.16} src="Public professional profile" />
+              <Field k="LinkedIn" v={P.linkedin} on={step >= 2} delay={0.24} src="Matched on your work email" />
+              {method === 'phone'
+                ? <Field k="Mobile" v={`${P.phone} · verified`} on={step >= 2} delay={0.32} src="Verified with a one-time code" />
+                : <Field k="Mobile" on={step >= 2} delay={0.32} missing="No public number. Needed for WhatsApp." />}
             </div>
           </motion.div>
 
@@ -441,10 +497,11 @@ function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login
               {step >= 3 && <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} transition={{ duration: 0.45, ease }} style={{ margin: '14px 0 0', fontSize: 13.5, color: 'var(--ink-2)', lineHeight: 1.6, overflow: 'hidden' }}>{CO.about}</motion.p>}
             </AnimatePresence>
             <div style={{ marginTop: 12 }}>
-              <Field k="Industry" v={CO.industry} on={step >= 3} />
-              <Field k="Size" v={`${CO.size} · ${CO.revenue}`} on={step >= 3} delay={0.08} />
-              <Field k="Founded" v={`${CO.founded} · ${CO.hq}`} on={step >= 3} delay={0.16} />
-              <Field k="Certified" v={CO.certs} on={step >= 3} delay={0.24} />
+              <Field k="Industry" v={CO.industry} on={step >= 3} src="Company website" />
+              <Field k="Size" v={CO.size} on={step >= 3} delay={0.08} src="Estimate from public data" conf="medium" />
+              <Field k="Turnover" on={step >= 3} delay={0.12} missing="Not public for private companies. Optional." />
+              <Field k="Founded" v={`${CO.founded} · ${CO.hq}`} on={step >= 3} delay={0.16} src="Company registry" />
+              <Field k="Certified" v={CO.certs} on={step >= 3} delay={0.24} src="Company website" conf="medium" />
             </div>
             <AnimatePresence>
               {step >= 3 && (
@@ -467,7 +524,9 @@ function Enrich({ method, mode, onDone, onBack }: { method: Method; mode: 'login
             )}
           </AnimatePresence>
         </div>
+        </ChkCtx.Provider>
       </div>
+      <AnimatePresence>{notMe && <NotMe onClose={() => setNotMe(false)} onBack={onBack} onBlank={onBlank} />}</AnimatePresence>
     </div>
   )
 }
@@ -478,5 +537,35 @@ function SectionHead({ children, on, src }: { children: ReactNode; on: boolean; 
       <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.02em' }}>{children}</span>
       <motion.span className="meta" style={{ fontSize: 10.5 }} animate={{ opacity: on ? 1 : 0 }}>{src}</motion.span>
     </div>
+  )
+}
+
+/* ---------------- wrong match ---------------- */
+function NotMe({ onClose, onBack, onBlank }: { onClose: () => void; onBack: () => void; onBlank: () => void }) {
+  const opts = [
+    { icon: <RotateCcw size={16} />, t: 'Use a different account', d: 'Sign in with another LinkedIn, Google, email or mobile.', go: onBack },
+    { icon: <Pencil size={16} />, t: 'Fix the details myself', d: 'Keep your sign-in. Edit or remove anything that is wrong.', go: onClose },
+    { icon: <SearchX size={16} />, t: 'Start without these details', d: 'We discard everything we found. CII AI asks you instead.', go: onBlank },
+  ]
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(10,10,10,0.28)', backdropFilter: 'blur(6px)', display: 'grid', placeItems: 'center', zIndex: 50, padding: 20 }}>
+      <motion.div onClick={e => e.stopPropagation()} initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} transition={spring}
+        className="card" style={{ width: 440, maxWidth: '100%', padding: 22, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: 'var(--shadow-lg)' }}>
+        <div>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 22, letterSpacing: '-0.02em' }}>Sorry, we matched the wrong person</div>
+          <div className="muted" style={{ fontSize: 13.5, marginTop: 4 }}>Nothing has been saved. How would you like to continue?</div>
+        </div>
+        {opts.map((o, i) => (
+          <motion.button key={o.t} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06 }} whileHover={{ x: 3 }}
+            onClick={o.go} className="card" style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', boxShadow: 'none' }}>
+            <span style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--sunk)', display: 'grid', placeItems: 'center', flex: 'none' }}>{o.icon}</span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{o.t}</span><span className="muted" style={{ fontSize: 12.5 }}>{o.d}</span></span>
+            <ArrowRight size={14} color="var(--faint)" />
+          </motion.button>
+        ))}
+        <span className="meta" style={{ fontSize: 10.5 }}>Wrong matches are reported so the same mistake isn't made for anyone else.</span>
+      </motion.div>
+    </motion.div>
   )
 }

@@ -220,3 +220,7 @@ input, textarea { font: inherit; color: inherit; }
   .auth-show { display: none; }
   .enrich-grid { grid-template-columns: 1fr; gap: 32px; }
 }
+.ef-act { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--faint); display: grid; place-items: center; }
+.ef-act:hover { color: var(--ink); }
+.ef-row .ef-act:first-child { opacity: 0; transition: opacity .2s; }
+.ef-row:hover .ef-act:first-child, .ef-act:focus-visible { opacity: 1; }
