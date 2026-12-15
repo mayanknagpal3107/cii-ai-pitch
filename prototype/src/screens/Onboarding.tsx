@@ -6,6 +6,7 @@ import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
 import KnowledgeGraph from '../ui/KnowledgeGraph'
+import Orb, { type OrbMood } from '../ui/Orb'
 import { readAuth, type AuthSession } from './Auth'
 
 type Node = { id: string; label: string; group: 'Company' | 'Products' | 'Markets' | 'Challenges' | 'Goals' | 'Interests' | 'Working style' }
@@ -198,14 +199,20 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
   }
   const me = (text: string) => setMsgs(m => [...m, { id: ++seq.current, who: 'me', text }])
 
-  // start
+  // start: the orb introduces itself on a cover, then the chat (or form) picks up
+  const [intro, setIntro] = useState(view === 'chat')
   useEffect(() => {
-    const a = readAuth()
-    const hi = a ? `Hi Rakesh, I'm CII AI, your business co-pilot from CII. You signed in with ${PROVIDER[a.method]}, so I already know a little about you.` : "Hi Rakesh, I'm CII AI, your business co-pilot from CII."
-    const t = setTimeout(() => say([hi, 'Here is what I can do for you.'], 'start'), 500)
+    if (intro) return
+    const t = setTimeout(() => say(["Hi Rakesh, I'm CII AI. Here is what I already know about you. Is this right?"], 'known'), 400)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  const choose = (c: string) => {
+    setIntro(false)
+    if (c.includes('form')) setView('form')
+    const lead = readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII.' : 'Here is what I found in MyCII.'
+    setTimeout(() => say([`${lead} Is this right?`], 'known'), 500)
+  }
 
   // play the queue: think, then stream one message at a time
   const playing = useRef(false)
@@ -304,6 +311,8 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
   ]
   const strength = Math.min(100, 10 + confirmed.length * 4 + nodes.length * 3)
   const busy = thinking || streaming !== null || queue.length > 0
+  const mood: OrbMood = streaming !== null ? 'responding' : thinking || queue.length > 0 ? 'thinking' : active ? 'listening' : 'idle'
+  const lastAiStart = (() => { let k = msgs.length - 1; while (k >= 0 && msgs[k].who !== 'ai') k--; while (k > 0 && msgs[k - 1].who === 'ai') k--; return k })()
 
   const widget = (w: Widget) => {
     if (w === 'start') return (
@@ -393,12 +402,14 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
     return null
   }
 
+  if (intro) return <Cover onChoose={choose} onSkip={() => go('today')} />
+
   return (
     <div style={{ position: 'relative', height: '100%', minHeight: 640, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       {/* left: the conversation */}
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100vh' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 28px', borderBottom: '1px solid var(--line-2)' }}>
-          <AdvisorIcon id="cii" size={30} live={busy} />
+          <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }}><Orb size={36} mood={mood} particles={520} /></motion.div>
           <div>
             <div style={{ fontWeight: 600 }}>CII AI</div>
             <div className="meta"><TextSwap text={streaming !== null ? 'speaking…' : busy ? 'thinking…' : view === 'form' ? 'Form · edit anything · about 1 min' : isNew ? 'Setting up your profile · about 2 min' : 'Getting to know you · about 2 min'} /></div>
@@ -432,7 +443,7 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
               return m.who === 'ai' ? (
                 <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }}
                   style={{ display: 'flex', gap: 12, marginTop: prevAi ? -8 : 0 }}>
-                  <div style={{ width: 28, flex: 'none' }}>{!prevAi && <AdvisorIcon id="cii" size={28} live={streaming !== null && msgs.slice(i).some(x => x.id === streaming)} />}</div>
+                  <div style={{ width: 28, flex: 'none' }}>{!prevAi && (i === lastAiStart ? <Orb size={28} mood={mood} particles={300} /> : <AdvisorIcon id="cii" size={28} />)}</div>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ fontSize: 16, lineHeight: 1.55, paddingTop: 3 }}>
                       {streaming === m.id ? <Stream text={m.text} onDone={() => doneStreaming.current(m.id)} /> : m.text}
@@ -449,7 +460,7 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
             })}
             {thinking && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', gap: 12 }}>
-                <div style={{ width: 28 }}>{!(msgs.length && msgs[msgs.length - 1].who === 'ai') && <AdvisorIcon id="cii" size={28} live />}</div>
+                <div style={{ width: 28 }}>{!(msgs.length && msgs[msgs.length - 1].who === 'ai') && <Orb size={28} mood="thinking" particles={300} />}</div>
                 <Thinking />
               </motion.div>
             )}
@@ -589,6 +600,86 @@ function ToolsWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOth
         <button className="btn primary sm" disabled={!(none || trust)} style={{ opacity: none || trust ? 1 : 0.4 }}
           onClick={() => onDone(none ? ['No AI tools yet'] : [`Uses ${use.join(', ')}`, `Trusts ${trust}`])}>Done <ArrowRight size={13} /></button>
         <button className="meta" onClick={() => onDone(['Skipped the research question'])}>Skip</button>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- the orb introduces itself ---------------- */
+function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: () => void }) {
+  const a = readAuth()
+  const HEAD = "Hi Rakesh. I'm CII AI."
+  const TAG = 'Your business co-pilot from CII. Answers, buyers, tenders and policy, for your business.'
+  const [n, setN] = useState(0)
+  const [phase, setPhase] = useState(0) // 0 typing, 1 tagline, 2 cards, 3 ask
+  const [why, setWhy] = useState(false)
+  useEffect(() => {
+    if (n < HEAD.length) { const t = setTimeout(() => setN(v => v + 1), n === 0 ? 700 : HEAD[n - 1] === '.' ? 380 : 55); return () => clearTimeout(t) }
+    const ts = [setTimeout(() => setPhase(1), 250), setTimeout(() => setPhase(2), 1500), setTimeout(() => setPhase(3), 2300)]
+    return () => ts.forEach(clearTimeout)
+  }, [n])
+  const words = TAG.split(' ')
+  return (
+    <div style={{ height: '100%', overflowY: 'auto', background: 'var(--bg)' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '18px 28px' }}>
+        <button className="btn ghost sm" onClick={onSkip}>Skip for now</button>
+      </div>
+      <div style={{ maxWidth: 980, margin: '0 auto', padding: '0 28px 64px', textAlign: 'center' }}>
+        <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }} style={{ width: 132, margin: '0 auto' }}>
+          <Orb mood={phase === 0 ? 'responding' : phase < 3 ? 'listening' : 'idle'} particles={1600} label="CII AI" />
+        </motion.div>
+        <h1 aria-label={HEAD} style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 'clamp(34px, 4.4vw, 52px)', letterSpacing: '-0.02em', lineHeight: 1.1, margin: '26px 0 0', minHeight: '1.1em' }}>
+          <span aria-hidden>{HEAD.slice(0, n)}</span>
+          {n < HEAD.length && <motion.span aria-hidden animate={{ opacity: [1, 1, 0, 0] }} transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
+            style={{ display: 'inline-block', width: '0.42em', height: '0.9em', background: 'var(--ink)', marginLeft: 6, verticalAlign: '-0.08em' }} />}
+        </h1>
+        <p style={{ fontFamily: 'var(--serif)', fontSize: 19, color: 'var(--mute)', margin: '14px auto 0', maxWidth: 560, minHeight: '3em', lineHeight: 1.5 }}>
+          {phase >= 1 && words.map((w, i) => (
+            <motion.span key={i} initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ delay: i * 0.05, duration: 0.4 }}>{w} </motion.span>
+          ))}
+        </p>
+        {a && phase >= 1 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="meta" style={{ marginTop: 4, display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+            <img src={a.photo} alt="" width={20} height={20} style={{ borderRadius: '50%', objectFit: 'cover' }} /> You signed in with {PROVIDER[a.method]}, so I already know a little about you.
+          </motion.div>
+        )}
+        <AnimatePresence>
+          {phase >= 2 && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ marginTop: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: 22, letterSpacing: '-0.01em' }}>To do this well, I need two minutes with you.</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button className="btn primary" style={{ height: 42, borderRadius: 12, padding: '0 18px' }} onClick={() => onChoose("Let's chat")}><Sparkles size={14} /> Let's chat</button>
+                <button className="btn ghost" style={{ height: 42, borderRadius: 12, padding: '0 18px' }} onClick={() => onChoose("I'd rather fill a form")}><ListChecks size={14} /> Fill a form instead</button>
+                <button className="btn sm" style={{ height: 42, color: 'var(--mute)' }} onClick={() => setWhy(v => !v)}>Why do you need this?</button>
+              </div>
+              <AnimatePresence>
+                {why && (
+                  <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="muted" style={{ maxWidth: 520, margin: 0, fontSize: 14, overflow: 'hidden' }}>
+                    So I can be useful from day one: the right buyers, tenders, rules and events for you, not for everyone. Everything is stored with your consent, and you can see, export or delete it any time.
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {phase >= 3 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 48 }}>
+              <div className="meta" style={{ letterSpacing: '0.14em', fontSize: 10.5, marginBottom: 14 }}>WHAT I DO FOR YOU</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+                {CAN.map((c, i) => (
+                  <motion.div key={c.t} initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * 0.07, duration: 0.5, ease }}
+                    className="card" style={{ position: 'relative', padding: '22px 18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, boxShadow: 'none' }}>
+                    <span className="meta" style={{ position: 'absolute', left: 12, top: 10, fontSize: 10 }}>{String(i + 1).padStart(2, '0')}</span>
+                    <span style={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}><c.icon size={17} strokeWidth={1.5} /></span>
+                    <span style={{ fontFamily: 'var(--serif)', fontSize: 19, letterSpacing: '-0.01em' }}>{c.t}</span>
+                    <span className="muted" style={{ fontSize: 12.5, lineHeight: 1.5, maxWidth: 220 }}>{c.d}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
