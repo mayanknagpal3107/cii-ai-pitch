@@ -602,8 +602,8 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
       <a class="opt" href="#insights">Insights</a>
       <a class="opt" href="#ecosystem">Ecosystem</a>
       <a class="opt" href="https://www.cii.in" target="_blank" rel="noopener">About CII</a>
-      <a class="opt" href="/app/">Log in</a>
-      <a class="pill" href="/app/#welcome">Sign up</a>
+      <a class="opt" href="/app/#login">Log in</a>
+      <a class="pill" href="/app/#signup">Sign up</a>
       <button class="pill ghost" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
     </nav>
   </div>
@@ -1531,7 +1531,7 @@ addEventListener('scroll',()=>$('#top').classList.toggle('lined',scrollY>8),{pas
 
 /* menu */
 const MENU=[['home','Home','Start with a question'],['platform','Platform','What CII AI does and how it works'],['ecosystem','Ecosystem','Every CII source, and why it matters to you'],['sources','Sources','Where answers come from'],['insights','Insights','Videos and briefs'],['roadmap','What\'s ahead','New in 2027'],['privacy','Privacy','How your data is handled'],['https://www.cii.in','About CII','Opens cii.in']];
-$('#menuList').innerHTML=MENU.map(([h,t,d])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${t}</b><span>${d}</span></a>`).join('')+`<a href="/app/"><b>Log in or sign up</b><span>Open the CII AI platform</span></a>`;
+$('#menuList').innerHTML=MENU.map(([h,t,d])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${t}</b><span>${d}</span></a>`).join('')+`<a href="/app/#login"><b>Log in or sign up</b><span>Open the CII AI platform</span></a>`;
 function closeMenu(){$('#menu').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
 $('#menuBtn').onclick=()=>{$('#menu').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuClose').focus()};
 $('#menuClose').onclick=closeMenu;

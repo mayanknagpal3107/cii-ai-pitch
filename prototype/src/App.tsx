@@ -11,8 +11,9 @@ import Plans from './screens/Plans'
 import WhatsApp from './screens/WhatsApp'
 import Control from './screens/Control'
 import CommandMenu from './ui/CommandMenu'
+import Auth, { readAuth } from './screens/Auth'
 
-export type Route = 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
@@ -27,7 +28,7 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
 
 const readHash = (): Route => {
   const h = location.hash.replace('#', '') as Route
-  return NAV.some(n => n.id === h) ? h : 'today'
+  return h === 'login' || h === 'signup' || NAV.some(n => n.id === h) ? h : 'today'
 }
 
 export default function App() {
@@ -54,7 +55,10 @@ export default function App() {
   }, [])
 
   const go = (r: Route) => { location.hash = r; setRoute(r) }
-  const cur = NAV.find(n => n.id === route)!
+  const cur = NAV.find(n => n.id === route)
+  const auth = readAuth()
+
+  if (route === 'login' || route === 'signup') return <Auth key={route} mode={route} go={go} />
 
   if (route === 'welcome') return (
     <HorizonCtx.Provider value={{ h, setH }}>
@@ -96,7 +100,7 @@ export default function App() {
               <div className="bar"><i style={{ width: '38%' }} /></div>
             </div>
             <div className="me">
-              <div className="avatar">RG</div>
+              {auth ? <img src={auth.photo} alt="" className="avatar" style={{ objectFit: 'cover' }} /> : <div className="avatar">RG</div>}
               <div>
                 <div className="me-name">Rakesh Gupta</div>
                 <div className="me-sub">Gupta Precision Forgings</div>
@@ -107,7 +111,7 @@ export default function App() {
 
         <main className="main">
           <header className="top">
-            <div className="crumb">Gupta Precision Forgings &nbsp;/&nbsp; <b>{cur.label}</b></div>
+            <div className="crumb">Gupta Precision Forgings &nbsp;/&nbsp; <b>{cur?.label}</b></div>
             <div className="top-right">
               <button className="search-btn" onClick={() => setCmd(true)}>
                 <Search size={14} /> Search or ask anything <span className="kbd">⌘K</span>

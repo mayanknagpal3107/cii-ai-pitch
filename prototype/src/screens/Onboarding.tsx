@@ -5,10 +5,11 @@ import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
 import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
+import { readAuth, type AuthSession } from './Auth'
 
 type Node = { id: string; label: string; group: 'Company' | 'Products' | 'Markets' | 'Challenges' | 'Goals' | 'Interests' | 'Working style' }
 
-const KNOWN = [
+const BASE_KNOWN = [
   { k: 'You', v: 'Rakesh Gupta · Managing Director', s: 'MD', src: 'Your login' },
   { k: 'Company', v: 'Gupta Precision Forgings Pvt Ltd', s: 'Gupta Forgings', src: 'MyCII membership #NR-48213' },
   { k: 'Location', v: 'Sector 24, Faridabad, Haryana', s: 'Faridabad', src: 'GST registration' },
@@ -18,6 +19,18 @@ const KNOWN = [
   { k: 'Membership', v: 'CII member since 2019 · Northern Region, Haryana', s: 'CII North', src: 'MyCII' },
   { k: 'Products', v: 'HS 7326.19 forgings · 7307.91 flanges · 8708.99 auto parts', s: 'Forgings · flanges · auto parts', src: 'Your last 2 shipping bills' },
 ]
+
+/* after LinkedIn / Google sign-in, the same facts come from the login, enrichment and the email domain */
+const PROVIDER: Record<AuthSession['method'], string> = { google: 'Google', linkedin: 'LinkedIn', email: 'Verified email', phone: 'Verified mobile' }
+const withAuth = (a: AuthSession | null) => !a ? BASE_KNOWN : BASE_KNOWN.map(x => {
+  const src: Record<string, string> = {
+    You: `${PROVIDER[a.method]} + enrichment`, Company: `guptaprecision.in${a.mode === 'login' ? ' · MyCII #NR-48213' : ''}`,
+    Location: 'Company website · GST', Size: 'Domain lookup (est.)', Sector: 'Domain lookup',
+  }
+  if (x.k === 'Membership' && a.mode === 'signup') return { ...x, v: 'Not a member yet · application started', s: 'Applying', src: 'MyCII check' }
+  return src[x.k] ? { ...x, src: src[x.k] } : x
+})
+let KNOWN = BASE_KNOWN
 
 
 /* ---------------- the CII brain ---------------- */
@@ -234,6 +247,7 @@ function Chip({ on, children, onClick }: { on?: boolean; children: React.ReactNo
 }
 
 export default function Onboarding({ go }: { go: (r: Route) => void }) {
+  KNOWN = withAuth(readAuth())
   const [mode, setMode] = useState<'existing' | 'new'>('existing')
   return <Flow key={mode} go={go} mode={mode} setMode={setMode} />
 }
@@ -324,7 +338,7 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
 
   // start
   useEffect(() => {
-    const t = setTimeout(() => say(isNew ? ["Welcome to CII. I'm CII AI.", "Let's set up your membership profile together. I'll fill in what I can from public records, and ask you the rest. You can type, speak, or upload documents, and I'll pull out the details. It takes about three minutes."] : ["Hi Rakesh, I'm CII AI.", "Before we begin, I'd like to understand your business, so I can bring you what matters instead of waiting for questions. It takes about two minutes, and replaces the profile form. Tap an option, type, or just speak. You can also upload documents, like your company profile or GST certificate, and I'll fetch what's needed."], 'start'), 500)
+    const t = setTimeout(() => say(isNew ? ["Welcome to CII. I'm CII AI.", "Let's set up your membership profile together. I'll fill in what I can from public records, and ask you the rest. You can type, speak, or upload documents, and I'll pull out the details. It takes about three minutes."] : [readAuth() ? `Hi Rakesh, I'm CII AI. You signed in with ${PROVIDER[readAuth()!.method]}, so I've already pulled your profile and looked up guptaprecision.in.` : "Hi Rakesh, I'm CII AI.", "Before we begin, I'd like to understand your business, so I can bring you what matters instead of waiting for questions. It takes about two minutes, and replaces the profile form. Tap an option, type, or just speak. You can also upload documents, like your company profile or GST certificate, and I'll fetch what's needed."], 'start'), 500)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -362,7 +376,7 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
       me(values[0])
       if (values[0].startsWith('Why')) say(['So I can be useful from day one: the right buyers, tenders, rules and events for you, not for everyone.', 'Everything I learn is stored with your consent. You can see, export or delete it any time.'], 'start')
       else if (isNew) say(['Start with your GST number. I\'ll fetch your company details, and you can edit anything.'], 'form')
-      else say(['I found your company in MyCII. Is this you?'], 'known')
+      else say([readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII. Is this right?' : 'I found your company in MyCII. Is this you?'], 'known')
     } else if (w === 'form') {
       me('Profile details saved'); setConfirmed(KNOWN.filter(k => k.k !== 'Membership').map(k => k.k))
       say(['Thanks, Rakesh. Your profile is ready, and your membership application is started.', 'Now a few questions to make CII useful for you. Do you export today?'], 'export')
@@ -459,6 +473,13 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
     if (w === 'known') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="card" style={{ padding: '6px 16px' }}>
+          {readAuth() && (
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '12px 0 10px' }}>
+              <img src={readAuth()!.photo} alt="" width={36} height={36} style={{ borderRadius: '50%', objectFit: 'cover' }} />
+              <div style={{ flex: 1 }}><div style={{ fontWeight: 500 }}>{readAuth()!.name}</div><div className="meta" style={{ fontSize: 11 }}>{readAuth()!.email}</div></div>
+              <span className="chip green" style={{ height: 20, fontSize: 10.5 }}><Check size={10} /> verified</span>
+            </div>
+          )}
           {KNOWN.map((x, i) => (
             <motion.div key={x.k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
               style={{ display: 'flex', gap: 14, padding: '10px 0', borderTop: i ? '1px solid var(--line-2)' : 'none', alignItems: 'baseline' }}>
