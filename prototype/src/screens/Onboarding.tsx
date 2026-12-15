@@ -8,6 +8,8 @@ import KnowledgeGraph from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood } from '../ui/Orb'
 import FlowBar from '../ui/FlowBar'
 import ReadyMap from './ReadyMap'
+import { HsPicker, SearchChips } from '../ui/Pickers'
+import { SUGGEST, SECTORS, AREAS, NETWORKING, hsFind } from '../ui/profileOptions'
 import { readAuth, type AuthSession } from './Auth'
 
 type Node = { id: string; label: string; group: 'Company' | 'Products' | 'Markets' | 'Challenges' | 'Goals' | 'Interests' | 'Working style' }
@@ -20,7 +22,6 @@ const BASE_KNOWN = [
   { k: 'Sector', v: 'Engineering · Auto components · Forging', s: 'Auto components', src: 'MyCII profile' },
   { k: 'Category', v: 'Small enterprise (MSME) · Udyam registered', s: 'MSME · Small', src: 'Udyam' },
   { k: 'Membership', v: 'CII member since 2019 · Northern Region, Haryana', s: 'CII North', src: 'MyCII' },
-  { k: 'Products', v: 'HS 7326.19 forgings · 7307.91 flanges · 8708.99 auto parts', s: 'Forgings · flanges · auto parts', src: 'Your last 2 shipping bills' },
 ]
 
 /* after LinkedIn / Google sign-in, the same facts come from the login, enrichment and the email domain */
@@ -49,15 +50,10 @@ const CAN = [
   { icon: MessageCircle, t: 'Work on WhatsApp and voice', d: 'In English or Hindi, wherever you are.' },
   { icon: ShieldCheck, t: 'Keep your data yours', d: 'Stored in India. See, export or delete any time.' },
 ]
-const HSN = [
-  { code: '7326.19', d: 'Steel forgings' },
-  { code: '7307.91', d: 'Flanges' },
-  { code: '8708.99', d: 'Other auto parts' },
-]
 const HSN_USE = ['Export now', 'Planning to export', 'India only'] as const
 const CHANNELS = ['CII AI app', 'WhatsApp', 'Email', 'Voice, in Hindi']
 
-type Widget = 'start' | 'known' | 'hsn' | 'markets' | 'expect' | 'challenges' | 'channels' | 'tools' | 'plan' | null
+type Widget = 'start' | 'known' | 'hsn' | 'interests' | 'markets' | 'expect' | 'challenges' | 'channels' | 'tools' | 'plan' | null
 type Msg = { id: number; who: 'ai' | 'me'; text: string; widget?: Widget }
 
 function Stream({ text, onDone }: { text: string; onDone: () => void }) {
@@ -170,10 +166,13 @@ function Flow({ go }: { go: (r: Route) => void }) {
       else say([readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII. Is this right?' : 'I found your company in MyCII. Is this you?'], 'known')
     } else if (w === 'known') {
       me(values[0]); setConfirmed(KNOWN.map(k => k.k))
-      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', 'Your shipping bills show three HS codes. Tell me what each one does for you, so I match the right buyers, duties and tenders.'], 'hsn')
+      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', "What do you make? I didn't find shipping bills for you, so I've suggested HS codes from your sector. Search or browse to add your own."], 'hsn')
     } else if (w === 'hsn') {
-      me(values.join(' · ')); setPicked(p => ({ ...p, Products: values.map(v => v.split(' · ')[0]) }))
-      say(["That's exactly what I need for duties and buyer matches.", 'Where do you sell today, or want to?'], 'markets')
+      me(values.join(' · ')); setPicked(p => ({ ...p, Products: values.map(v => 'HS ' + (v.match(/\(([\d.]+)\)/)?.[1] || v)) }))
+      say(["That's exactly what I need for duties and buyer matches.", 'Which sectors do you follow, and who do you want to meet through CII? I picked a few to start.'], 'interests')
+    } else if (w === 'interests') {
+      me(values.join(' · '))
+      say(['Good. That shapes your insights and your B2B matches.', 'Where do you sell today, or want to?'], 'markets')
     } else if (w === 'markets') {
       me(values.join(', ')); setPicked(p => ({ ...p, Markets: values }))
       const eu = values.some(v => v.includes('European'))
@@ -200,7 +199,8 @@ function Flow({ go }: { go: (r: Route) => void }) {
   const other = () => { setHint('Type your own answer, or tap the mic and speak'); inputRef.current?.focus() }
   const SPOKEN: Partial<Record<NonNullable<Widget>, string>> = {
     known: 'All correct, but we are now 160 people',
-    hsn: 'Flanges go to Germany, forgings are mostly India, and we are starting crankshafts next year',
+    hsn: 'Flanges and forgings, and we are starting crankshafts next year',
+    interests: 'Auto components and steel. I want buyers in Europe and a good supplier for die steel',
     markets: 'Germany and Italy, and the US for flanges',
     challenges: 'Mostly CBAM paperwork, and finding new buyers in Europe',
     expect: 'Find me buyers in Germany, and tell me what CBAM needs from me',
@@ -231,7 +231,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
 
   const nodes: Node[] = [
     ...confirmed.filter(k => !['You', 'Size', 'Category'].includes(k)).map(k => ({ id: 'k-' + k, label: KNOWN.find(x => x.k === k)!.s, group: (k === 'Products' || k === 'Sector' ? 'Products' : 'Company') as Node['group'] })),
-    ...Object.entries(picked).filter(([g]) => g !== 'AI tools').flatMap(([g, vs]) => vs.map(v => ({ id: g + v, label: v, group: g as Node['group'] }))),
+    ...Object.entries(picked).filter(([g]) => ['Products', 'Markets', 'Challenges', 'Goals', 'Interests', 'Working style'].includes(g)).flatMap(([g, vs]) => vs.map(v => ({ id: g + v, label: v, group: g as Node['group'] }))),
   ]
   const strength = Math.min(100, 10 + confirmed.length * 4 + nodes.length * 3)
   const busy = thinking || streaming !== null || queue.length > 0
@@ -290,6 +290,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
       </div>
     )
     if (w === 'hsn') return <HsnWidget onDone={v => answer('hsn', v)} onOther={other} />
+    if (w === 'interests') return <InterestsWidget onDone={v => answer('interests', v)} setPicked={setPicked} />
     if (w === 'tools') return <ToolsWidget onDone={v => answer('tools', v)} onOther={other} />
     if (w === 'challenges' || w === 'channels' || w === 'markets' || w === 'expect') {
       const opts = { challenges: CHALLENGES, channels: CHANNELS, markets: MARKETS, expect: EXPECT }[w]
@@ -440,14 +441,13 @@ function FormView({ picked, setPicked, onSeen, onFinish }: {
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(KNOWN.map(k => [k.k, k.v])))
   useEffect(() => { onSeen() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const groups: { key: string; label: string; hint: string; opts: string[] }[] = [
-    { key: 'Products', label: 'Which HS codes matter most to you?', hint: 'From your shipping bills', opts: HSN.map(h => `HS ${h.code} ${h.d}`) },
     { key: 'Markets', label: 'Where do you sell, or want to?', hint: 'Pick all that apply', opts: MARKETS },
     { key: 'Challenges', label: 'What problems are you facing right now?', hint: 'Up to three works best', opts: CHALLENGES },
     { key: 'Goals', label: 'What do you expect from CII AI?', hint: 'Pick all that apply', opts: EXPECT },
     { key: 'Working style', label: 'Where should CII AI reach you?', hint: 'You can change this later', opts: CHANNELS },
     { key: 'AI tools', label: 'Research: which AI tools do you use and trust today?', hint: 'Optional · helps CII build the right thing', opts: AI_TOOLS },
   ]
-  const done = groups.filter(g => (picked[g.key] || []).length).length
+  const done = groups.filter(g => (picked[g.key] || []).length).length + ((picked.Products || []).length ? 1 : 0) + ((picked.Interests || []).length ? 1 : 0)
   const toggle = (k: string, o: string) => setPicked(p => { const cur = p[k] || []; return { ...p, [k]: cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o] } })
   return (
     <>
@@ -468,6 +468,22 @@ function FormView({ picked, setPicked, onSeen, onFinish }: {
               </label>
             ))}
           </div>
+          <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+              <span style={{ fontWeight: 500 }}>What do you make? <span className="muted" style={{ fontWeight: 400 }}>HS codes</span></span>
+              <span className="meta" style={{ fontSize: 10.5 }}>{(picked.Products || []).length ? <span style={{ color: 'var(--green)' }}>✓ {(picked.Products || []).length} selected</span> : 'Search, browse or pick a suggestion'}</span>
+            </div>
+            <HsPicker value={(picked.Products || []).map(x => x.replace('HS ', ''))} onChange={v => setPicked(p => ({ ...p, Products: v.map(c => 'HS ' + c) }))} suggested={SUGGEST.hs} />
+          </div>
+          <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <span style={{ fontWeight: 500 }}>Sectors, interests and B2B networking <span className="muted" style={{ fontWeight: 400 }}>same as your CII profile</span></span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span className="meta">Sectors you follow</span>
+              <SearchChips options={SECTORS} suggested={SUGGEST.sectors} value={picked.Interests || []} onChange={v => setPicked(p => ({ ...p, Interests: v }))} placeholder={`Search ${SECTORS.length} sectors`} /></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span className="meta">Areas of interest</span>
+              <SearchChips options={AREAS} suggested={SUGGEST.areas} value={picked.Areas || []} onChange={v => setPicked(p => ({ ...p, Areas: v }))} placeholder="Search areas" /></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span className="meta">Through CII, I'm looking for</span>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{NETWORKING.map(o => <Chip key={o} on={(picked.Networking || []).includes(o)} onClick={() => toggle('Networking', o)}>{o.replace('Looking for a ', 'A ')}</Chip>)}</div></div>
+          </div>
           {groups.map((g, gi) => (
             <motion.div key={g.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + gi * 0.06, duration: 0.4, ease }} className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
@@ -484,8 +500,8 @@ function FormView({ picked, setPicked, onSeen, onFinish }: {
       <div style={{ padding: '12px 28px 24px', borderTop: '1px solid var(--line-2)' }}>
         <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ flex: 1 }}>
-            <div className="meta">{done} of {groups.length} sections done</div>
-            <div className="bar" style={{ marginTop: 6 }}><motion.i animate={{ width: `${(done / groups.length) * 100}%` }} transition={spring} /></div>
+            <div className="meta">{done} of {groups.length + 2} sections done</div>
+            <div className="bar" style={{ marginTop: 6 }}><motion.i animate={{ width: `${(done / (groups.length + 2)) * 100}%` }} transition={spring} /></div>
           </div>
           <button className="btn primary" onClick={onFinish} disabled={done < 2} style={{ opacity: done < 2 ? 0.4 : 1 }}>Save and build my CII <ArrowRight size={14} /></button>
         </div>
@@ -607,51 +623,86 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
   )
 }
 
-/* HSN: what each product code does for the business */
+/* HSN: pick products (we may not have shipping bills), then say what each one does */
 function HsnWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOther: () => void }) {
-  const [use, setUse] = useState<Record<string, string>>({ '7307.91': 'Export now' })
-  const [main, setMain] = useState('7307.91')
-  const [extra, setExtra] = useState('')
-  const [adding, setAdding] = useState(false)
-  const ready = HSN.every(h => use[h.code])
+  const [codes, setCodes] = useState<string[]>([])
+  const [use, setUse] = useState<Record<string, string>>({})
+  const [main, setMain] = useState('')
+  const ready = codes.length > 0 && codes.every(c => use[c])
   return (
-    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }}>
-      <span className="meta" style={{ fontSize: 10.5 }}>FROM YOUR LAST 2 SHIPPING BILLS · TAP TO SET</span>
-      {HSN.map((h, i) => (
-        <motion.div key={h.code} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
-          style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center', paddingTop: i ? 12 : 0, borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
-            <button onClick={() => setMain(h.code)} title="Main product" aria-pressed={main === h.code}
-              style={{ width: 18, height: 18, borderRadius: '50%', border: '1.5px solid ' + (main === h.code ? 'var(--ink)' : 'var(--line)'), background: 'transparent', display: 'grid', placeItems: 'center', padding: 0, cursor: 'pointer', flex: 'none' }}>
-              {main === h.code && <motion.span layoutId="hsn-main" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--ink)' }} />}
-            </button>
-            <span style={{ font: '500 12.5px var(--mono)', background: 'var(--sunk)', borderRadius: 6, padding: '3px 7px' }}>{h.code}</span>
-            <span style={{ fontSize: 13.5, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.d}</span>
-          </div>
-          <div style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 9, padding: 2 }}>
-            {HSN_USE.map(u => (
-              <button key={u} onClick={() => setUse(x => ({ ...x, [h.code]: u }))}
-                style={{ position: 'relative', height: 26, padding: '0 9px', border: 'none', background: 'transparent', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer', color: use[h.code] === u ? 'var(--ink)' : 'var(--mute)' }}>
-                {use[h.code] === u && <motion.span layoutId={'hsn-' + h.code} transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 7, boxShadow: 'var(--shadow)' }} />}
-                <span style={{ position: 'relative' }}>{u}</span>
-              </button>
-            ))}
-          </div>
-        </motion.div>
-      ))}
-      <div className="meta" style={{ fontSize: 10.5 }}>● marks your main product</div>
-      <AnimatePresence>{adding && (
-        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
-          <input autoFocus value={extra} onChange={e => setExtra(e.target.value)} placeholder="A product you plan to make, e.g. crankshafts or HS 8483.10"
-            style={{ width: '100%', height: 36, border: '1px solid var(--line)', borderRadius: 9, padding: '0 10px', font: 'inherit', fontSize: 13.5, outline: 'none' }} />
-        </motion.div>
-      )}</AnimatePresence>
+    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
+      <HsPicker value={codes} onChange={v => { setCodes(v); if (!v.includes(main)) setMain(v[0] || '') }} suggested={SUGGEST.hs} />
+      <AnimatePresence>
+        {codes.length > 0 && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease }} style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--line-2)', paddingTop: 12 }}>
+            <span className="meta" style={{ fontSize: 10.5 }}>YOUR PRODUCTS · WHERE DOES EACH ONE SELL? · ● MAIN PRODUCT</span>
+            {codes.map(c => { const h = hsFind(c); return (
+              <motion.div key={c} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
+                  <button onClick={() => setMain(c)} title="Main product" aria-pressed={main === c}
+                    style={{ width: 18, height: 18, borderRadius: '50%', border: '1.5px solid ' + (main === c ? 'var(--ink)' : 'var(--line)'), background: 'transparent', display: 'grid', placeItems: 'center', padding: 0, cursor: 'pointer', flex: 'none' }}>
+                    {main === c && <motion.span layoutId="hsn-main" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--ink)' }} />}
+                  </button>
+                  <span style={{ font: '500 12px var(--mono)', background: 'var(--sunk)', borderRadius: 6, padding: '3px 7px' }}>{c}</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h?.name}</span>
+                </div>
+                <div style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 9, padding: 2 }}>
+                  {HSN_USE.map(u => (
+                    <button key={u} onClick={() => setUse(x => ({ ...x, [c]: u }))}
+                      style={{ position: 'relative', height: 26, padding: '0 9px', border: 'none', background: 'transparent', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer', color: use[c] === u ? 'var(--ink)' : 'var(--mute)' }}>
+                      {use[c] === u && <motion.span layoutId={'hsn-' + c} transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 7, boxShadow: 'var(--shadow)' }} />}
+                      <span style={{ position: 'relative' }}>{u}</span>
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            ) })}
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <button className="btn primary sm" disabled={!ready} style={{ opacity: ready ? 1 : 0.4 }}
-          onClick={() => onDone([...HSN.map(h => `HS ${h.code} · ${use[h.code]}${main === h.code ? ' · main' : ''}`), ...(extra.trim() ? ['Planning: ' + extra.trim()] : [])])}>Done <ArrowRight size={13} /></button>
-        {!adding && <Chip onClick={() => setAdding(true)}>+ A product you plan to add</Chip>}
-        <Chip onClick={onOther}>Not sure of my codes</Chip>
+          onClick={() => onDone(codes.map(c => `${hsFind(c)?.name.split(' of ')[0]} (${c}): ${use[c].toLowerCase()}${main === c ? ', main product' : ''}`))}>Done <ArrowRight size={13} /></button>
+        <span className="meta" style={{ fontSize: 10.5 }}>{!codes.length ? 'Pick at least one product' : ready ? '' : 'Set where each product sells'}</span>
+        <span style={{ flex: 1 }} />
+        <Chip onClick={onOther}>Not sure? Describe it</Chip>
       </div>
+    </div>
+  )
+}
+
+/* sectors, areas of interest, B2B networking: the same options as the portal profile, 3 suggestions first */
+function InterestsWidget({ onDone, setPicked }: { onDone: (v: string[]) => void; setPicked: (f: (p: Record<string, string[]>) => Record<string, string[]>) => void }) {
+  const [sectors, setSectors] = useState<string[]>(SUGGEST.sectors)
+  const [areas, setAreas] = useState<string[]>(SUGGEST.areas.slice(0, 2))
+  const [net, setNet] = useState<string[]>(SUGGEST.networking)
+  const ok = sectors.length && areas.length && net.length
+  const Sec = ({ n, t, hint, children }: { n: number; t: string; hint: string; children: React.ReactNode }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 500 }}><span className="meta" style={{ marginRight: 8 }}>{n}</span>{t}</span>
+        <span className="meta" style={{ fontSize: 10.5 }}>{hint}</span>
+      </div>
+      {children}
+    </div>
+  )
+  return (
+    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: 'none' }}>
+      <Sec n={1} t="Sectors you follow" hint="For insights and policy alerts">
+        <SearchChips options={SECTORS} suggested={SUGGEST.sectors} value={sectors} onChange={setSectors} placeholder={`Search ${SECTORS.length} sectors`} />
+      </Sec>
+      <Sec n={2} t="Your areas of interest" hint="Tunes what I write for you">
+        <SearchChips options={AREAS} suggested={SUGGEST.areas} value={areas} onChange={setAreas} placeholder="Search areas" />
+      </Sec>
+      <Sec n={3} t="Through CII, I'm looking for" hint="B2B networking">
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {NETWORKING.map(o => <Chip key={o} on={net.includes(o)} onClick={() => setNet(v => v.includes(o) ? v.filter(x => x !== o) : [...v, o])}>{o.replace('Looking for a ', 'A ')}</Chip>)}
+        </div>
+      </Sec>
+      <div><button className="btn primary sm" disabled={!ok} style={{ opacity: ok ? 1 : 0.4 }} onClick={() => {
+        setPicked(p => ({ ...p, Interests: [...sectors, ...areas.slice(0, 2)] }))
+        onDone([sectors.join(', '), net.map(n => n.replace('Looking for a ', '')).join(', ')])
+      }}>Done <ArrowRight size={13} /></button></div>
     </div>
   )
 }
