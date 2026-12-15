@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Users, Gavel, Lightbulb, CalendarDays, Receipt, Landmark, MapPin, Check, ArrowUpRight, FileCheck2, Calculator, Ship, Coins, LineChart, Wallet, Truck, BadgeIndianRupee, type LucideIcon } from 'lucide-react'
-import { MEMBERS, TENDERS } from '../screens/ReadyMap'
+import { MEMBERS, TENDERS, CompanyMark } from '../screens/ReadyMap'
 import { indiaPath, project } from './india'
 import { spring } from './kit'
 
@@ -18,12 +18,12 @@ const Head = ({ I, t, sub, hue }: { I: LucideIcon; t: string; sub?: string; hue:
 function People() {
   const [sent, setSent] = useState<string[]>([])
   return (<>
-    <Head I={Users} t="People to meet" sub="from 312 matches" hue="#4285f4" />
+    <Head I={Users} t="People to meet" sub="5 picked for you this week" hue="#4285f4" />
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {MEMBERS.slice(0, 4).map(m => (
         <div key={m.name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <img src={m.photo} alt="" width={34} height={34} style={{ borderRadius: '50%', objectFit: 'cover' }} />
-          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 13.5, fontWeight: 500 }}>{m.name}</span><span className="muted" style={{ fontSize: 12 }}>{m.role} · {m.at}</span></span>
+          <CompanyMark co={m.co} size={34} />
+          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 13.5, fontWeight: 500 }}>{m.name}</span><span className="muted" style={{ fontSize: 12 }}>{m.title} · {m.co}</span></span>
           <button className={'chip' + (sent.includes(m.name) ? ' green' : ' line')} style={{ height: 26 }} onClick={() => setSent(s => [...s, m.name])}>{sent.includes(m.name) ? <><Check size={11} /> Sent</> : 'Intro'}</button>
         </div>
       ))}

@@ -4,17 +4,25 @@ import { ArrowRight, Check, Gavel, CalendarDays, FileText, Handshake, Landmark, 
 import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
 import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
 
-/* fictional members (generated photos, not real people) */
+/* fictional members. The CII network directory has names, titles and companies, but no photos,
+   so people are shown by their company mark, never a face. */
 export const MEMBERS = [
-  { at: 'Hosur', name: 'Kavita Sharma', role: 'Buyer · gear blanks' },
-  { at: 'Ahmedabad', name: 'Rohit Mehta', role: 'Supplier · steel billets' },
-  { at: 'Chennai', name: 'Lakshmi Iyer', role: 'Buyer · flanges' },
-  { at: 'Rajkot', name: 'Nirav Desai', role: 'Peer · flange maker' },
-  { at: 'Ludhiana', name: 'Ashok Bhalla', role: 'Mentor · exports to EU' },
-  { at: 'Pune', name: 'Anita Kulkarni', role: 'Buyer · axle parts' },
-  { at: 'Coimbatore', name: 'Senthil Kumar', role: 'Peer · forging shop' },
-  { at: 'Jamshedpur', name: 'Priya Sinha', role: 'Supplier · die steel' },
-].map((m, i) => ({ ...m, photo: `img/members/m${i + 1}.jpg` }))
+  { at: 'Hosur', name: 'Kavita Sharma', role: 'Buyer · gear blanks', title: 'Head of Sourcing', co: 'Hosur Drivetrain Pvt Ltd' },
+  { at: 'Ahmedabad', name: 'Rohit Mehta', role: 'Supplier · steel billets', title: 'Sales Director', co: 'Sabarmati Alloys Ltd' },
+  { at: 'Chennai', name: 'Lakshmi Iyer', role: 'Buyer · flanges', title: 'Procurement Manager', co: 'Coromandel Valves Ltd' },
+  { at: 'Rajkot', name: 'Nirav Desai', role: 'Peer · flange maker', title: 'Managing Director', co: 'Desai Flange Works' },
+  { at: 'Ludhiana', name: 'Ashok Bhalla', role: 'Mentor · exports to EU', title: 'Founder', co: 'Bhalla Forge Exports' },
+  { at: 'Pune', name: 'Anita Kulkarni', role: 'Buyer · axle parts', title: 'Senior Manager, Purchase', co: 'Deccan Axles Pvt Ltd' },
+  { at: 'Coimbatore', name: 'Senthil Kumar', role: 'Peer · forging shop', title: 'Director', co: 'Kovai Forgings' },
+  { at: 'Jamshedpur', name: 'Priya Sinha', role: 'Supplier · die steel', title: 'Key Accounts Head', co: 'Subarnarekha Tool Steels' },
+]
+
+const MARK_HUES = ['#0b3d91', '#b4232a', '#0f766e', '#6b3fc9', '#b45309', '#1d4ed8', '#be185d', '#3f6212']
+export function initials(co: string) { return co.replace(/\b(Pvt|Ltd|Limited|Works)\b/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() }
+export function CompanyMark({ co, size = 40, dark }: { co: string; size?: number; dark?: boolean }) {
+  const h = MARK_HUES[[...co].reduce((n, c) => n + c.charCodeAt(0), 0) % MARK_HUES.length]
+  return <span aria-hidden style={{ width: size, height: size, borderRadius: size * 0.28, flex: 'none', display: 'grid', placeItems: 'center', background: dark ? h : h + '14', color: dark ? '#fff' : h, border: '1px solid ' + (dark ? 'rgba(255,255,255,.25)' : h + '33'), fontFamily: 'var(--display)', fontWeight: 600, fontSize: size * 0.36, letterSpacing: '0.02em' }}>{initials(co)}</span>
+}
 
 const SOURCES = [
   'MyCII member directory', 'Your company website', 'GST registration', 'Udyam registry', 'Your shipping bills', 'DGFT trade data',
@@ -92,7 +100,6 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 720, maxHeight: '100%' }}>
           <defs>
             <linearGradient id="arc" x1="0" x2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient>
-            {MEMBERS.map((_, i) => <clipPath key={i} id={'mclip' + i}><circle r={15} cx={0} cy={0} /></clipPath>)}
           </defs>
           <motion.path d={outline} fill="none" stroke="#3f3f46" strokeWidth={1} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 2.2, ease }} />
           {dots.map((d, i) => {
@@ -119,8 +126,8 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
                 {mi >= 0 ? (
                   <motion.g initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: i * 0.1 + 0.7, ...spring }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
                     <g transform={`translate(${x} ${y})`}>
-                      <circle r={17.5} fill="#0b0b0c" stroke="#fff" strokeWidth={1.5} />
-                      <image href={MEMBERS[mi].photo} x={-15} y={-15} width={30} height={30} clipPath={`url(#mclip${mi})`} preserveAspectRatio="xMidYMid slice" />
+                      <rect x={-15} y={-15} width={30} height={30} rx={8} fill="#0b3d91" stroke="#fff" strokeWidth={1.2} />
+                      <text textAnchor="middle" y={4} style={{ font: '600 10.5px var(--display)', fill: '#fff' }}>{initials(MEMBERS[mi].co)}</text>
                     </g>
                   </motion.g>
                 ) : (
@@ -195,15 +202,10 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
 
           {stage === 1 && (
             <motion.div key="s1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ fontFamily: 'var(--display)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Matched you with 312 members</div>
+              <div style={{ fontFamily: 'var(--display)', fontSize: 30, lineHeight: 1.15, letterSpacing: '-0.01em' }}>Finding 5 people you can talk to</div>
+              <div style={{ fontSize: 13, color: '#a1a1aa', marginTop: -10 }}>Buyers, suppliers and peers in forging, from CII's business network</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {MEMBERS.slice(0, 5).map((m, i) => (
-                  <motion.div key={m.name} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.18, duration: 0.45, ease }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <img src={m.photo} alt="" width={36} height={36} style={{ borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #3f3f46' }} />
-                    <span style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 500 }}>{m.name}</div><div style={{ fontSize: 12, color: '#a1a1aa' }}>{m.role} · {m.at}</div></span>
-                  </motion.div>
-                ))}
+                {MEMBERS.slice(0, 5).map((m, i) => <FindRow key={m.name} m={m} i={i} />)}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 {[{ n: 27, l: 'open tenders' }, { n: 14, l: 'policies to watch' }, { n: 9, l: 'events this quarter' }, { n: 6, l: 'advisors' }].map((c, i) => (
@@ -317,5 +319,19 @@ function WhileYouWait() {
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+function FindRow({ m, i }: { m: typeof MEMBERS[number]; i: number }) {
+  const [found, setFound] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setFound(true), 900 + i * 700); return () => clearTimeout(t) }, [i])
+  return (
+    <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.7, duration: 0.45, ease }} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      {found ? <CompanyMark co={m.co} size={36} dark /> : <span style={{ width: 36, height: 36, borderRadius: 10, border: '1px dashed #3f3f46', display: 'grid', placeItems: 'center' }}><span className="spin" style={{ width: 12, height: 12, borderRadius: '50%', border: '1.5px solid #52525b', borderTopColor: '#fff', display: 'block' }} /></span>}
+      <span style={{ flex: 1, minWidth: 0 }}>
+        {found ? <><div style={{ fontSize: 14, fontWeight: 500 }}>{m.name} <span style={{ fontSize: 9.5, letterSpacing: '0.06em', color: '#4ade80', fontWeight: 600, marginLeft: 4 }}>✓ VERIFIED</span></div><div style={{ fontSize: 12, color: '#a1a1aa' }}>{m.title} · {m.co} · {m.at}</div></>
+          : <div style={{ fontSize: 13, color: '#71717a' }}>Looking for a {m.role.split(' · ')[0].toLowerCase()} in {m.role.split(' · ')[1]}…</div>}
+      </span>
+    </motion.div>
   )
 }

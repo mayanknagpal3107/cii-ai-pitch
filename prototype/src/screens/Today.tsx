@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, Play, MessageCircle, Sparkles, Mic, Bookmark, LayoutGrid, AudioLines } from 'lucide-react'
 import { NumberRoll, rise, stagger, Magnetic, spring } from '../ui/kit'
 import { ADVISORS, AdvisorIcon, type AdvisorId } from '../ui/advisors'
-import { MEMBERS } from './ReadyMap'
+import { MEMBERS, CompanyMark } from './ReadyMap'
 import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
 import { WIDGETS, readBoard, MVP_WIDGETS } from '../ui/widgets'
@@ -109,10 +109,10 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           const st = reqs[r.name]
           return (
             <div key={r.name} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
-              <img src={r.photo} alt="" width={44} height={44} style={{ borderRadius: '50%', objectFit: 'cover', flex: 'none' }} />
+              <CompanyMark co={r.co} size={44} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{r.name}</b><Verified v /></div>
-                <div className="muted" style={{ fontSize: 12.5 }}>{r.role} · {r.at}</div>
+                <div className="muted" style={{ fontSize: 12.5 }}>{r.title} · {r.co} · {r.at}</div>
                 <div style={{ fontSize: 13.5, marginTop: 6, color: 'var(--ink-2)' }}>"{r.msg}"</div>
               </div>
               {st ? <span className="meta" style={{ fontSize: 10.5, display: 'flex', gap: 5, alignItems: 'center', paddingTop: 4 }}>{st === 'yes' ? <><Check size={11} /> Connected · email shared</> : 'Declined'}</span> : (
@@ -138,14 +138,16 @@ export default function Today({ go }: { go: (r: Route) => void }) {
         <Countdown />
       </div>), acts: <><button className="btn primary sm">Start my bid</button><button className="btn ghost sm">View tender <ArrowUpRight size={13} /></button></> },
     { id: 'people', who: 'setu', kind: 'People to meet', t: '5h', why: 'They buy or supply what you make', body: (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 10 }}>
-        {MEMBERS.slice(0, 4).map(m => (
-          <div key={m.name} style={{ border: '1px solid var(--line)', borderRadius: 18, padding: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }}>
-            <img src={m.photo} alt="" width={52} height={52} style={{ borderRadius: '50%', objectFit: 'cover' }} />
-            <div style={{ fontWeight: 500, fontSize: 13.5, lineHeight: 1.2 }}>{m.name}</div>
-            <Verified v />
-            <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.3 }}>{m.role}<br />{m.at}</div>
-            <button className={'btn sm ' + (intro.includes(m.name) ? 'ghost' : 'primary')} style={{ height: 28, fontSize: 12 }} onClick={() => setIntro(x => (x.includes(m.name) ? x : [...x, m.name]))}>{intro.includes(m.name) ? <><Check size={12} /> Intro requested</> : 'Request intro'}</button>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {MEMBERS.slice(0, 3).map((m, i) => (
+          <div key={m.name} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '11px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
+            <CompanyMark co={m.co} size={42} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{m.name}</b><Verified v /></div>
+              <div className="muted" style={{ fontSize: 12.5 }}>{m.title} · {m.co} · {m.at}</div>
+              <div style={{ fontSize: 13, marginTop: 2 }}>{m.role}</div>
+            </div>
+            <button className={'btn sm ' + (intro.includes(m.name) ? 'ghost' : 'primary')} style={{ flex: 'none' }} onClick={() => setIntro(x => (x.includes(m.name) ? x : [...x, m.name]))}>{intro.includes(m.name) ? <><Check size={12} /> Request sent</> : 'Connect'}</button>
           </div>
         ))}
       </div>) },
@@ -250,8 +252,8 @@ export default function Today({ go }: { go: (r: Route) => void }) {
 }
 
 const REQUESTS = [
-  { name: MEMBERS[2].name, role: MEMBERS[2].role, at: MEMBERS[2].at, photo: MEMBERS[2].photo, msg: 'We buy 400 flanges a month for a Chennai plant. Can you share your capacity for DN 50 to DN 150?' },
-  { name: MEMBERS[4].name, role: MEMBERS[4].role, at: MEMBERS[4].at, photo: MEMBERS[4].photo, msg: 'Saw you are starting CBAM work. Happy to share how we did ours for German buyers.' },
+  { ...MEMBERS[2], msg: 'We buy 400 flanges a month for a Chennai plant. Can you share your capacity for DN 50 to DN 150?' },
+  { ...MEMBERS[4], msg: 'Saw you are starting CBAM work. Happy to share how we did ours for German buyers.' },
 ]
 export const CONNECT_STATS = { sent: 6, received: 2, replied: 3, left: 14 }
 
