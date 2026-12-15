@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, CalendarDays, FileText, ShieldAlert, Play, Check, Bot, MessageCircle, ArrowRight, Sparkles, Mic } from 'lucide-react'
 import { NumberRoll, rise, stagger, Since, useHorizon, Magnetic, spring } from '../ui/kit'
+import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
 import { X, Plus, Settings2, Wallet, Truck, Target, Receipt } from 'lucide-react'
@@ -31,6 +32,70 @@ function Spark() {
       <motion.circle cx={xy[xy.length - 1][0]} cy={xy[xy.length - 1][1]} r={3.5} fill="var(--ink)" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.4, ...spring }} />
       <defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0a0a0a" stopOpacity="0.08" /><stop offset="1" stopColor="#0a0a0a" stopOpacity="0" /></linearGradient></defs>
     </svg>
+  )
+}
+
+const BASE: KNode[] = [
+  { id: 'c1', label: 'Gupta Forgings', group: 'Company' }, { id: 'c2', label: 'Faridabad', group: 'Company' }, { id: 'c3', label: 'CII North', group: 'Company' }, { id: 'c4', label: '140 people', group: 'Company' },
+  { id: 'p1', label: 'Forgings', group: 'Products' }, { id: 'p2', label: 'Flanges', group: 'Products' }, { id: 'p3', label: 'Auto parts', group: 'Products' }, { id: 'p4', label: 'IATF 16949', group: 'Products' },
+  { id: 'm1', label: 'European Union', group: 'Markets' }, { id: 'm2', label: 'Germany', group: 'Markets' }, { id: 'm3', label: 'USA', group: 'Markets' },
+  { id: 'x1', label: 'CBAM', group: 'Challenges' }, { id: 'x2', label: 'BIS QCO', group: 'Challenges' }, { id: 'x3', label: 'Delayed payments', group: 'Challenges' }, { id: 'x4', label: 'New buyers', group: 'Challenges' },
+  { id: 'g1', label: 'EU buyers', group: 'Goals' }, { id: 'g2', label: 'Tier-1 supplier', group: 'Goals' },
+  { id: 'a1', label: 'Asked: US tariffs', group: 'Activity' }, { id: 'a2', label: 'Saved CBAM checklist', group: 'Activity' }, { id: 'a3', label: 'Viewed NHAI tender', group: 'Activity' },
+  { id: 'w1', label: 'WhatsApp', group: 'Working style' }, { id: 'w2', label: 'Morning brief', group: 'Working style' }, { id: 'w3', label: 'Hindi voice', group: 'Working style' },
+]
+const LEARNING: (KNode & { why: string })[] = [
+  { id: 'n1', label: 'Opened EU demand report', group: 'Activity', why: 'You read the EU demand report for 8708.99' },
+  { id: 'n2', label: 'Italy', group: 'Markets', why: 'You asked about a buyer in Milan' },
+  { id: 'n3', label: 'Steel prices', group: 'Challenges', why: 'You flagged rising input costs on WhatsApp' },
+  { id: 'n4', label: 'ISO 14001', group: 'Products', why: 'You uploaded your ISO 14001 certificate' },
+  { id: 'n5', label: 'Export conclave', group: 'Activity', why: 'You registered for the 22 Jan conclave' },
+]
+
+/** The member's ever-evolving CII brain, on the dashboard. */
+function BrainCard() {
+  const [n, setN] = useState(1)
+  useEffect(() => { const id = setInterval(() => setN(v => (v < LEARNING.length ? v + 1 : v)), 4200); return () => clearInterval(id) }, [])
+  const nodes = [...BASE, ...LEARNING.slice(0, n)]
+  const log = LEARNING.slice(0, n).reverse()
+  return (
+    <motion.div variants={rise} className="card" style={{ marginTop: 16, padding: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', overflow: 'hidden' }}>
+      <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderRight: '1px solid var(--line-2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="h3">Your CII brain</span>
+          <span className="chip line" style={{ height: 22, fontSize: 11 }}><span className="dot live" style={{ width: 6, height: 6 }} /> Ever evolving</span>
+          <span className="meta" style={{ marginLeft: 'auto' }}>{nodes.length} signals · updated just now</span>
+        </div>
+        <KnowledgeGraph nodes={nodes} width={720} height={380} center="Rakesh" labels="all" newest={LEARNING[n - 1]?.id} />
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          {Object.entries({ Company: 'Company', Products: 'Products and certificates', Markets: 'Markets', Challenges: 'Problems', Goals: 'Goals', Activity: 'What you did', 'Working style': 'How you work' }).map(([g, l]) => (
+            <span key={g} className="meta" style={{ fontSize: 10.5, display: 'inline-flex', gap: 6, alignItems: 'center' }}><span style={{ width: 7, height: 7, borderRadius: 4, background: GROUP_TINT[g] }} />{l}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="meta">Learned recently</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+          <AnimatePresence initial={false}>
+            {log.map((x, i) => (
+              <motion.div key={x.id} layout initial={{ opacity: 0, y: -8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={spring}
+                style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <span style={{ width: 8, height: 8, borderRadius: 4, background: GROUP_TINT[x.group], marginTop: 6, flex: 'none' }} />
+                <span style={{ flex: 1 }}>
+                  <span style={{ display: 'block', fontSize: 13, fontWeight: 500 }}>{x.label}</span>
+                  <span className="muted" style={{ fontSize: 12 }}>{x.why}</span>
+                </span>
+                <span className="meta" style={{ fontSize: 10.5 }}>{i === 0 ? 'now' : `${i * 2}h`}</span>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button className="btn ghost sm">Review and edit</button>
+          <span className="meta" style={{ fontSize: 10.5 }}>Yours · export or delete</span>
+        </div>
+      </div>
+    </motion.div>
   )
 }
 
@@ -178,6 +243,8 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             </div>
           </motion.div>
         </motion.div>
+
+        <BrainCard />
 
         <AnimatePresence>
           {edit && (

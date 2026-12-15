@@ -5,6 +5,7 @@ import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
 import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
+import KnowledgeGraph from '../ui/KnowledgeGraph'
 import { readAuth, type AuthSession } from './Auth'
 
 type Node = { id: string; label: string; group: 'Company' | 'Products' | 'Markets' | 'Challenges' | 'Goals' | 'Interests' | 'Working style' }
@@ -32,86 +33,6 @@ const withAuth = (a: AuthSession | null) => !a ? BASE_KNOWN : BASE_KNOWN.map(x =
 })
 let KNOWN = BASE_KNOWN
 
-
-/* ---------------- the CII brain ---------------- */
-function Brain({ nodes, thinking, open, onToggle }: { nodes: Node[]; thinking: boolean; open: boolean; onToggle: () => void }) {
-  const W = 520, H = 520, cx = W / 2, cy = H / 2
-  const groups = ['Company', 'Products', 'Markets', 'Challenges', 'Goals', 'Interests', 'Working style'] as const
-  const [hover, setHover] = useState<string | null>(null)
-  const [focus, setFocus] = useState<string | null>(null)
-  const [gulp, setGulp] = useState(0)
-  const prev = useRef(nodes.length)
-  useEffect(() => { if (nodes.length > prev.current) setGulp(g => g + 1); prev.current = nodes.length }, [nodes.length])
-  const ring = useMemo(() => {
-    const pts: { x: number; y: number; r: number; o: number }[] = []
-    for (let i = 0; i < 520; i++) {
-      const t = i / 520, inc = Math.acos(1 - 2 * t), az = Math.PI * (1 + Math.sqrt(5)) * i
-      const x = Math.sin(inc) * Math.cos(az), y = Math.sin(inc) * Math.sin(az), z = Math.cos(inc)
-      pts.push({ x: x * 92, y: y * 92, r: 1.1 + (z + 1) * 0.9, o: 0.15 + (z + 1) * 0.35 })
-    }
-    return pts
-  }, [])
-  // the core grows with what it knows, and the orbit opens when expanded
-  const grow = 0.78 + Math.min(nodes.length, 24) * 0.012
-  const spread = open ? 1 : 0.72
-  const placed = nodes.map(n => {
-    const gi = groups.indexOf(n.group)
-    const same = nodes.filter(m => m.group === n.group)
-    const k = same.indexOf(n)
-    const base = (gi / groups.length) * Math.PI * 2 - Math.PI / 2
-    const ang = base + (k - (same.length - 1) / 2) * Math.min(0.36, (Math.PI * 2 / groups.length) * 0.62 / Math.max(1, same.length - 1))
-    const rad = (158 + (k % 2) * 62) * spread
-    return { ...n, x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad }
-  })
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxHeight: '100%', overflow: 'visible', cursor: 'pointer' }} onClick={onToggle}
-      role="button" aria-label={open ? 'Collapse what CII AI is learning' : 'Expand what CII AI is learning'}>
-      {/* breathing core: slow breath while idle, faster while thinking, a gulp on each new signal */}
-      <motion.g key={gulp} initial={{ scale: gulp ? 1.14 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 9 }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-        <motion.g animate={{ scale: thinking ? [grow * 0.95, grow * 1.06, grow * 0.95] : [grow, grow * 1.025, grow] }}
-          transition={{ duration: thinking ? 1.1 : 3.2, repeat: Infinity, ease: 'easeInOut' }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <g transform={`translate(${cx} ${cy})`}>
-            <motion.g animate={{ rotate: 360 }} transition={{ duration: thinking ? 14 : 60, repeat: Infinity, ease: 'linear' }}>
-              {ring.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#0a0a0a" opacity={p.o} />)}
-            </motion.g>
-          </g>
-        </motion.g>
-      </motion.g>
-      {[130, 200, 250].map(r => <motion.circle key={r} cx={cx} cy={cy} animate={{ r: r * spread, opacity: open ? 1 : 0.5 }} transition={spring} fill="none" stroke="#e7e5e4" strokeDasharray="2 6" />)}
-      <AnimatePresence>
-        {open && groups.map((g, gi) => {
-          const a = (gi / groups.length) * Math.PI * 2 - Math.PI / 2
-          const on = focus === g
-          return (
-            <motion.text key={g} initial={{ opacity: 0 }} animate={{ opacity: focus && !on ? 0.35 : 1 }} exit={{ opacity: 0 }}
-              x={cx + Math.cos(a) * 268} y={cy + Math.sin(a) * 268 + 4} textAnchor="middle"
-              onClick={e => { e.stopPropagation(); setFocus(on ? null : g) }}
-              style={{ font: `${on ? 700 : 500} 10.5px var(--mono)`, fill: on ? '#0a0a0a' : '#a1a1aa', cursor: 'pointer' }}>{(g === 'Goals' ? 'Expectations' : g).toUpperCase()}</motion.text>
-          )
-        })}
-      </AnimatePresence>
-      {placed.map(n => {
-        const dim = focus && n.group !== focus
-        const showLabel = (open && !dim) || hover === n.id
-        return (
-          <motion.g key={n.id} initial={{ opacity: 0 }} animate={{ opacity: dim ? 0.2 : 1 }}
-            onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)}>
-            <motion.line x1={cx} y1={cy} stroke="#0a0a0a" strokeOpacity={0.14} initial={{ x2: cx, y2: cy }} animate={{ x2: n.x, y2: n.y }} transition={spring} />
-            <motion.circle r={open ? 4 : 3.2} fill="#0a0a0a" initial={{ cx, cy }} animate={{ cx: n.x, cy: n.y }} transition={spring} />
-            <motion.circle r={12} fill="transparent" animate={{ cx: n.x, cy: n.y }} transition={spring} />
-            <AnimatePresence>
-              {showLabel && (
-                <motion.foreignObject initial={{ opacity: 0 }} animate={{ opacity: 1, x: n.x - 60, y: n.y + 6 }} exit={{ opacity: 0 }} width={120} height={40} style={{ pointerEvents: 'none' }}>
-                  <div style={{ textAlign: 'center', fontSize: 11, lineHeight: 1.25, color: '#3f3f46', fontWeight: 500 }}>{n.label}</div>
-                </motion.foreignObject>
-              )}
-            </AnimatePresence>
-          </motion.g>
-        )
-      })}
-    </svg>
-  )
-}
 
 /* ---------------- the ecosystem map moment ---------------- */
 function EcosystemMap({ onDone }: { onDone: () => void }) {
@@ -473,16 +394,22 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
   }
 
   return (
-    <div style={{ position: 'relative', height: '100%', minHeight: 640, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px' }}>
+    <div style={{ position: 'relative', height: '100%', minHeight: 640, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       {/* left: the conversation */}
-      <div style={{ display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--line-2)', minHeight: 0, height: '100vh' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100vh' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 28px', borderBottom: '1px solid var(--line-2)' }}>
           <AdvisorIcon id="cii" size={30} live={busy} />
           <div>
             <div style={{ fontWeight: 600 }}>CII AI</div>
-            <div className="meta"><TextSwap text={busy ? 'thinking…' : view === 'form' ? 'Form · edit anything · about 1 min' : isNew ? 'Setting up your profile · about 2 min' : 'Getting to know you · about 2 min'} /></div>
+            <div className="meta"><TextSwap text={streaming !== null ? 'speaking…' : busy ? 'thinking…' : view === 'form' ? 'Form · edit anything · about 1 min' : isNew ? 'Setting up your profile · about 2 min' : 'Getting to know you · about 2 min'} /></div>
           </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center' }}>
+            <motion.button onClick={() => setBrainOpen(true)} whileHover={{ y: -1 }} title="See everything CII AI knows about you"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px 0 4px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--panel)', marginRight: 6 }}>
+              <span style={{ width: 72, height: 30, display: 'block' }}><KnowledgeGraph nodes={nodes} width={168} height={70} nodeScale={1.3} labels="none" thinking={busy} newest={nodes[nodes.length - 1]?.id} /></span>
+              <span style={{ fontSize: 12, fontWeight: 500 }}><TextSwap text={nodes.length ? `${nodes.length} things learned` : 'Your CII brain'} /></span>
+              <span className="meta" style={{ fontSize: 11 }}><TextSwap text={strength + '%'} /></span>
+            </motion.button>
             <div role="tablist" aria-label="How to share your details" style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 10, padding: 3 }}>
               {(['chat', 'form'] as const).map(m => (
                 <button key={m} role="tab" aria-selected={view === m} onClick={() => setView(m)} style={{ position: 'relative', height: 26, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 12.5, fontWeight: 500, color: view === m ? 'var(--ink)' : 'var(--mute)', cursor: 'pointer' }}>
@@ -505,7 +432,7 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
               return m.who === 'ai' ? (
                 <motion.div key={m.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }}
                   style={{ display: 'flex', gap: 12, marginTop: prevAi ? -8 : 0 }}>
-                  <div style={{ width: 28, flex: 'none' }}>{!prevAi && <AdvisorIcon id="cii" size={28} />}</div>
+                  <div style={{ width: 28, flex: 'none' }}>{!prevAi && <AdvisorIcon id="cii" size={28} live={streaming !== null && msgs.slice(i).some(x => x.id === streaming)} />}</div>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ fontSize: 16, lineHeight: 1.55, paddingTop: 3 }}>
                       {streaming === m.id ? <Stream text={m.text} onDone={() => doneStreaming.current(m.id)} /> : m.text}
@@ -552,57 +479,17 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
         </>}
       </div>
 
-      {/* right: what CII AI is learning, compact */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '24px 24px 20px', background: 'var(--bg)', height: '100vh', minHeight: 0 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <div style={{ fontWeight: 600 }}>What CII AI knows</div>
-            <div className="meta">{nodes.length} signals · updates as you talk</div>
-          </div>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 300 }}><TextSwap text={strength + '%'} /></div>
-            <div className="meta">profile</div>
-          </div>
-        </div>
-        <div style={{ display: 'grid', placeItems: 'center' }}>
-          <div style={{ width: 210 }} title="Click to expand">
-            <Brain nodes={nodes} thinking={busy} open={false} onToggle={() => setBrainOpen(true)} />
-          </div>
-        </div>
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {nodes.length === 0 && <div className="muted" style={{ fontSize: 13 }}>As you answer, everything CII AI learns about you appears here.</div>}
-          {['Company', 'Products', 'Markets', 'Challenges', 'Goals', 'Interests', 'Working style'].map(g => {
-            const items = nodes.filter(n => n.group === g)
-            if (!items.length) return null
-            return (
-              <motion.div key={g} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="meta" style={{ fontSize: 10.5 }}>{(g === 'Goals' ? 'Expectations' : g).toUpperCase()}</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                  <AnimatePresence>{items.map(n => (
-                    <motion.span key={n.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring}
-                      style={{ fontSize: 12.5, padding: '4px 9px', borderRadius: 8, background: 'var(--panel)', border: '1px solid var(--line)' }}>{n.label}</motion.span>
-                  ))}</AnimatePresence>
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <button className="btn ghost sm" onClick={() => setBrainOpen(true)}>See it as a map</button>
-          <span className="meta" style={{ fontSize: 10.5 }}>With consent · export or delete</span>
-        </div>
-      </div>
-
       <AnimatePresence>{brainOpen && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setBrainOpen(false)}
           style={{ position: 'absolute', inset: 0, background: 'rgba(250,250,249,0.82)', backdropFilter: 'blur(8px)', display: 'grid', placeItems: 'center', zIndex: 5 }}>
           <motion.div initial={{ scale: 0.92, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }} transition={spring} onClick={e => e.stopPropagation()}
             className="card" style={{ width: 640, padding: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div><div style={{ fontWeight: 600 }}>Everything CII AI knows about you</div><div className="meta">Click a group to focus · hover a dot for details</div></div>
+              <div><div style={{ fontWeight: 600 }}>Everything CII AI knows about you</div><div className="meta">{nodes.length} signals · grouped by topic · grows as you talk</div></div>
               <button className="btn ghost sm" aria-label="Close" onClick={() => setBrainOpen(false)}><X size={14} /></button>
             </div>
-            <Brain nodes={nodes} thinking={busy} open onToggle={() => {}} />
+            <KnowledgeGraph nodes={nodes} width={600} height={420} center="Rakesh" thinking={busy} newest={nodes[nodes.length - 1]?.id} />
+            <div className="meta" style={{ fontSize: 10.5 }}>With your consent · see, export or delete any time · it keeps evolving on your dashboard</div>
           </motion.div>
         </motion.div>
       )}</AnimatePresence>
