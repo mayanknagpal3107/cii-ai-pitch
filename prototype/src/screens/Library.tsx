@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Search, Plus, Check, Users, MessageCircle, ShieldCheck, Clock, Bot } from 'lucide-react'
+import { Search, Plus, Check, Users, MessageCircle, ShieldCheck, Clock, Bot, Lock, Gem } from 'lucide-react'
+import { usePlan } from '../ui/plan'
 import { MVP_WIDGETS, WIDGETS, readBoard, saveBoard, type WidgetDef } from '../ui/widgets'
 import { ADVISORS, ABOUT, AdvisorIcon, readMine, saveMine, type AdvisorId } from '../ui/advisors'
 import { readBots, type CustomBot } from '../ui/BotBuilder'
@@ -17,8 +18,9 @@ const COMMUNITY: CustomBot[] = [
   { id: 'c3', name: 'Plant Energy Saver', goal: 'Finds energy savings from your electricity bills and suggests schemes that fund them.', style: 'Coach that checks in', inputs: ['PDF', 'Image'], share: 'community', hue: '#00838f', status: 'approved', by: 'CII Green Business Centre' },
 ]
 
-export default function Library({ openBot, start = 'All' }: { go: (r: Route) => void; openBot: (id: AdvisorId) => void; start?: Cat }) {
+export default function Library({ go, openBot, start = 'All' }: { go: (r: Route) => void; openBot: (id: AdvisorId) => void; start?: Cat }) {
   const [cat, setCat] = useState<Cat>(start)
+  const pl = usePlan()
   const [q, setQ] = useState('')
   const [board, setBoard] = useState<string[]>(readBoard)
   const [mine, setMine] = useState<AdvisorId[]>(readMine)
@@ -44,6 +46,14 @@ export default function Library({ openBot, start = 'All' }: { go: (r: Route) => 
       {on ? <><Check size={12} /> {yes}</> : <><Plus size={12} /> {no}</>}
     </motion.button>
   )
+  const Locked = ({ k }: { k: string }) => (
+    <>
+      <span className="chip line" style={{ height: 26, gap: 5, color: 'var(--cii)' }}><Lock size={11} /> Available on {pl.need(k).short}</span>
+      <span style={{ flex: 1 }} />
+      <motion.button whileTap={{ scale: 0.95 }} className="btn ghost sm" onClick={() => go('plans')}><Gem size={12} /> Upgrade</motion.button>
+    </>
+  )
+  const lockStyle = (k: string) => (pl.can(k) ? {} : { background: 'linear-gradient(180deg, #fff, #f8f9fc)' })
   const card = { padding: 18, display: 'flex', flexDirection: 'column' as const, gap: 10, boxShadow: 'none' }
   const rise = (i: number) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.03, duration: 0.35, ease }, whileHover: { y: -3 } })
   const Blob = ({ hue, size = 44 }: { hue: string; size?: number }) => (
@@ -52,20 +62,22 @@ export default function Library({ openBot, start = 'All' }: { go: (r: Route) => 
     </span>
   )
   const Widget = ({ w, i }: { w: WidgetDef; i: number }) => (
-    <motion.div {...rise(i)} className="card" style={card}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+    <motion.div {...rise(i)} className="card" style={{ ...card, ...lockStyle('w:' + w.id) }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', opacity: pl.can('w:' + w.id) ? 1 : 0.62 }}>
         <span style={{ width: 44, height: 44, borderRadius: 14, background: w.hue + '1a', color: w.hue, display: 'grid', placeItems: 'center', flex: 'none' }}><w.icon size={20} /></span>
         <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{w.name}</span><span className="muted" style={{ fontSize: 12 }}>Widget · {w.by}{!MVP_WIDGETS.includes(w.id) && <span className="chip line" style={{ height: 18, fontSize: 10, marginLeft: 6 }}>Coming later</span>}</span></span>
       </div>
       <div style={{ fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.5, flex: 1 }}>{w.d}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span className="meta" style={{ fontSize: 10.5, display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}><Users size={11} /> {w.users} members</span>
-        <Add on={board.includes(w.id)} onClick={() => toggleW(w.id)} yes="On your Home" no="Add to Home" />
+        {pl.can('w:' + w.id) ? <>
+          <span className="meta" style={{ fontSize: 10.5, display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}><Users size={11} /> {w.users} members</span>
+          <Add on={board.includes(w.id)} onClick={() => toggleW(w.id)} yes="On your Home" no="Add to Home" />
+        </> : <Locked k={'w:' + w.id} />}
       </div>
     </motion.div>
   )
   const Custom = ({ b, i }: { b: CustomBot; i: number }) => (
-    <motion.div {...rise(i)} className="card" style={card}>
+    <motion.div {...rise(i)} className="card" style={{ ...card, ...(b.status === 'approved' ? lockStyle('bot:community') : {}) }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <Blob hue={b.hue} />
         <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{b.name}</span><span className="muted" style={{ fontSize: 12 }}>Bot · {b.by}</span></span>
@@ -75,8 +87,10 @@ export default function Library({ openBot, start = 'All' }: { go: (r: Route) => 
         {b.status === 'approved' ? <span className="chip green" style={{ height: 24 }}><ShieldCheck size={11} /> CII approved</span>
           : b.status === 'pending' ? <span className="chip amber" style={{ height: 24 }}><Clock size={11} /> In CII review</span>
           : <span className="chip line" style={{ height: 24 }}>Private</span>}
-        <span className="meta" style={{ fontSize: 10.5, flex: 1 }}>{b.style}</span>
-        <button className="btn ghost sm" onClick={() => openBot('cii')}><MessageCircle size={12} /> Chat</button>
+        {b.status === 'approved' && !pl.can('bot:community') ? <Locked k="bot:community" /> : <>
+          <span className="meta" style={{ fontSize: 10.5, flex: 1 }}>{b.style}</span>
+          <button className="btn ghost sm" onClick={() => openBot('cii')}><MessageCircle size={12} /> Chat</button>
+        </>}
       </div>
     </motion.div>
   )
@@ -88,7 +102,10 @@ export default function Library({ openBot, start = 'All' }: { go: (r: Route) => 
           <h1 className="h1"><span className="gtext">Library</span></h1>
           <p className="sub">Bots and widgets in one place. A bot is an advisor for one job, with its own chat. A widget lives on your Home, already filled with your data.</p>
         </div>
-        <button className="btn primary" onClick={() => dispatchEvent(new Event('cii-new-bot'))}><Bot size={14} /> Make a bot</button>
+        <button className="btn ghost" onClick={() => go('plans')} style={{ gap: 8 }}><Gem size={14} color="var(--cii)" /><span>You're on <b style={{ fontWeight: 600 }}>{pl.info.short}</b></span></button>
+        {pl.can('bot:make')
+          ? <button className="btn primary" onClick={() => dispatchEvent(new Event('cii-new-bot'))}><Bot size={14} /> Make a bot</button>
+          : <button className="btn ghost" onClick={() => go('plans')}><Lock size={14} /> Make a bot · {pl.need('bot:make').short}</button>}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14, marginBottom: 24 }}>
@@ -131,16 +148,18 @@ export default function Library({ openBot, start = 'All' }: { go: (r: Route) => 
           {show('Bots') && bots.length > 0 && (
             <Section t="Bots by CII" d="Each one does one job, in its own continuous chat">
               {bots.map((a, i) => (
-                <motion.div key={a.id} {...rise(i)} className="card" style={card}>
-                  <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <motion.div key={a.id} {...rise(i)} className="card" style={{ ...card, ...lockStyle('bot:' + a.id) }}>
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', opacity: pl.can('bot:' + a.id) ? 1 : 0.62 }}>
                     <AdvisorIcon id={a.id} size={44} />
                     <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 15 }}>{a.name}</span><span className="muted" style={{ fontSize: 12 }}>Bot · {a.role}</span></span>
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.5, flex: 1 }}>{ABOUT[a.id].goal}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <button className="btn ghost sm" onClick={() => openBot(a.id)}><MessageCircle size={12} /> Chat</button>
-                    <span style={{ flex: 1 }} />
-                    <Add on={mine.includes(a.id)} onClick={() => toggleB(a.id)} yes="In your sidebar" no="Add to sidebar" />
+                    {pl.can('bot:' + a.id) ? <>
+                      <button className="btn ghost sm" onClick={() => openBot(a.id)}><MessageCircle size={12} /> Chat</button>
+                      <span style={{ flex: 1 }} />
+                      <Add on={mine.includes(a.id)} onClick={() => toggleB(a.id)} yes="In your sidebar" no="Add to sidebar" />
+                    </> : <Locked k={'bot:' + a.id} />}
                   </div>
                 </motion.div>
               ))}

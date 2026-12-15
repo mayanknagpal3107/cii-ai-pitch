@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
+import { plan, readPlan } from '../ui/plan'
 import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check, Pencil, ArrowUpRight, Bookmark, FileSignature, Compass } from 'lucide-react'
 import { HsPicker, SearchChips } from '../ui/Pickers'
 import { SURFACES, INSIDE, CII_EMAIL } from '../ui/ecosystem'
@@ -194,7 +195,7 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
               </div>
             </div>
             {[
-              { I: Gem, t: 'My plan', d: 'Connect plan · 62% of this month left · see tiers', r: 'plans' as Route },
+              { I: Gem, t: 'My plan', d: plan(readPlan()).name + ' · 62% of this month\'s tokens left · compare plans', r: 'plans' as Route },
               { I: FileSignature, t: 'Agreements', d: 'Membership terms, data processing agreement, B2B code of conduct', r: null },
               { I: Compass, t: 'Replay the Home tour', d: 'See where everything lives again', r: 'tour' as unknown as Route },
               { I: MessageCircle, t: 'CII AI everywhere', d: 'WhatsApp, voice, email, widgets and the browser', r: 'whatsapp' as Route },

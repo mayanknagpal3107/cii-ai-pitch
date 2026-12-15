@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass } from 'lucide-react'
+import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock } from 'lucide-react'
 import { advisor, readMine, AdvisorIcon, type AdvisorId } from './ui/advisors'
 import { CHATS, STATUS_LABEL } from './ui/chats'
 import Chats from './screens/Chats'
@@ -13,7 +13,8 @@ import Connect from './screens/Connect'
 import Onboarding from './screens/Onboarding'
 import Plans from './screens/Plans'
 import WhatsApp from './screens/WhatsApp'
-import Control from './screens/Control'
+import Admin from './screens/admin/Admin'
+import { usePlan } from './ui/plan'
 import Tour from './ui/Tour'
 import MeMenu from './ui/MeMenu'
 import Inbox from './screens/Inbox'
@@ -36,12 +37,12 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
   { id: 'whatsapp', label: 'Everywhere', icon: MessageCircle, key: '5', group: 'surface', h: 1 },
   { id: 'mobile', label: 'Mobile and chat apps', icon: Smartphone, key: 'm', group: 'surface' },
-  { id: 'plans', label: 'Membership', icon: Gem, key: '6', group: 'surface' },
+  { id: 'plans', label: 'Plans and pricing', icon: Gem, key: '6', group: 'surface' },
   { id: 'control', label: 'Admin portal', icon: SlidersHorizontal, key: '7', group: 'cii' },
 ]
 
 const readHash = (): Route => {
-  const h = location.hash.replace('#', '') as Route
+  const h = location.hash.replace('#', '').split('/')[0] as Route
   return h === 'login' || h === 'signup' || NAV.some(n => n.id === h) ? h : 'today'
 }
 
@@ -53,6 +54,7 @@ export default function App() {
   const [mine, setMine] = useState<AdvisorId[]>(readMine)
   const [newMenu, setNewMenu] = useState(false)
   const [builder, setBuilder] = useState(false)
+  const pl = usePlan()
   useEffect(() => { const on = () => setMine(readMine()); addEventListener('cii-mine', on); return () => removeEventListener('cii-mine', on) }, [])
   useEffect(() => { const on = () => setBuilder(true); addEventListener('cii-new-bot', on); return () => removeEventListener('cii-new-bot', on) }, [])
   const openBot = (id: AdvisorId) => { setBot(id); go('ask') }
@@ -84,6 +86,8 @@ export default function App() {
   if (route === 'login' || route === 'signup') return <Auth key={route} mode={route} go={go} />
 
   if (route === 'mobile') return <Mobile go={go} />
+
+  if (route === 'control') return <Admin go={go} />
 
   if (route === 'welcome') return (
     <HorizonCtx.Provider value={{ h, setH }}>
@@ -123,6 +127,11 @@ export default function App() {
           <div className="nav">
             <div className="s-label" data-tour="bots">Your advisors<button onClick={() => go('advisors')}>Explore</button></div>
             {(['cii', ...mine] as AdvisorId[]).map(id => advisor(id)).map(a => (
+              !pl.can('bot:' + a.id) ? (
+                <button key={a.id} className="s-item" title={'Available on ' + pl.need('bot:' + a.id).name} onClick={() => go('plans')} style={{ color: 'var(--mute)', height: 46 }}>
+                  <span style={{ opacity: 0.45, display: 'flex' }}><AdvisorIcon id={a.id} size={24} /></span><span className="t">{a.name}<span className="s-sub">On {pl.need('bot:' + a.id).short}</span></span><span className="s-status"><Lock size={12} /></span>
+                </button>
+              ) :
               <button key={a.id} data-tour={'bot-' + a.id} className={'s-item' + (route === 'ask' && bot === a.id ? ' on' : '')} onClick={() => openBot(a.id)}>
                 <AdvisorIcon id={a.id} size={24} live={live === a.id} /><span className="t">{a.name}{live === a.id && <span className="s-sub shimmer">Answering…</span>}</span>{live === a.id ? <span className="s-status"><span className="spin-arc" /></span> : a.id === 'niti' && <span className="u" />}
               </button>
@@ -162,9 +171,8 @@ export default function App() {
                 {route === 'ask' && <Ask key={bot} who={bot} go={go} />}
                 {route === 'connect' && <Connect />}
                 {route === 'advisors' && <Library go={go} openBot={openBot} start="Bots" />}
-                {route === 'plans' && <Plans />}
+                {route === 'plans' && <Plans go={go} />}
                 {route === 'whatsapp' && <WhatsApp />}
-                {route === 'control' && <Control />}
                 {route === 'chats' && <Chats go={go} />}
                 {route === 'inbox' && <Inbox go={go} />}
                 {route === 'library' && <Library go={go} openBot={openBot} />}
