@@ -1,0 +1,4 @@
+Q: Is a textile weaving unit in Surat eligible for the PLI scheme for textiles? What investment and turnover thresholds apply?
+Portal: ~95 s. RESULT: no written answer. Portal said "I retrieved relevant information but wasn't able to generate a full written summary this time" and listed raw headlines + 13 sources.
+Sources: [1] KM: CII Economy Update; [2] Info Tracker 2021-09-28 PLI textiles: only mfg firms registered in India eligible; [3][4] Info Tracker 2021-07-15 re-drafted PLI (duplicate); [5] Info Tracker 2021-09-27 Govt notifies Rs 10,683-cr PLI for textiles; [6] Info Tracker 2024-10-21 PM MITRA, PLI to bring Rs 95,000 cr; [7] Info Tracker 2021-12-29 Operational guidelines finalised; [8] Info Tracker 2023-04-06 Centre approves 64 applications; [9] wazir.in; [10] youtube.com; [11] pwc.in; [12-13] external
+Observations: raw vertexaisearch redirect URLs leak into answer; duplicate sources; mostly 2021 news; question not answered.

@@ -1,0 +1,85 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T15:20:00Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "CII AI: from answers to outcomes",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "agenda",
+  "problem",
+  "today-shots",
+  "pricing",
+  "before-after",
+  "shift",
+  "quote",
+  "governments",
+  "msme",
+  "pov",
+  "assistant",
+  "exp-today",
+  "exp-ask",
+  "exp-connect",
+  "exp-everywhere",
+  "plans",
+  "architecture",
+  "roadmap",
+  "why",
+  "references",
+  "next"
+ ],
+ "sections": {
+  "s0": {
+   "description": "Opening",
+   "start": "cover"
+  },
+  "s1": {
+   "description": "The problem",
+   "start": "problem"
+  },
+  "s2": {
+   "description": "Before and after",
+   "start": "before-after"
+  },
+  "s3": {
+   "description": "How AI use has changed and what others are doing",
+   "start": "shift"
+  },
+  "s4": {
+   "description": "Our point of view",
+   "start": "pov"
+  },
+  "s5": {
+   "description": "The experience",
+   "start": "exp-today"
+  },
+  "s6": {
+   "description": "Plans, architecture and roadmap",
+   "start": "plans"
+  },
+  "s7": {
+   "description": "Why it wins, sources and next steps",
+   "start": "why"
+  }
+ },
+ "faces": {
+  "intertight": {
+   "family": "Inter Tight",
+   "href": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

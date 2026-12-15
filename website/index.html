@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CII AI website</title>
+<meta name="claude:search" content="A concept public website for CII AI, the business assistant of the Confederation of Indian Industry. A landing page with a large search bar that stays docked at the bottom of every page, a who-are-you picker with an animated map of CII sources flowing into CII AI, an ecosystem page, sample answers that also explain the site itself, and an About CII page. Light, editorial layout with a serif display face, rounded panels and illustrated industry scenes, in the style of a modern government services portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;
+--bg:#ffffff;--ink:#0a1224;--mute:#5a6375;
+--soft:#f2f4f7;--soft2:#e8ebf0;--line:#dde1e8;
+--blue:#0b3d91;--btn:#0b3d91;--btnink:#fff;
+--red:#d71f26;--card:#ffffff;--shadow:0 1px 2px rgb(10 18 36/.06),0 12px 32px -12px rgb(10 18 36/.18)}
+html,:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:only light;background:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+.menu.open~.dock{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.01em}
+h3{font-family:Inter,system-ui,sans-serif;font-size:19px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(48px,8vw,120px)}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+
+/* top strip + header */
+.strip{text-align:center;font-size:13px;color:var(--mute);padding:8px 16px}
+.strip button{background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:var(--mute);font-size:13px;padding:0 4px;min-height:24px}
+.notice{display:none;max-width:720px;margin:6px auto 0;text-align:left;font-size:14px;background:var(--soft);border-radius:14px;padding:14px 16px;color:var(--ink)}
+.notice.on{display:block}
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.top.lined{border-color:var(--line)}
+.hbar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:18px;letter-spacing:-.01em}
+.brand b{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:21px}
+.brand span{color:var(--mute);font-weight:500;font-size:13px;border-left:1px solid var(--line);padding-left:10px;margin-left:2px}
+.hnav{display:flex;gap:4px;align-items:center}
+.hnav a{text-decoration:none;font-size:15px;padding:10px 12px;border-radius:999px;color:var(--mute)}
+.hnav a:hover,.hnav a[aria-current=page]{color:var(--ink);background:var(--soft)}
+.hnav a.pill:not(.ghost){color:#fff!important;background:var(--ink)}.hnav a.pill:not(.ghost):hover{background:#0b3d91}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--btn);color:var(--btnink);font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:0 6px 16px -6px rgb(11 61 145/.55)}
+.pill.ghost{background:var(--soft);color:var(--ink);box-shadow:none}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-size:15px}
+@media(max-width:900px){.hnav a.opt{display:none}.brand span{display:none}}
+
+/* dot mark */
+.mark{width:28px;height:28px;flex:none}
+.mark circle{fill:currentColor}
+.thinking .mark circle{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* hero */
+.hero{margin:8px max(10px,1.6vw) 0;border-radius:clamp(24px,3vw,44px);background:linear-gradient(180deg,var(--soft) 0%,var(--bg) 100%);padding:clamp(40px,7vw,88px) 0 clamp(28px,4vw,48px);text-align:center}
+.hero h1{font-size:clamp(46px,8.4vw,104px);letter-spacing:-.03em}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);color:var(--mute);margin-top:14px}
+.stage{position:relative;max-width:900px;margin:clamp(28px,4vw,44px) auto 0;padding-inline:max(16px,3vw)}
+.frame{position:relative;border-radius:34px;overflow:hidden;aspect-ratio:16/10;background:#0b3d91;box-shadow:0 30px 60px -30px rgb(10 18 36/.45)}
+.frame .scene{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}
+.frame .scene.on{opacity:1}
+.frame .scene>img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04);transition:transform 7s ease-out}
+.frame .scene.on>img{transform:scale(1)}
+.frame .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(10 18 36/.28),rgb(10 18 36/0) 32%,rgb(10 18 36/0) 70%,rgb(10 18 36/.35))}
+.mk{position:absolute;z-index:1;opacity:0;transform:scale(.96);transition:opacity .5s .5s,transform .6s .5s}
+.scene.on .mk{opacity:1;transform:none}
+.mk i{position:absolute;width:16px;height:16px;border:2px solid #fff}
+.mk i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.mk i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.mk i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.mk i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.mk b{position:absolute;left:0;top:-34px;white-space:nowrap;background:#fff;color:#0a1224;font:600 12.5px/1 Inter,sans-serif;padding:7px 10px 7px 22px;border-radius:999px;box-shadow:0 8px 20px -10px rgb(0 0 0/.5)}
+.mk b::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#d71f26}
+@media(max-width:640px){.mk{display:none}}
+.promo .ph{width:100%;max-width:360px;aspect-ratio:3/2;object-fit:cover;border-radius:20px}
+.cap{position:absolute;left:20px;bottom:18px;color:#fff;font-size:13px;background:rgb(0 0 0/.35);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.search{position:absolute;left:max(28px,4.4vw);right:max(28px,4.4vw);top:14px;z-index:2}
+.sbox{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 6px 6px 22px;box-shadow:0 10px 30px -10px rgb(10 18 36/.35);border:1px solid var(--line)}
+.sbox input{flex:1;border:0;background:none;outline:0;font-size:17px;padding:12px 0;min-height:48px}
+.sbox input::placeholder{color:var(--mute)}
+.ic{width:44px;height:44px;border-radius:999px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.ic:hover{background:var(--soft);color:var(--ink)}
+.go{width:44px;height:44px;border-radius:999px;border:0;background:var(--btn);color:var(--btnink);display:grid;place-items:center;cursor:pointer}
+.ic svg,.go svg{width:20px;height:20px}
+.ctrls{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.ctrls button{width:44px;height:44px;border-radius:999px;border:0;background:var(--soft2);cursor:pointer;display:grid;place-items:center}
+.ctrls svg{width:18px;height:18px}
+.ex{font-size:13px;color:var(--mute);margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--ink)}
+
+/* statement */
+.statement{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(34px,6.2vw,80px);line-height:1.06;letter-spacing:-.025em;text-align:center;max-width:1100px;margin:0 auto}
+.statement .dim{color:var(--mute)}
+.bub{display:inline-grid;place-items:center;width:1.05em;height:1.05em;border-radius:999px;vertical-align:-.16em;margin:0 .06em}
+.bub svg{width:48%;height:48%}
+.b1{background:var(--btn);color:var(--btnink)}.b2{background:#fde7e7;color:var(--red)}.b3{background:var(--soft2);color:var(--ink)}
+
+/* promo */
+.promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;background:var(--soft);border-radius:36px;padding:clamp(28px,5vw,64px);gap:24px;overflow:hidden;max-width:1000px;margin:0 auto}
+.tag{display:inline-block;background:#dfe8f8;color:var(--blue);font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px}
+.promo h2{font-family:Inter,sans-serif;font-weight:600;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.025em;line-height:1.1;margin:14px 0 22px}
+.acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+@media(max-width:700px){.promo{grid-template-columns:minmax(0,1fr)}}
+
+/* split rows */
+.rows{display:grid;gap:clamp(48px,8vw,110px);max-width:1000px;margin:0 auto}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:center}
+.row .art{aspect-ratio:1;border-radius:32px;overflow:hidden;position:relative}
+.row h2{font-family:Inter,sans-serif;font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em;line-height:1.06}
+.row p{color:var(--mute);margin:18px 0 20px;font-size:17px;max-width:42ch}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}}
+
+/* section heads */
+.sh{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,40px)}
+.sh h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.025em;max-width:18ch}
+.sh p{color:var(--mute);max-width:52ch;font-size:17px}
+
+/* cards */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:12px;transition:transform .25s ease,box-shadow .25s ease;text-decoration:none}
+a.card:hover,.card.lift:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card p{color:var(--mute);font-size:15px}
+.glyph{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+.glyph svg{width:24px;height:24px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tags span{font-size:13px;background:var(--soft);border-radius:999px;padding:4px 10px}
+.card.big{padding:30px;min-height:300px}
+.card.big h3{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(26px,2.6vw,32px);line-height:1.08;letter-spacing:-.015em}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:clamp(22px,3vw,40px) 18px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(34px,4.6vw,60px);letter-spacing:-.03em;line-height:1}
+.stat span{color:var(--mute);font-size:15px;display:block;margin-top:10px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* mock UI cluster */
+.cluster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.mock{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line);font-size:14px}
+.mock h4{margin:0 0 12px;font-size:14px;font-weight:600}
+.mfield{border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:var(--mute);font-size:13px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow small{display:block;color:var(--mute);font-size:13px}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+.seg span{padding:6px 12px;border-radius:999px;font-size:13px;color:var(--mute)}
+.seg span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.mbtn{background:var(--btn);color:var(--btnink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;display:inline-block}
+.check{width:20px;height:20px;border-radius:6px;background:var(--btn);color:var(--btnink);display:grid;place-items:center;flex:none}
+.check.off{background:none;border:1.5px solid var(--line)}
+.check svg{width:14px;height:14px}
+.drop{border:1.5px dashed #9db4dc;background:#f3f7fd;border-radius:22px;min-height:150px;display:grid;place-items:center;color:var(--blue);font-weight:500;position:relative}
+.file{position:absolute;right:18px;bottom:-12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:var(--shadow)}
+.pdf{background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:5px;padding:2px 5px}
+@media(max-width:900px){.cluster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cluster{grid-template-columns:minmax(0,1fr)}}
+
+/* insights */
+.ins{border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.ins:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.thumb{aspect-ratio:16/9;position:relative;display:grid;place-items:center}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.play{position:relative;width:52px;height:52px;border-radius:999px;background:rgb(255 255 255/.92);display:grid;place-items:center;color:#0a1224}
+.play svg{position:static;width:20px;height:20px}
+.dur{position:absolute;right:12px;bottom:12px;background:rgb(0 0 0/.55);color:#fff;font-size:13px;border-radius:8px;padding:2px 8px}
+.ins .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px}
+.ins .kind{font-size:13px;color:var(--mute)}
+.ins h3{font-size:18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* roadmap */
+.road{display:grid;gap:14px}
+.lane{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:start;padding:22px 0;border-top:1px solid var(--line)}
+.lane b{font-family:"Source Serif 4",Georgia,serif;font-size:26px;font-weight:600}
+.lane .items{display:flex;flex-wrap:wrap;gap:8px}
+.lane .items span{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px}
+.lane.now .items span{background:var(--btn);color:var(--btnink)}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}}
+
+/* page head */
+.phead{padding-top:clamp(40px,7vw,96px);padding-bottom:clamp(24px,4vw,48px)}
+.phead h1{font-size:clamp(40px,5.6vw,72px);letter-spacing:-.03em;max-width:18ch}
+.phead p{font-size:clamp(17px,1.6vw,20px);color:var(--mute);margin-top:18px;max-width:58ch}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:18px}
+.crumb a{text-decoration:none}
+
+/* about */
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pillar{border-radius:26px;padding:26px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.pillar b{font-family:"Source Serif 4",Georgia,serif;font-size:28px;font-weight:600;line-height:1.05}
+.pillar:nth-child(1){background:#0b3d91;color:#fff}.pillar:nth-child(2){background:var(--soft)}.pillar:nth-child(3){background:var(--soft2)}.pillar:nth-child(4){background:var(--red);color:#fff}
+.pillar p{font-size:15px;opacity:.85}
+@media(max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.pillars{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.two .lead{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(24px,2.6vw,32px);line-height:1.25;font-weight:500;letter-spacing:-.01em}
+.two .copy p{color:var(--mute);margin-bottom:14px;font-size:17px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.timeline{display:grid;gap:0}
+.tl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:24px}
+
+/* ask page */
+.phead h1.askq{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(26px,3.2vw,40px);letter-spacing:-.015em;line-height:1.12;max-width:32ch}
+.answer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(24px,4vw,56px);align-items:start;margin-top:28px}
+@media(max-width:900px){.answer{grid-template-columns:minmax(0,1fr)}}
+.status{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:15px;margin-bottom:18px}
+.steps{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);margin-bottom:22px}
+.steps div{display:flex;gap:8px;align-items:center;opacity:.35;transition:opacity .3s}
+.steps div.done{opacity:1}
+.steps svg{width:16px;height:16px}
+.prose p{font-size:17.5px;margin-bottom:16px;max-width:66ch;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
+.prose p.in{opacity:1;transform:none}
+sup.cite{font-size:12px;background:var(--soft2);border-radius:6px;padding:1px 6px;margin-left:2px;font-weight:600;cursor:default}
+.todo{background:var(--soft);border-radius:22px;padding:20px 22px;margin:8px 0 22px;opacity:0;transition:opacity .5s}
+.todo.in{opacity:1}
+.todo h4{margin:0 0 10px;font-size:15px}
+.todo .mrow{border-color:var(--line)}
+.side{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px}
+.src{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.src i{font-style:normal;font-size:13px;font-weight:600;width:24px;height:24px;border-radius:8px;background:var(--soft2);display:grid;place-items:center;flex:none}
+.src b{font-weight:600;font-size:14px;display:block;line-height:1.35}
+.src small{color:var(--mute);font-size:13px}
+.disclaim{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+
+/* menu */
+.menu{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;overflow:auto}
+.menu.open{display:block}
+.menu .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding-block:24px 140px}
+.menu .list a{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:22px;background:var(--soft);text-decoration:none}
+.menu .list a b{font-family:"Source Serif 4",Georgia,serif;font-size:28px;font-weight:600}
+.menu .list a span{color:var(--mute);font-size:15px}
+
+/* dock */
+.dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,0);width:min(620px,calc(100% - 32px));z-index:50;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.dock.away{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.dock .sbox{box-shadow:0 18px 40px -16px rgb(10 18 36/.45)}
+.dock .sbox input{font-size:16px;min-height:44px;padding:8px 0}
+
+/* footer */
+footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
+.wordmark{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(84px,22vw,300px);letter-spacing:-.05em;line-height:.9}
+.fmeta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;margin-top:28px;font-size:15px}
+.fmeta .mid{font-weight:600;display:flex;align-items:center;gap:10px}
+.flinks{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:28px;font-size:15px}
+.flinks a{text-decoration:none}
+.dotok{display:inline-block;width:8px;height:8px;border-radius:9px;background:#1a9b4b;margin-right:6px}
+@media(max-width:700px){.fmeta{justify-content:center;text-align:center}}
+
+/* chat */
+#thread,.turn,.ab{width:100%}
+.chatwrap{display:block;width:100%;max-width:820px;margin:0 auto;padding:clamp(28px,5vw,64px) max(16px,4vw) 0}
+.chathead{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px}
+.ghead{font-size:clamp(34px,4.6vw,52px);letter-spacing:-.025em}
+.turn{display:flex;flex-direction:column;gap:18px;padding:8px 0 36px;border-bottom:1px solid var(--line);margin-bottom:32px}
+.turn:last-child{border-bottom:0}
+.ub{align-self:flex-end;background:var(--soft);border-radius:22px 22px 6px 22px;padding:14px 18px;max-width:85%;font-size:17px}
+.ab{display:flex;flex-direction:column;gap:14px}
+.ahead{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;flex-wrap:wrap}
+.ahead .mark{width:24px;height:24px}
+.trace{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;padding:6px 8px;border-radius:8px;min-height:32px}
+.trace:hover{background:var(--soft)}
+.tsteps{display:none;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding:4px 0 4px 14px}
+.tsteps.open,.turn.busy .tsteps{display:flex}
+.tsteps div{display:flex;gap:8px;align-items:center}
+.tsteps svg{width:15px;height:15px;flex:none}
+.turn.busy .ahead .mark circle{animation:pulse 1.2s ease-in-out infinite}
+.turn.busy .tsteps div{opacity:.3;transition:opacity .3s}.turn.busy .tsteps div.done{opacity:1}
+.ab .prose p{font-size:17px;margin-bottom:12px;max-width:68ch}
+.blk{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:var(--card)}
+.blk h4{margin:0 0 12px;font-size:15px}
+.blk .note{font-size:13px;color:var(--mute);margin-top:10px}
+.fade{opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s}
+.fade.in{opacity:1;transform:none}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 10px 8px 0;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.st{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st.ok{background:#e3f3ea;color:#16683a}.st.mid{background:#fdf1dc;color:#8a5a00}.st.no{background:#fde7e7;color:#a5161c}
+.tl2{display:flex;flex-direction:column}
+.tl2 div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.tl2 div:first-child{border-top:0}.tl2 b{font-weight:600}
+.vid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center;cursor:pointer;text-decoration:none}
+.vid .im{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#0a1224}
+.vid img{width:100%;height:100%;object-fit:cover;display:block}
+.vid .play{position:absolute;inset:0;margin:auto;width:42px;height:42px}
+.vid small{color:var(--mute);font-size:13px;display:block;margin-top:4px}
+@media(max-width:520px){.vid{grid-template-columns:minmax(0,1fr)}}
+.ppl{display:flex;flex-direction:column}
+.ppl .mrow{gap:14px}
+.ppl .av{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.draft{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:15px;margin-top:10px;white-space:pre-line}
+.hbars{display:flex;flex-direction:column;gap:12px}
+.hbars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center;font-size:15px}
+.hbars .t{height:12px;border-radius:9px;background:var(--soft);overflow:hidden}
+.hbars .t i{display:block;height:100%;background:var(--btn);border-radius:9px}
+.hbars .r:first-child .t i{background:var(--red)}
+.hbars em{font-style:normal;font-weight:600;text-align:right}
+@media(max-width:520px){.hbars .r{grid-template-columns:100px minmax(0,1fr) 56px}}
+.srow{display:flex;flex-wrap:wrap;gap:8px}
+.srow span{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-size:13px;background:var(--card)}
+.srow span i{font-style:normal;font-weight:600;width:22px;height:22px;border-radius:999px;background:var(--soft2);display:grid;place-items:center;font-size:12px}
+.srow span b{font-weight:600}
+.acts2{display:flex;gap:4px;flex-wrap:wrap}
+.acts2 button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mute);font-size:14px;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:40px}
+.acts2 button:hover{background:var(--soft);color:var(--ink)}
+.acts2 svg{width:17px;height:17px}
+.gcard{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.gcard .q{font-size:15px;color:var(--ink);font-weight:500;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;z-index:70;background:rgb(10 18 36/.72);display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.player{width:min(860px,100%);background:#000;border-radius:22px;overflow:hidden;color:#fff}
+.player .scr{position:relative;aspect-ratio:16/9;background:#0a1224}
+.player .scr img{width:100%;height:100%;object-fit:cover}
+.player .cc{position:absolute;left:0;right:0;bottom:22px;text-align:center}
+.player .cc span{background:rgb(0 0 0/.65);padding:6px 12px;border-radius:8px;font-size:16px}
+.player .bar{height:4px;background:rgb(255 255 255/.2)}.player .bar i{display:block;height:100%;width:0;background:var(--red)}
+.player .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}
+.player .meta button{background:#fff;color:#0a1224;border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:600;cursor:pointer}
+.ins .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* hero AI cards */
+.float{position:absolute;z-index:1;background:rgb(255 255 255/.94);border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px -18px rgb(10 18 36/.5);display:flex;gap:12px;align-items:center;font-size:14px;text-align:left;max-width:290px;transition:opacity .5s,transform .5s}
+.float.out{opacity:0;transform:translateY(10px)}
+.float small{display:block;color:var(--mute);font-size:13px}
+.f1{left:20px;bottom:62px}.f2{right:20px;top:26%}
+.ring{width:42px;height:42px;flex:none;position:relative}
+.ring svg{width:42px;height:42px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px}
+.ring .arc{transition:stroke-dashoffset 1s ease}
+.live{width:8px;height:8px;border-radius:9px;background:var(--red);flex:none;box-shadow:0 0 0 0 rgb(215 31 38/.5);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgb(215 31 38/0)}100%{box-shadow:0 0 0 0 rgb(215 31 38/0)}}
+@media(max-width:640px){.f2{display:none}.f1{bottom:56px;left:12px;right:12px;max-width:none}}
+.ctaRow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+
+/* relevance + ecosystem */
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.who button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;font-weight:500}
+.who button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.eco{background:var(--card);border:1px solid var(--line);border-radius:32px;padding:clamp(12px,2vw,24px);overflow-x:auto}
+.eco svg{display:block;min-width:820px;width:100%;height:auto}
+.eco .wire{fill:none;stroke:#0b3d91;transition:stroke-width .6s,stroke-opacity .6s}
+.eco .wire.out{stroke:#d71f26}
+.eco .node rect{transition:fill .5s,stroke .5s}
+.eco text{font-family:Inter,system-ui,sans-serif}
+.eco .spin{transform-origin:600px 290px;animation:spin 40s linear infinite}
+.eco .spin2{transform-origin:600px 290px;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eco .core circle.d{animation:pulse 2.2s ease-in-out infinite}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px;padding-inline:8px}
+.relGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.relGrid{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 12px;align-items:center}
+.bar .tr{grid-column:1/-1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--btn);border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar b{font-size:15px;font-weight:600}
+.bar em{font-style:normal;text-align:right;font-weight:600;font-size:14px;color:var(--blue)}
+.bar small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.brief{background:#0b3d91;color:#fff;border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.brief .it{display:flex;gap:12px;align-items:flex-start;background:rgb(255 255 255/.08);border-radius:16px;padding:12px 14px;font-size:15px}
+.brief .it span{font-size:13px;opacity:.7;display:block}
+.brief .n{width:26px;height:26px;border-radius:8px;background:#fff;color:#0b3d91;font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.links a{font-size:14px;font-weight:600;text-decoration:none;background:#dfe8f8;color:var(--blue);border-radius:999px;padding:9px 14px}
+
+.view{display:none}.view.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sample{font-size:13px;color:var(--mute);margin-top:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ecosystem v3 */
+.eco svg{min-width:760px}
+.eco .gnode{cursor:pointer}
+.eco .gnode rect.bg{transition:fill .4s,stroke .4s}
+.eco .gnode:hover rect.bg,.eco .gnode.sel rect.bg{stroke:#0b3d91;stroke-width:2}
+.eco .gnode:focus{outline:none}.eco .gnode:focus-visible rect.bg{stroke:#d71f26;stroke-width:3}
+.eco .nn line{stroke:#7aa7ff;stroke-opacity:.35;stroke-width:1}
+.eco .nn circle{fill:#9cc0ff;animation:pulse 2.4s ease-in-out infinite}
+.eco .ring{transform-origin:600px 250px;animation:spin 30s linear infinite}
+.eco .ring2{transform-origin:600px 250px;animation:spin 18s linear infinite reverse}
+.eco .bstep{transition:opacity .4s}
+.ecoDet{margin-top:14px;background:var(--soft);border-radius:24px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start}
+.ecoDet h4{margin:0 0 6px;font-size:19px}.ecoDet p{margin:0;color:var(--mute);font-size:15px}
+.ecoDet .its{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ecoDet .its div{background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px;border:1px solid var(--line);animation:fade .45s both}
+.ecoDet .its b{display:block;font-weight:600;margin-bottom:2px}.ecoDet .its small{color:var(--mute)}
+@media(max-width:760px){.ecoDet{grid-template-columns:minmax(0,1fr)}}
+/* relevance: phone */
+.relGrid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,5vw,72px);align-items:center;margin-top:clamp(32px,5vw,56px);background:linear-gradient(135deg,#0b3d91,#0a1224);border-radius:36px;padding:clamp(24px,4vw,56px);color:#fff;overflow:hidden}
+.relCopy h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:clamp(28px,3.2vw,40px);line-height:1.1;margin:14px 0 14px;color:#fff;letter-spacing:-.01em}
+.relCopy p{color:#c9d5ee;font-size:17px;line-height:1.55;max-width:46ch}
+.relCopy .tag{background:rgb(255 255 255/.14);color:#fff}
+.relCopy .pill{background:#fff;color:#0b3d91;box-shadow:none}
+.relCopy .sample{color:#9fb0d0}
+.phone{width:340px;justify-self:center;border-radius:46px;padding:10px;background:#11151f;box-shadow:0 40px 80px -30px rgb(0 0 0/.7),inset 0 0 0 2px #2a3040;transform:rotate(-2deg)}
+.phone .scr{background:#f4f6fa;border-radius:38px;overflow:hidden;height:640px;display:flex;flex-direction:column;color:#0a1224;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:13px;font-weight:600}
+.sic{display:flex;gap:3px;align-items:flex-end}.sic i{width:4px;background:#0a1224;border-radius:1px}.sic i:nth-child(1){height:6px}.sic i:nth-child(2){height:9px}.sic i:nth-child(3){height:12px}
+.papp{display:flex;align-items:center;gap:8px;padding:8px 20px}.papp .mark{width:22px;height:22px}.papp b{font-family:'Source Serif 4',Georgia,serif;font-size:18px}
+.pav{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#0b3d91;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
+.pgreet{padding:6px 20px 10px}.pgreet small{color:#5a6375;font-size:12px}.pgreet b{display:block;font-size:24px;letter-spacing:-.02em}.pgreet span{display:block;font-size:12.5px;color:#0b3d91;font-weight:500;margin-top:2px}
+.pchips{display:flex;gap:6px;padding:0 20px 10px;overflow:hidden}.pchips span{font-size:12px;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid #e1e5ec;white-space:nowrap}.pchips .on{background:#0a1224;color:#fff;border-color:#0a1224}
+.pfeed{flex:1;overflow:hidden;padding:0 14px;display:flex;flex-direction:column;gap:10px}.pfeed>.pcard{flex:none}
+.pcard{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px -12px rgb(10 18 36/.35);animation:pin .6s cubic-bezier(.2,.7,.2,1) both}
+.pcard .pim{height:72px;position:relative}.pcard .pim img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .pim span{position:absolute;left:10px;top:10px;background:rgb(255 255 255/.92);font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:999px;display:flex;gap:5px;align-items:center}
+.pcard .pim span::before{content:"";width:6px;height:6px;border-radius:50%;background:#d71f26}
+.pcard .pb{padding:10px 12px 12px;font-size:13.5px;line-height:1.35;font-weight:500}.pcard .pb small{display:block;color:#5a6375;font-weight:400;font-size:11.5px;margin-top:4px}
+.pcard.sm{display:grid;grid-template-columns:64px minmax(0,1fr)}.pcard.sm .pim{height:auto}
+@keyframes pin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.pask{margin:10px 14px 8px;background:#fff;border-radius:999px;padding:11px 14px;font-size:13px;color:#5a6375;display:flex;justify-content:space-between;align-items:center;border:1px solid #e1e5ec}.pask i{width:24px;height:24px;border-radius:50%;background:#0b3d91}
+.ptab{display:flex;justify-content:space-around;padding:8px 8px 16px;background:#fff;border-top:1px solid #e8ebf0}.ptab span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#7a8396}.ptab svg{width:20px;height:20px}.ptab .on{color:#0b3d91;font-weight:600}
+@media(max-width:860px){.relGrid2{grid-template-columns:minmax(0,1fr)}.phone{transform:none;width:min(340px,100%)}}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpis div{background:var(--soft);border-radius:18px;padding:14px 16px;opacity:0;transform:translateY(10px);transition:opacity .5s var(--d),transform .5s var(--d)}
+.fade.in .kpis div,.kpis.in div{opacity:1;transform:none}
+.kpis b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;color:#0b3d91}.kpis span{font-size:13px;color:var(--mute);line-height:1.35;display:block;margin-top:4px}
+.fade .hbars .t i{transform-origin:left;transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) .25s}
+.fade.in .hbars .t i{transform:none}
+.fade .tl2>div{opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s}
+.fade.in .tl2>div{opacity:1;transform:none}.fade.in .tl2>div:nth-child(2){transition-delay:.12s}.fade.in .tl2>div:nth-child(3){transition-delay:.24s}.fade.in .tl2>div:nth-child(4){transition-delay:.36s}
+.st.unv{background:#fff4e5;color:#8a4b00}
+.livetag{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:0}
+.livetag span{width:8px;height:8px;border-radius:50%;background:#1d8a4a;box-shadow:0 0 0 4px rgb(29 138 74/.15)}
+
+.stat3{text-align:left;position:absolute;z-index:1;left:20px;top:92px;width:236px;background:rgb(10 18 36/.82);backdrop-filter:blur(10px);color:#fff;border-radius:20px;padding:16px 16px 14px;transition:opacity .45s,transform .45s;box-shadow:0 18px 40px -18px rgb(0 0 0/.6)}
+.stat3.out{opacity:0;transform:translateY(-8px)}
+.stat3 svg{width:96px;height:30px;display:block;margin-bottom:8px}
+.stat3 svg rect{transform-origin:bottom;transform-box:fill-box;animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.stat3 b{display:block;font-size:28px;letter-spacing:-.02em;font-weight:600;line-height:1.05}
+.stat3 p{margin:6px 0 8px;font-size:13px;line-height:1.4;color:#d8e0f0}
+.stat3 small{font-size:11px;color:#9fb0d0;display:flex;gap:6px;align-items:center}.stat3 small::before{content:"";width:6px;height:6px;border-radius:50%;background:#d71f26}
+@media(max-width:900px){.stat3{display:none}}
+/* CBAM explainer */
+.cbx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.cbx .shot{position:sticky;top:96px}
+.bwin{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -30px rgb(10 18 36/.45);border:1px solid var(--line)}
+.bwin .bb{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#f1f3f7;border-bottom:1px solid var(--line);font-size:12px;color:#5a6375}
+.bwin .bb i{width:9px;height:9px;border-radius:50%;background:#d4d8e0}.bwin .bb i:nth-child(1){background:#ff6058}.bwin .bb i:nth-child(2){background:#ffbd2e}.bwin .bb i:nth-child(3){background:#28c940}
+.bwin .bb span{margin-left:8px;background:#fff;border-radius:7px;padding:3px 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwin img{display:block;width:100%}
+.cbk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.cbk div{background:var(--soft);border-radius:16px;padding:12px 14px}.cbk b{display:block;font-size:20px;color:#0b3d91;letter-spacing:-.02em}.cbk span{font-size:12.5px;color:var(--mute);line-height:1.35}
+.cbq{display:grid;gap:12px}
+.cbq .c{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.cbq h3{font-size:19px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.cbq h3 .n{width:28px;height:28px;border-radius:50%;background:#0b3d91;color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.cbq p{margin:0;color:var(--mute);font-size:15.5px;line-height:1.55}
+.cbq ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:8px}
+.cbq li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45}
+.cbq li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px}
+.cbq li i.y{background:#e3f3e9;color:#1d8a4a}.cbq li i.x{background:#fdecec;color:#b42318}
+.cbsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:6px;counter-reset:s}
+.cbsteps div{background:var(--soft);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.35;position:relative}
+.cbsteps div b{display:block;font-size:12px;color:#0b3d91;margin-bottom:4px}
+@media(max-width:900px){.cbx{grid-template-columns:minmax(0,1fr)}.cbx .shot{position:static}.cbsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* source stack */
+.sstack{position:absolute;inset:0;background:linear-gradient(160deg,#0a1224,#0b3d91)}
+.sstack .bwin{position:absolute;left:10%;width:80%;top:20%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity 1.1s,filter 1.1s}
+.sstack .bwin .bb span{font-size:11px}
+.sstack .cnt{position:absolute;left:24px;bottom:20px;color:#fff;font-size:13px;display:flex;gap:8px;align-items:center;background:rgb(255 255 255/.12);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.sstack .cnt::before{content:"";width:7px;height:7px;border-radius:50%;background:#28c940}
+/* trusted sources card */
+.tsrc{position:absolute;inset:0;background:var(--soft);display:flex;align-items:center;justify-content:center;padding:6%}
+.tsrc .tc{text-align:left;background:#fff;border-radius:24px;padding:18px 18px 16px;width:100%;box-shadow:0 30px 60px -30px rgb(10 18 36/.35)}
+.tsrc .tq{font-size:13px;color:var(--mute);margin-bottom:8px}
+.tsrc .ta{font-size:14.5px;line-height:1.5;margin:0 0 12px}
+.tsrc sup{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#eef3fc;color:#0b3d91;font-size:10.5px;font-weight:700;vertical-align:2px;margin-left:2px;transition:background .3s,color .3s}
+.tsrc sup.on{background:#0b3d91;color:#fff}
+.tsrc .tl{display:flex;flex-direction:column;gap:6px}
+.tsrc .tl div{display:flex;width:auto;height:auto;position:static;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13.5px;transition:border-color .3s,background .3s}
+.tsrc .tl div.on{border-color:#0b3d91;background:#f4f7fd}
+.tsrc .tl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsrc .tl i{flex:none;font-style:normal;font-weight:700;font-size:11px;width:22px;height:22px;border-radius:50%;background:var(--soft2);display:grid;place-items:center}
+.tsrc .tl em{flex:none;font-style:normal;font-size:11.5px;color:#0b3d91;background:#eef3fc;padding:3px 8px;border-radius:999px;white-space:nowrap}
+/* insight covers */
+.ins .cov{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a1224}
+.ins .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75;transition:transform .8s}
+.ins:hover .cov img{transform:scale(1.05)}
+.ins .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(10 18 36/.1),rgb(10 18 36/.85))}
+.ins .cov .k{position:absolute;z-index:1;left:16px;top:16px;background:#fff;color:#0a1224;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+.ins .cov .ct{position:absolute;z-index:1;left:16px;right:16px;bottom:14px;color:#fff;font-family:'Source Serif 4',Georgia,serif;font-size:clamp(22px,2.2vw,28px);font-weight:600;line-height:1.08;letter-spacing:-.01em}
+.ins .cov .dur{position:absolute;z-index:1;right:14px;top:14px;color:#fff;font-size:12px;background:rgb(0 0 0/.45);padding:4px 8px;border-radius:999px;display:flex;gap:5px;align-items:center}
+.ins .cov .dur svg{width:10px;height:10px}
+.ins .tk{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px}
+.ins .tk li{font-size:14px;color:var(--mute);display:flex;gap:8px;line-height:1.4}.ins .tk li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#d71f26;margin-top:7px}
+</style>
+</head>
+<body>
+
+<div class="strip">An initiative of the Confederation of Indian Industry <button id="whyBtn" aria-expanded="false" aria-controls="why">How to know this is official</button>
+  <div class="notice" id="why">CII AI is run by the Confederation of Indian Industry. Official pages live on cii.in addresses, and CII AI will never ask for your password, OTP or bank details in a chat.</div>
+</div>
+
+<header class="top" id="top">
+  <div class="wrap hbar">
+    <a class="brand" href="#home" aria-label="CII AI home">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true" id="markTop"></svg>
+      <b>CII AI</b><span>Business intelligence for Indian industry</span>
+    </a>
+    <nav class="hnav" aria-label="Main">
+      <a class="opt" href="#platform">Platform</a>
+      <a class="opt" href="#insights">Insights</a>
+      <a class="opt" href="#ecosystem">Ecosystem</a>
+      <a class="opt" href="https://www.cii.in" target="_blank" rel="noopener">About CII</a>
+      <a class="opt" href="/app/">Log in</a>
+      <a class="pill" href="/app/#welcome">Sign up</a>
+      <button class="pill ghost" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+    </nav>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <div class="wrap hbar">
+    <a class="brand" href="#home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" id="markMenu"></svg><b>CII AI</b></a>
+    <button class="pill ghost" id="menuClose">Close</button>
+  </div>
+  <div class="wrap"><div class="list" id="menuList"></div></div>
+</div>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="wrap">
+      <h1>CII AI</h1>
+      <p class="sub">Your AI business assistant, built on 130 years of CII research, policy work and member network.</p>
+    </div>
+    <div class="stage">
+      <div class="frame" id="frame">
+        <form class="search" id="heroForm" role="search">
+          <div class="sbox">
+            <label for="heroQ" class="small" style="position:absolute;left:-9999px">Describe what you need</label>
+            <input id="heroQ" type="text" autocomplete="off" placeholder="Describe what you need">
+            <button type="button" class="ic" aria-label="Attach a document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5 12.6 19.9a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.6 7.3"/></svg></button>
+            <button type="button" class="ic" aria-label="Speak your question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+            <button class="go" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </form>
+        <div id="scenes"></div>
+        <div class="float f1" id="fl1"></div>
+        <div class="float f2" id="fl2"></div>
+        <div class="stat3" id="fl3"></div>
+        <div class="cap" id="cap"></div>
+      </div>
+      <div class="ctrls">
+        <button id="prev" aria-label="Previous picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button id="pause" aria-label="Pause the example questions and pictures"><svg viewBox="0 0 24 24" fill="currentColor" id="pauseIc"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg></button>
+        <button id="next" aria-label="Next picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <p class="ex" id="exCount" aria-live="polite"></p>
+      <div class="ctaRow"><button class="pill" id="relBtn">How is CII AI relevant to me?</button><a class="pill ghost" href="#ecosystem">See where answers come from</a></div>
+    </div>
+  </div>
+
+  <div class="band wrap">
+    <p class="statement">CII AI <span class="bub b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span> turns 130 years of CII knowledge into clear answers for <span class="bub b3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 21V10l6 4V10l6 4V6l6 4v11z"/></svg></span> every business decision. <span class="dim">It is grounded in trusted sources and keeps <span class="bub b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></span> your data private.</span></p>
+  </div>
+
+  <div class="band wrap" id="rel" style="padding-top:0">
+    <div class="sh"><h2>How is CII AI relevant to you?</h2><p>Pick who you are. Six kinds of sources flow into CII AI, which reads them in your context and gives you only what matters.</p></div>
+    <div class="who" id="whoH" role="group" aria-label="Who you are"></div>
+    <div class="eco" id="ecoH"></div>
+    <div class="ecoDet" id="ecoDetH" aria-live="polite"></div>
+    <div class="relGrid2">
+      <div class="relCopy">
+        <span class="tag">Your morning, in the app</span>
+        <h3 id="relT"></h3>
+        <p id="relSay"></p>
+        <div class="acts"><button class="pill" id="relAsk">Ask what else it does for me</button></div>
+        <p class="sample" style="text-align:left;margin:18px 0 0">Brief items are sample data.</p>
+      </div>
+      <div class="phone" aria-label="CII AI app, morning brief">
+        <div class="scr">
+          <div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div>
+          <div class="papp"><svg class="mark" viewBox="0 0 100 100" id="markPhone"></svg><b>CII AI</b><span class="pav">RG</span></div>
+          <div class="pgreet"><small>Monday, 15 December</small><b>Good morning</b><span id="pFor"></span></div>
+          <div class="pchips"><span class="on">For you</span><span>Policy</span><span>Tenders</span><span>Network</span></div>
+          <div id="relBrief" class="pfeed"></div>
+          <div class="pask"><span>Ask CII AI anything</span><i></i></div>
+          <div class="ptab"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>Today</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>Ask</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Alerts</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band wrap" id="cbamX">
+    <div class="sh"><h2>CBAM, explained for MSMEs.</h2><p>Europe's carbon border tax, in plain words. What it is, who it reaches, what matters and what does not.</p></div>
+    <div class="cbx">
+      <div class="shot">
+        <div class="bwin"><div class="bb"><i></i><i></i><i></i><span>taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism</span></div><img src="img/src-cbam.jpg" alt="The European Commission's CBAM page" loading="lazy"></div>
+        <div class="cbk"><div><b>1 Jan 2026</b><span>Definitive phase began</span></div><div><b>€60–80</b><span>EU carbon price per tonne of CO2</span></div><div><b>50 t</b><span>A year: smaller importers are exempt</span></div></div>
+        <div class="acts" style="margin-top:16px"><a class="pill" href="#ask" data-q="How will CBAM affect my steel exports to the EU? I make forged flanges in Faridabad.">Ask about my products</a><a class="link" href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en" target="_blank" rel="noopener">EU CBAM page</a></div>
+      </div>
+      <div class="cbq">
+        <div class="c"><h3><span class="n">1</span>What it is</h3><p>Since 1 January 2026, EU importers pay for the carbon emitted to make certain goods. They buy CBAM certificates priced off the EU carbon market, so carbon now shows up in your export price.</p></div>
+        <div class="c"><h3><span class="n">2</span>Who it reaches</h3><p>Any business whose goods end up in the EU containing iron, steel, aluminium, cement, fertiliser or hydrogen. That includes downstream parts like fittings, flanges, fasteners, tubes and structures. Not an exporter? It still reaches you if your customer ships to Europe and asks for your data.</p></div>
+        <div class="c"><h3><span class="n">3</span>What matters, and what does not</h3>
+          <ul>
+            <li><i class="y">✓</i>The 8-digit EU customs (CN) code of each product</li>
+            <li><i class="y">✓</i>Emissions per tonne of the steel or aluminium you buy</li>
+            <li><i class="y">✓</i>Your own energy and fuel use, measured per product</li>
+            <li><i class="x">✕</i>Company size: there is no MSME exemption on the supplier side</li>
+            <li><i class="x">✕</i>Products outside the covered sectors, such as textiles or electronics, for now</li>
+            <li><i class="x">✕</i>Small buyers: an importer bringing in 50 tonnes or less a year is exempt</li>
+          </ul></div>
+        <div class="c"><h3><span class="n">4</span>Compliance, step by step</h3>
+          <div class="cbsteps"><div><b>Step 1</b>Map products to CN codes</div><div><b>Step 2</b>Measure energy and fuel at plant level</div><div><b>Step 3</b>Collect supplier emissions data</div><div><b>Step 4</b>Get it verified</div><div><b>Step 5</b>Share with your EU importer before contracts renew</div></div></div>
+        <p class="sample" style="text-align:left;margin:0">Based on CII AI's answer from CII Knowledge Management sources, and the European Commission's CBAM page.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="band wrap">
+    <div class="sh"><h2>One question. A complete answer.</h2><a class="pill" href="#ask">Open the chat</a></div>
+    <div style="background:var(--soft);border-radius:36px;padding:clamp(16px,4vw,48px)"><div style="max-width:780px;margin:0 auto;background:var(--bg);border-radius:28px;padding:clamp(18px,3vw,32px)" id="homeChat"></div></div>
+    <p class="sample">Sample answer.</p>
+  </div>
+
+  <div class="band wrap">
+    <div class="rows">
+      <div class="row">
+        <div class="art" id="artCollage" aria-label="Real source websites CII AI reads: CII, the MSME ministry, BIS, the EU CBAM page, MyCII and Invest Haryana"><div class="sstack" id="sstack"></div></div>
+        <div><h2>1,00,000+ resources into one.</h2><p>No more searching cii.in, ministry websites, BIS orders and EU rules one by one. CII AI reads them for you and answers in plain language, with the source one click away.</p><a class="link" href="#platform">See how it works</a></div>
+      </div>
+      <div class="row">
+        <div class="art" style="background:#0a1630" aria-label="A shield over a starfield">
+          <svg viewBox="0 0 400 400" width="100%" height="100%"><g fill="#fff" id="stars"></g>
+            <circle cx="200" cy="200" r="92" fill="rgb(255 255 255/.08)"/><circle cx="200" cy="200" r="62" fill="#fff"/>
+            <path d="M200 168 176 177v18c0 15 10.5 24 24 27 13.5-3 24-12 24-27v-18z" fill="#0b3d91"/><path d="m190 196 7 7 14-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><h2>CII AI keeps your business data private.</h2><p>Personal details are masked before any model sees them. Your documents are never used to train public models, and you can delete a conversation at any time.</p><a class="link" href="#privacy">Learn about privacy</a></div>
+      </div>
+      <div class="row">
+        <div class="art" id="artSources" aria-label="An answer with numbered citations linked to its sources"><div class="tsrc"><div class="tc"><div class="tq">How will CBAM affect my steel exports?</div><p class="ta">CBAM entered its definitive phase on 1 January 2026<sup>1</sup>. In iron and steel it already reaches fittings, screws, bolts and nuts<sup>2</sup>. Certificates are priced off the EU carbon market<sup>3</sup>.</p><div class="tl"><div><i>1</i><span>India and Europe: a newer path</span><em>CII Knowledge</em></div><div><i>2</i><span>CII Pascheem, April 2026</span><em>CII Knowledge</em></div><div><i>3</i><span>Industrial Decarbonisation session</span><em>CII Event</em></div></div></div></div></div>
+        <div><h2>Clear answers. Trusted sources.</h2><p>Every line of an answer is numbered and linked to the document it came from: CII research, policy notes, event transcripts and government notices.</p><a class="link" href="#sources">Learn about sources</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band wrap">
+    <div class="sh"><h2>AI for business. Intelligence you can trust.</h2><p>Business knowledge, policy insight, market intelligence and industry information, combined to help you decide.</p></div>
+    <div class="grid g3" id="outcomes"></div>
+  </div>
+
+  <div class="wrap"><div class="stats" id="stats"></div></div>
+
+  <div class="band wrap">
+    <div class="sh"><h2>Why businesses rely on it.</h2><a class="link" href="https://www.cii.in" target="_blank" rel="noopener">About CII</a></div>
+    <div class="grid g4" id="pillarsHome"></div>
+  </div>
+
+  <div class="band wrap">
+    <div class="sh"><h2>Latest insights.</h2><a class="link" href="#insights">View all</a></div>
+    <div class="grid g3" id="insHome"></div>
+  </div>
+
+  <div class="wrap">
+    <a href="https://www.cii.in" target="_blank" rel="noopener" class="promo" style="text-decoration:none;max-width:none;background:#0b3d91;color:#fff">
+      <div><span class="tag" style="background:rgb(255 255 255/.14);color:#fff">Confederation of Indian Industry</span>
+        <h2 style="color:#fff">Partnering industry, government and civil society since 1895.</h2>
+        <span class="pill" style="background:#fff;color:#0b3d91">About CII</span></div>
+      <img class="ph" src="img/p-summit.jpg" alt="Panel discussion at an industry summit" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- PLATFORM -->
+<section class="view" id="v-platform">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Platform</div>
+    <h1>What CII AI does for your business.</h1>
+    <p>One assistant for the questions that slow businesses down: what changed, what it means for you, and who can help.</p></div>
+  <div class="wrap"><div class="grid g3" id="outcomes2"></div></div>
+  <div class="band wrap">
+    <div class="sh"><h2>How it works.</h2><p>Three steps, the same every time, so you can trust what you get.</p></div>
+    <div class="grid g3" id="how"></div>
+  </div>
+  <div class="wrap"><div class="grid g4" id="pillarsPlat"></div></div>
+  <div class="band wrap"><div class="stats" id="stats2"></div></div>
+</section>
+
+<!-- ECOSYSTEM -->
+<section class="view" id="v-ecosystem">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Ecosystem</div>
+    <h1>The CII ecosystem, in one place to ask.</h1>
+    <p>CII knowledge, government, external sources, members, vendors and the community all feed CII AI. It reads your profile, searches CII first, and shows you what is relevant to your business, with the source for every line.</p></div>
+  <div class="wrap">
+    <div class="who" id="whoE" role="group" aria-label="Who you are"></div>
+    <div class="eco" id="ecoE"></div>
+    <div class="ecoDet" id="ecoDetE" aria-live="polite"></div>
+  </div>
+  <div class="band wrap">
+    <div class="sh"><h2>Where the knowledge comes from.</h2><p>What each source holds, and why it matters to you.</p></div>
+    <div class="grid g3" id="ecoCards"></div>
+  </div>
+  <div class="wrap">
+    <div class="sh"><h2>How relevance is decided.</h2></div>
+    <div class="grid g3" id="relHow"></div>
+  </div>
+  <div class="band"></div>
+</section>
+
+<!-- SOURCES -->
+<section class="view" id="v-sources">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Sources</div>
+    <h1>Built on trusted knowledge sources.</h1>
+    <p>Answers are grounded in credible research, government information, policy updates and industry knowledge. Each answer lists the sources it used.</p></div>
+  <div class="wrap"><div class="grid g4" id="srcGrid"></div></div>
+  <div class="band wrap">
+    <div class="two"><p class="lead">CII decides which sources rank first, adds new ones, and can see every source an answer used.</p>
+      <div class="copy"><p>Internal collections such as CII research, event transcripts and policy advocacy notes are searched first. Government and international data come next, followed by a controlled set of news and market sources.</p><p>When sources disagree, CII AI says so and shows both.</p></div></div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="view" id="v-insights">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Insights</div>
+    <h1>Latest insights.</h1>
+    <p>Short videos and briefs on trending topics, industry developments, policy updates and business opportunities.</p></div>
+  <div class="wrap"><div class="filters" id="filters"></div><div class="grid g3" id="insAll"></div><p class="sample">Videos from CII Insights on the current CII AI platform.</p></div>
+  <div class="band"></div>
+</section>
+
+<!-- ROADMAP -->
+<section class="view" id="v-roadmap">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / What's ahead</div>
+    <h1>More coming in 2027.</h1>
+    <p>New capabilities arrive every month. Here is what members can expect next.</p></div>
+  <div class="wrap"><div class="road" id="road"></div><p class="sample">Plan shown for discussion; dates may change.</p></div>
+  <div class="band"></div>
+</section>
+
+<!-- PRIVACY -->
+<section class="view" id="v-privacy">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Privacy</div>
+    <h1>Your data stays yours.</h1>
+    <p>How CII AI handles what you share with it.</p></div>
+  <div class="wrap"><div class="grid g3" id="privGrid"></div></div>
+  <div class="band"></div>
+</section>
+
+<!-- ABOUT CII -->
+<section class="view" id="v-about-cii">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / About CII</div>
+    <h1>Confederation of Indian Industry.</h1>
+    <p>Partnering industry, government and civil society to accelerate India's development.</p></div>
+  <div class="wrap">
+    <div class="frame" style="aspect-ratio:21/8;border-radius:32px"><div class="scene on"><img src="img/p-skyline.jpg" alt="Business district at sunset" style="object-position:50% 60%"></div></div>
+  </div>
+  <div class="band wrap">
+    <div class="two">
+      <p class="lead">CII is a non-government, not-for-profit, industry-led and industry-managed organisation that works to create and sustain an environment for India's development.</p>
+      <div class="copy">
+        <p>Founded in 1895, CII has about 9,700 direct members from the private and public sectors, including MSMEs and multinationals, and an indirect membership of over 365,000 enterprises through its regional and sectoral associations.</p>
+        <p>It works on competitiveness, innovation, sustainability and inclusive growth, engages closely with government on policy, and builds partnerships with industry bodies around the world.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap"><div class="stats" id="statsCII"></div></div>
+  <div class="band wrap">
+    <div class="sh"><h2>Theme 2025-26: Accelerating Competitiveness.</h2><p>Four pillars guide CII's work this year.</p></div>
+    <div class="pillars" id="themePillars"></div>
+  </div>
+  <div class="wrap">
+    <div class="sh"><h2>What CII does.</h2></div>
+    <div class="grid g3" id="ciiWork"></div>
+  </div>
+  <div class="band wrap">
+    <div class="two">
+      <div><h2 style="font-size:clamp(34px,4.6vw,56px);letter-spacing:-.025em">Where CII AI fits.</h2></div>
+      <div class="timeline" id="ciiTl"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ASK -->
+<section class="view" id="v-ask">
+  <div class="chatwrap">
+    <div class="chathead"><div class="crumb" style="margin:0"><a href="#home">Home</a> / Chat</div><button class="pill ghost" id="newChat">New chat</button></div>
+    <div id="thread"></div>
+    <div id="gallery">
+      <h1 class="ghead">What can CII AI answer?</h1>
+      <p class="mute" style="font-size:17px;margin:10px 0 24px">Each kind of question gets a different kind of answer. Pick one to see it.</p>
+      <div class="grid g4" id="galGrid"></div>
+    </div>
+    <p class="disclaim" style="margin-top:28px">CII AI can make mistakes. Check important details with the linked source or your CII contact. Answers on this page are samples.</p>
+  </div>
+  <div class="band"></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="wordmark">CII AI</div>
+    <div class="fmeta">
+      <span class="mid"><svg class="mark" viewBox="0 0 100 100" id="markFoot" style="width:22px;height:22px"></svg>Every sector, one place to ask</span>
+    </div>
+    <div class="flinks"><a href="#privacy">Privacy policy</a><a href="#privacy">Terms of use</a><a href="https://www.cii.in" target="_blank" rel="noopener">Contact us</a><span><span class="dotok"></span>All systems normal</span></div>
+    <p class="small mute" style="margin-top:20px">© 2026 CII. All rights reserved. Concept design.</p>
+  </div>
+</footer>
+
+<div class="modal" id="vModal" role="dialog" aria-label="Video">
+  <div class="player"><div class="scr"><img id="vImg" alt=""><div class="cc"><span id="vCC"></span></div></div><div class="bar"><i id="vBar"></i></div>
+  <div class="meta"><div><b id="vT"></b><div class="small" style="opacity:.7" id="vMeta"></div></div><button id="vClose">Close</button></div></div>
+</div>
+
+<form class="dock away" id="dock" role="search">
+  <div class="sbox">
+    <label for="dockQ" style="position:absolute;left:-9999px">Ask anything</label>
+    <input id="dockQ" type="text" autocomplete="off" placeholder="Ask anything, including about CII AI itself">
+    <button type="button" class="ic" aria-label="Attach a document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5 12.6 19.9a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.6 7.3"/></svg></button>
+    <button class="go" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+</form>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* dot mark: a dotted sphere */
+const dots=[];for(let y=0;y<9;y++)for(let x=0;x<9;x++)if(Math.hypot(x-4,y-4)<=4.1)dots.push([x,y]);
+const markSvg=dots.map(([x,y])=>`<circle cx="${x*11.1+5.5}" cy="${y*11.1+5.5}" r="4.2" style="animation-delay:${((x+y)%9)*.08}s"/>`).join('');
+['#markTop','#markMenu','#markFoot','#markPhone'].forEach(s=>$(s).innerHTML=markSvg);
+
+/* icons */
+const I={
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ scale:'<path d="M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0zM8 21h8"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ factory:'<path d="M3 21V10l6 4V10l6 4V6l6 4v11zM7 17h2M12 17h2M17 17h2"/>',
+ gov:'<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10 12 3l10 7z"/>',
+ doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>',
+ trend:'<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>',
+ leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7"/>',
+ handshake:'<path d="m2 12 4-4 4 2 4-3 4 2 4 3-6 6-4-3-3 3-3-2z"/>'
+};
+const ico=(k)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+/* data (from the current CII AI site, restated as cards) */
+const OUT=[
+ {i:'chart',t:'Make better decisions',d:'Market, industry and economic intelligence for informed choices.',tags:['Market','Industry','Economy'],q:'What did CII\'s latest manufacturing outlook say about demand next quarter?'},
+ {i:'scale',t:'Navigate business complexity',d:'Policies, regulations, government schemes and official updates, explained for your business.',tags:['Policy','Regulation','Schemes','Government updates'],q:'What changed in BIS quality control orders this quarter?'},
+ {i:'compass',t:'Find new opportunities',d:'New markets, trade options, schemes and industry connections across sectors and geographies.',tags:['Markets','Trade','Schemes','Connections'],q:'Find buyers in Pune for precision machined components'}
+];
+const PIL=[
+ {i:'book',t:'Trusted institutional knowledge',d:'Built on more than 130 years of CII research, events and policy work.'},
+ {i:'chart',t:'AI-powered intelligence',d:'Policy analysis, market trends and sector foresight in seconds, not days.'},
+ {i:'shield',t:'Secure and reliable',d:'Personal data is masked and your documents stay private to your account.'},
+ {i:'factory',t:'Industry driven',d:'Shaped by members across manufacturing, services and MSMEs.'}
+];
+const STATS=[['10,000+','Members'],['2,50,000+','Enterprises'],['1,00,000+','Knowledge resources'],['130+','Years of legacy']];
+const SRC=[
+ {i:'book',t:'CII research and publications',d:'Studies, reports, white papers and sector analyses from CII.'},
+ {i:'gov',t:'Government sources',d:'Official ministry and department information, statistics and programmes.'},
+ {i:'doc',t:'Policy and regulatory updates',d:'Laws, regulations, policy changes and compliance notifications.'},
+ {i:'trend',t:'Business and market reports',d:'Market research, competitive analysis and industry reports.'},
+ {i:'mic',t:'Conferences and seminars',d:'Insights from industry events and expert discussions.'},
+ {i:'news',t:'News and media',d:'Business developments and economic shifts from credible outlets.'},
+ {i:'globe',t:'International and global data',d:'Global economic indicators, trade data and international research.'},
+ {i:'gear',t:'Industry and sector expertise',d:'Specialised knowledge for energy, manufacturing, healthcare, infrastructure and IT.'}
+];
+const HOW=[
+ {i:'search',t:'Ask in your words',d:'Type, speak or drop a document. English, Hindi and more.'},
+ {i:'book',t:'CII AI reads the sources',d:'It searches CII collections first, then government and global data, and checks they agree.'},
+ {i:'check',t:'Get an answer you can act on',d:'A clear answer with sources, plus next steps: a checklist, a contact, a deadline.'}
+];
+const INS=[
+ {t:'West Bengal Investment Policy 2026: Key Incentives',k:'Policy',d:'01:55',id:'wb',c:'West Bengal Investment Policy 2026',im:'skyline',tk:['In force since 9 May 2026','Up to 120% of plant and machinery as incentives']},
+ {t:'GCCs Are Coming to Your City: Is Your Business Ready?',k:'Markets',d:'01:32',id:'gcc',c:'GCCs are coming to your city',im:'summit',tk:['New centres need local suppliers','Vendor registration is the first hurdle']},
+ {t:'BIS Quality Control Orders: What\'s Changed for Your Business',k:'Compliance',d:'01:21',id:'bis',c:'BIS quality control orders',im:'qc',tk:['Certification is mandatory for listed products','Smaller units often get more time']},
+ {t:'CBAM: Why Carbon Is Now Part of Your Export Price',k:'Trade',d:'01:37',id:'cbam',c:'Carbon is now part of your export price',im:'port',tk:['Definitive phase since 1 January 2026','Buyers will ask for emissions data']},
+ {t:'India-EU Trade Deal: Is Your Export Ready for Zero Duty?',k:'Trade',d:'01:44',id:'indiaeu',c:'India-EU trade deal: ready for zero duty?',im:'textile',tk:['Zero duty needs rules-of-origin proof','27 countries, 450 million consumers']},
+ {t:'US Tariffs on Indian Exports: What You Actually Pay Today',k:'Trade',d:'02:13',id:'ustariff',c:'US tariffs: what you pay today',im:'forge',tk:['25% levy on auto parts since April 2025','25% reciprocal tariff from August 2025']},
+ {t:'Delhi Industrial Policy 2026: What It Means for Your Business',k:'Policy',d:'01:21',id:'delhi',c:'Delhi Industrial Policy 2026',im:'owner',tk:['Support to upgrade existing units','Incentives for priority sectors']}
+];
+const ROAD=[
+ {w:'Now',n:1,x:['Answers with sources','Video insights','Chat history','English and Hindi']},
+ {w:'Q1 2027',x:['Personal daily brief','Scheme eligibility check','CBAM exposure check','Document upload']},
+ {w:'Q2 2027',x:['WhatsApp and voice','Buyer and supplier matching','Tender matching and pre-fill','Reply tracking']},
+ {w:'Q4 2027',x:['Mentor check-ins','Market reports for banks and boards','Admin controls for CII teams','Regional languages']}
+];
+const PRIV=[
+ {i:'lock',t:'Masked before processing',d:'Names, phone numbers and account details are masked before any model reads your question.'},
+ {i:'eye',t:'Never used for public training',d:'Your questions and documents are not used to train public AI models.'},
+ {i:'trash',t:'Delete any time',d:'Remove a conversation or a document from your account whenever you choose.'},
+ {i:'shield',t:'Hosted in India',d:'Member data is stored on infrastructure in India, under CII\'s security policies.'},
+ {i:'gov',t:'CII stays in control',d:'CII decides which sources and models are used, and reviews answer quality.'},
+ {i:'people',t:'You choose what to share',d:'Introductions to other members go out only after you approve them.'}
+];
+const THEME=[
+ {t:'Globalisation',d:'Helping Indian business compete and partner across borders.'},
+ {t:'Inclusivity',d:'Growth that reaches MSMEs, regions and communities.'},
+ {t:'Sustainability',d:'Cleaner production, energy transition and responsible business.'},
+ {t:'Trust',d:'Strong governance between industry, government and society.'}
+];
+const WORK=[
+ {i:'gov',t:'Policy engagement',d:'Works with government on policy, bringing industry\'s view to the table.'},
+ {i:'trend',t:'Competitiveness',d:'Programmes on quality, productivity and innovation for member companies.'},
+ {i:'leaf',t:'Sustainability',d:'Centres of excellence on green business, energy and climate.'},
+ {i:'people',t:'Inclusive growth',d:'Skills, MSME development and community initiatives.'},
+ {i:'handshake',t:'Global partnerships',d:'Partnerships with counterpart organisations around the world.'},
+ {i:'mic',t:'Events and dialogue',d:'Summits, sector conclaves and roundtables across India.'}
+];
+const TL=[['1895','CII\'s journey begins, as an association of engineering firms.'],['Today','About 9,700 direct members and 365,000+ enterprises through associations.'],['2025','CII AI launches: one assistant for members, built on CII knowledge.'],['2027','CII AI becomes a daily business partner across web, WhatsApp and voice.']];
+
+const card=o=>`<div class="card lift"><div class="glyph">${ico(o.i)}</div><h3>${esc(o.t)}</h3><p>${esc(o.d)}</p></div>`;
+const outCard=o=>`<a class="card big" href="#ask" data-q="${esc(o.q)}"><div class="glyph">${ico(o.i)}</div><h3>${esc(o.t)}</h3><p>${esc(o.d)}</p><div class="tags">${o.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></a>`;
+const statH=a=>a.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+const insCard=o=>`<a class="ins" href="#ask" data-vid="${o.id}"><div class="cov"><img src="img/p-${o.im}.jpg" alt="" loading="lazy"><span class="k">${esc(o.k)}</span><span class="dur"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${o.d}</span><span class="ct">${esc(o.c)}</span></div><div class="body"><span class="kind">CII Insights · Video</span><h3>${esc(o.t)}</h3><ul class="tk">${o.tk.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></a>`;
+function thumb(o){return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${o.d.replace(':','')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.c[0]}"/><stop offset="1" stop-color="${o.c[1]}"/></linearGradient></defs><rect width="320" height="180" fill="url(#g${o.d.replace(':','')})"/><g fill="rgb(255 255 255/.12)"><rect x="20" y="110" width="40" height="70"/><rect x="66" y="80" width="34" height="100"/><rect x="106" y="120" width="50" height="60"/><rect x="240" y="96" width="30" height="84"/><rect x="276" y="70" width="28" height="110"/></g><circle cx="250" cy="44" r="22" fill="rgb(255 255 255/.18)"/></svg>`}
+
+$('#outcomes').innerHTML=OUT.map(outCard).join('');
+$('#outcomes2').innerHTML=OUT.map(outCard).join('');
+$('#pillarsHome').innerHTML=PIL.map(card).join('');
+$('#pillarsPlat').innerHTML=PIL.map(card).join('');
+$('#stats').innerHTML=statH(STATS);$('#stats2').innerHTML=statH(STATS);
+$('#statsCII').innerHTML=statH([['1895','Founded'],['~9,700','Direct members'],['365,000+','Enterprises through associations'],['130+','Years of legacy']]);
+$('#srcGrid').innerHTML=SRC.map(card).join('');
+$('#how').innerHTML=HOW.map((o,i)=>`<div class="card"><div class="glyph">${ico(o.i)}</div><span class="small mute">Step ${i+1}</span><h3>${esc(o.t)}</h3><p>${esc(o.d)}</p></div>`).join('');
+$('#insHome').innerHTML=INS.slice(0,6).map(insCard).join('');
+$('#privGrid').innerHTML=PRIV.map(card).join('');
+$('#themePillars').innerHTML=THEME.map(o=>`<div class="pillar"><b>${o.t}</b><p>${o.d}</p></div>`).join('');
+$('#ciiWork').innerHTML=WORK.map(card).join('');
+$('#ciiTl').innerHTML=TL.map(([y,t])=>`<div class="tl"><b>${y}</b><p class="mute" style="font-size:17px">${esc(t)}</p></div>`).join('');
+$('#road').innerHTML=ROAD.map(r=>`<div class="lane ${r.n?'now':''}"><b>${r.w}</b><div class="items">${r.x.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`).join('');
+
+/* insights filter */
+const KINDS=['All',...new Set(INS.map(i=>i.k))];let kind='All';
+function drawIns(){$('#insAll').innerHTML=INS.filter(i=>kind==='All'||i.k===kind).map(insCard).join('');$('#filters').innerHTML=KINDS.map(k=>`<button aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join('')}
+drawIns();
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;drawIns()}});
+
+/* collage + source badges */
+const tiles=[['CII Annual Report','#0b3d91'],['Gazette notification','#f4f5f7'],['Intelscribe transcript','#111827'],['Policy brief','#d71f26'],['Sector study: auto','#e8eef9'],['Tender notice','#ffffff'],['Trade data 2026','#0a1630'],['Event: MSME summit','#f4f5f7'],['White paper','#0b3d91']];
+const badges=['Research','Gazette','Ministries','Events','Trade','Tenders','Markets','Policy','Sectors'];
+$('#stars').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53+i*i)%400}" r="${i%5?0.9:1.6}" opacity="${.3+(i%4)*.2}"/>`).join('');
+
+
+const STAT=[
+ ['≈ 1 in 4','tonnes of India\'s iron and steel exports go to the EU, now under CBAM','CII Knowledge Management',[3,5,4,7,6,9]],
+ ['25% + 25%','US levy on auto parts, plus the reciprocal tariff on Indian goods','CII Manufacturing Excellence Newsletter',[2,3,3,6,6,9]],
+ ['₹100 cr','Collateral-free loans for plant and machinery, under a new credit guarantee','CII Info Tracker, Nov 2024',[2,4,5,6,8,9]],
+ ['Mar 2030','Green power surcharges waived until then in West Bengal\'s 2026 policy','CII Insights',[9,8,7,5,4,2]],
+ ['₹10,683 cr','PLI outlay for textiles. 64 applications approved by April 2023','CII Info Tracker',[2,3,5,6,8,9]],
+ ['50%','of the cost of new testing equipment, covered in Haryana. Plus ZED and LEAN incentives','Haryana MSME policy',[4,5,5,7,8,9]]
+];
+function stat3(i){const el=$('#fl3');if(!el)return;const[v,l,s,b]=STAT[i];el.classList.add('out');setTimeout(()=>{el.innerHTML=`<svg viewBox="0 0 120 36" aria-hidden="true">${b.map((h,k)=>`<rect x="${k*20}" y="${36-h*4}" width="12" height="${h*4}" rx="3" fill="${k===b.length-1?'#d71f26':'#0b3d91'}" style="animation-delay:${k*70}ms"/>`).join('')}</svg><b>${esc(v)}</b><p>${esc(l)}</p><small>${esc(s)}</small>`;el.classList.remove('out')},reduce?0:420)}
+
+/* real source websites, stacked */
+const SRCW=[['www.cii.in','src-cii'],['msme.gov.in','src-msme'],['www.bis.gov.in','src-bis'],['taxation-customs.ec.europa.eu','src-cbam'],['cam.mycii.in','src-mycii'],['investharyana.in','src-haryana'],['ciiai.cii.in/insights','src-insights']];
+$('#sstack').innerHTML=SRCW.map(([u,f])=>`<div class="bwin"><div class="bb"><i></i><i></i><i></i><span>${u}</span></div><img src="img/${f}.jpg" alt="" loading="lazy"></div>`).join('')+'<span class="cnt">Reading 7 of 1,00,000+ sources</span>';
+let ssi=0;
+function sstack(){const w=[...document.querySelectorAll('#sstack .bwin')];w.forEach((el,i)=>{const k=(i-ssi+w.length)%w.length;const vis=k<4;el.style.zIndex=10-k;el.style.opacity=vis?1-k*.18:0;el.style.filter=k?`blur(${k*.6}px)`:'none';el.style.transform=`translateY(${k*-6}%) scale(${1-k*.06})`})}
+sstack();if(!reduce)setInterval(()=>{ssi=(ssi+1)%SRCW.length;sstack()},2600);
+let tsi=0;if(!reduce)setInterval(()=>{tsi=(tsi+1)%3;document.querySelectorAll('.tsrc sup').forEach((e,i)=>e.classList.toggle('on',i===tsi));document.querySelectorAll('.tsrc .tl div').forEach((e,i)=>e.classList.toggle('on',i===tsi))},1800);
+document.querySelectorAll('.tsrc sup')[0]?.classList.add('on');document.querySelectorAll('.tsrc .tl div')[0]?.classList.add('on');
+
+/* scenes */
+function sky(id,a,b){return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`}
+function skyline(y,fill,seed){let s='',x=0,i=0;while(x<1200){const w=40+((i*37+seed)%60),h=60+((i*71+seed)%160);s+=`<rect x="${x}" y="${y-h}" width="${w}" height="${h+300}" fill="${fill}"/>`;if(i%4==1)s+=`<rect x="${x+w/2-3}" y="${y-h-30}" width="6" height="30" fill="${fill}"/>`;x+=w+4;i++}return s}
+const SCENES=[
+ {img:'forge',cap:'Forging, Faridabad',alt:'A worker moves a glowing billet into a forging press',box:[64,58,15,13],tag:'Forged flanges, HS 7307'},
+ {img:'port',cap:'Ports and exports',alt:'Container ship being loaded at a port at dusk',box:[55,47,33,17],tag:'EU-bound steel: CBAM reporting applies'},
+ {img:'owner',cap:'MSME owner, machine shop',alt:'A business owner reads a tablet on the shop floor',box:[41,56,17,30],tag:'Your morning brief: 3 items'},
+ {img:'solar',cap:'Energy transition',alt:'An engineer walks between rows of solar panels at sunrise',box:[59,33,11,52],tag:'Open-access solar: state schemes'},
+ {img:'textile',cap:'Textiles',alt:'A worker checks woven fabric on a loom',box:[43,62,40,34],tag:'Textiles PLI: eligibility check'},
+ {img:'qc',cap:'Quality and standards',alt:'An inspector measures a machined gear',box:[47,66,12,22],tag:'BIS quality control order: gears'}
+];
+$('#scenes').innerHTML=SCENES.map((s,i)=>`<div class="scene${i?'':' on'}"><img src="img/p-${s.img}.jpg" alt="${s.alt}"${i?' loading="lazy"':''}><span class="mk" style="left:${s.box[0]}%;top:${s.box[1]}%;width:${s.box[2]}%;height:${s.box[3]}%"><i></i><i></i><i></i><i></i><b>${s.tag}</b></span></div>`).join('');
+
+let si=0,paused=reduce;
+function show(n){si=(n+SCENES.length)%SCENES.length;document.querySelectorAll('#scenes .scene').forEach((s,i)=>s.classList.toggle('on',i===si));$('#cap').textContent=SCENES[si].cap;floats(si)}
+show(0);
+$('#prev').onclick=()=>show(si-1);$('#next').onclick=()=>show(si+1);
+
+/* rotating example questions */
+const EX=['Which schemes can a forging unit in Faridabad apply for?','How will CBAM affect my steel exports to the EU?','What changed in BIS quality control orders this quarter?','Find buyers in Pune for precision machined components','Summarise West Bengal\'s 2026 investment policy','Is a weaving unit in Surat eligible for the textiles PLI?','Which tenders closing this month fit a 50-person EPC firm?','What are GCCs and how can my business supply them?','I am an MSME member. How is CII AI relevant to me?','Where does CII AI get its answers from?'];
+let ei=0;
+function exShow(){const q=$('#heroQ');if(document.activeElement!==q&&!q.value)q.placeholder='Try "'+EX[ei]+'"';$('#exCount').textContent='Example '+(ei+1)+' of '+EX.length}
+exShow();
+const tick=()=>{if(paused)return;ei=(ei+1)%EX.length;exShow();if(ei%3===0)show(si+1)};
+const timer=setInterval(tick,3200);
+$('#pause').onclick=()=>{paused=!paused;$('#pause').setAttribute('aria-label',paused?'Play the example questions and pictures':'Pause the example questions and pictures');$('#pauseIc').innerHTML=paused?'<path d="M8 5v14l11-7z"/>':'<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>'};
+if(reduce)$('#pauseIc').innerHTML='<path d="M8 5v14l11-7z"/>';
+
+/* answers */
+const S={
+ res:{t:'CII research and publications',k:'CII Research'},gov:{t:'Ministry and department notices',k:'Government'},pol:{t:'Policy advocacy note',k:'CII Policy'},
+ mkt:{t:'Sector market report',k:'Market report'},evt:{t:'Session transcript, CII MSME summit',k:'Conferences'},intl:{t:'EU trade and customs data',k:'International'},news:{t:'Business news, last 30 days',k:'News'}
+};
+/* hero cards: why each item is shown, and where it came from */
+function floats(i){stat3(i);
+ const F=[
+  [['doc','Why you are seeing this','You make forged flanges (HS 7307) in Haryana'],['mic','From Intelscribe','CII MSME Summit session, minute 12']],
+  [['book','From CII Policy Advocacy','Note on CBAM for steel exporters'],['people','CII member network','An EU buyer replied to your introduction']],
+  [['doc','Matched to your profile','New BIS order covers 2 of your products'],['people','CII member network','A Pune member is looking for flange suppliers']],
+  [['book','From CII Knowledge Management','Rooftop solar study for MSME clusters'],['doc','Matched to your profile','2 state schemes you may qualify for']],
+  [['eye','From CII Insights','Textiles PLI explained in two minutes'],['doc','Why you are seeing this','You export home textiles to the UK']],
+  [['gov','From government notifications','Quality control order for gears, effective 1 March'],['mic','From Intelscribe','BIS session at CII Quality Summit, minute 8']]
+ ][i];
+ ['#fl1','#fl2'].forEach((id,k)=>{const el=$(id);el.classList.add('out');setTimeout(()=>{el.innerHTML=`<span class="glyph" style="width:38px;height:38px;border-radius:12px">${ico(F[k][0])}</span><div><small>${esc(F[k][1])}</small>${esc(F[k][2])}</div>`;el.classList.remove('out')},reduce?0:350+k*250)});
+}
+
+/* the CII ecosystem */
+const ECO=[
+ {i:'book',t:'Knowledge Management',d:'CII reports, sector studies and white papers',why:'Tells you where demand in your sector is heading.'},
+ {i:'mic',t:'Intelscribe',d:'Transcripts of CII sessions and summits',why:'What ministers, buyers and peers said, without attending.'},
+ {i:'gov',t:'Policy Advocacy',d:'CII policy notes and representations',why:'Industry\'s position on a rule, before and after it changes.'},
+ {i:'doc',t:'Tenders on MyCII',d:'Public and private tenders, by sector',why:'Work you can bid for, scored against your capacity.'},
+ {i:'news',t:'Government notifications',d:'Gazette, ministry and state orders tracked by CII',why:'Rules that apply to your products, the day they change.'},
+ {i:'eye',t:'CII Insights videos',d:'Two-minute explainers by CII experts',why:'Quick understanding of a new policy or market.'},
+ {i:'people',t:'Member network',d:'About 9,700 direct members on MyCII',why:'Buyers, suppliers and peers who have solved your problem.'},
+ {i:'leaf',t:'Centres of Excellence',d:'CII work on green business, quality, logistics and manufacturing',why:'Practical methods: energy audits, quality systems, lean.'},
+ {i:'handshake',t:'Councils and events',d:'National, state and sector councils; CII events',why:'Where to show up, and who you will meet there.'},
+ {i:'globe',t:'Official external data',d:'Ministries, regulators and trade statistics',why:'Numbers that back up every answer.'}
+];
+const OUTS=['Answers with CII sources','Morning brief','Policy and scheme alerts','Introductions in the CII network','Tenders matched to you','Sessions and events to join'];
+const P={
+ msme:{l:'MSME member',w:[.6,.7,.8,1,1,.7,.9,.7,.6,.5],o:[1,1,1,.8,1,.6],
+  b:[['New BIS order covers 2 of your products from 1 March','Government notifications'],['Rail coach forgings tender closes in 6 days. You meet 8 of 10 criteria','Tenders on MyCII'],['A Pune member is looking for flange suppliers. Introduction drafted','Member network']],
+  say:'As an MSME member, CII AI watches the rules, tenders and buyers that matter to your products, so you do not have to search for them. It reads your profile (products, state, size) and checks CII sources first.'},
+ large:{l:'Large enterprise member',w:[1,.8,1,.3,.9,.5,.6,.8,1,.9],o:[1,1,1,.6,.3,.9],
+  b:[['CII note on the draft carbon market rules, with your sector\'s position','Policy Advocacy'],['Key points from the CII session on EU supply chains, 14 minutes','Intelscribe'],['New sector study: auto components outlook 2027','Knowledge Management']],
+  say:'For a large enterprise, CII AI is a fast way into CII\'s policy work and sector research: where industry stands on a rule, what was said in CII sessions, and what the latest studies show.'},
+ open:{l:'Not yet a member',w:[.8,.5,.4,.6,.9,1,.3,.4,.3,.8],o:[1,.6,.9,.2,.7,.7],
+  b:[['What the new MSME credit guarantee limits mean for you','CII Insights videos'],['West Bengal Investment Policy 2026: four incentives in two minutes','Government notifications'],['Members also get tender matching and introductions','CII AI']],
+  say:'Without membership you can ask about policies and watch CII Insights. Membership adds what depends on the CII network: tender matching, introductions to members, and council events.'},
+ council:{l:'CII state or sector council',w:[.9,1,1,.4,.9,.6,1,.7,1,.7],o:[1,1,.8,1,.4,1],
+  b:[['Three members in your state asked about power tariffs this week','Member questions'],['Action points from your council\'s last session are ready','Intelscribe'],['Members to invite to the next roundtable, by sector','Member network']],
+  say:'For a council or state office, CII AI shows what members are asking, turns sessions into action points, and suggests who to bring into the next discussion.'},
+ staff:{l:'CII policy and sector teams',w:[1,1,1,.5,1,.5,.8,1,1,1],o:[1,1,1,.6,.4,.7],
+  b:[['Member questions on quality control orders rose this month, mostly from engineering','Member questions'],['Draft representation outline, built from previous CII notes','Policy Advocacy'],['Sessions where CBAM came up in the last 90 days','Intelscribe']],
+  say:'For CII teams, CII AI is a research desk over everything CII has published, said and heard, with member questions as an early signal for policy work.'}
+};
+let who='msme';
+const GROUPS=[
+ {k:'cii',i:'book',t:'CII knowledge',s:'Reports, sessions, policy notes',why:'What CII has researched, said and asked government for.',its:[['Knowledge Management','Reports, sector studies, newsletters'],['Intelscribe','Transcripts of CII sessions and summits'],['Policy Advocacy','CII notes and representations'],['CII Insights','Two-minute explainer videos'],['Centres of Excellence','Green business, quality, logistics']],w:[0,1,2,5,7]},
+ {k:'gov',i:'gov',t:'Government and ministries',s:'Gazette, orders, schemes',why:'Rules and schemes that apply to you, the day they change.',its:[['Gazette notifications','Central and state'],['Ministry orders','Commerce, MSME, Steel, Textiles'],['BIS quality control orders','Which products need a licence'],['Scheme guidelines','Eligibility, amounts, deadlines']],w:[4]},
+ {k:'ext',i:'globe',t:'External sources',s:'Global regulators, trade data',why:'Numbers and rules from outside India that affect your exports.',its:[['EU CBAM and customs','Carbon rules for exporters'],['Trade statistics','Exports and imports by product'],['Market reports','Demand and prices by sector'],['Controlled web search','Checked, recent and cited']],w:[9]},
+ {k:'mem',i:'people',t:'CII members',s:'~9,700 direct members',why:'Buyers, suppliers and peers who have solved your problem.',its:[['Member profiles','What they make and buy'],['Buyer needs','Who is looking for suppliers'],['Peers in your cluster','Same sector, same state']],w:[6]},
+ {k:'ven',i:'handshake',t:'Vendors and partners',s:'Tenders, lenders, verifiers',why:'Work to bid for, and people who help you deliver it.',its:[['Tenders on MyCII','50,000+ tenders a day, scored for you'],['Banks and lenders','Credit guarantee and term loans'],['Verifiers and advisers','CBAM, BIS and audit support']],w:[3]},
+ {k:'com',i:'mic',t:'Community',s:'Councils, events, discussions',why:'Where to show up, and who you will meet there.',its:[['State and sector councils','Your local CII network'],['Events and summits','Matched to your sector'],['Member questions','What peers are asking this week'],['Mentors','Experienced members who help']],w:[8]}
+];
+const GPOS=[[30,40],[30,215],[30,390],[890,40],[890,215],[890,390]];
+function gw(p,g){return Math.max(...g.w.map(i=>p.w[i]))}
+function wrapT(t,n){const w=t.split(' ');const L=[''];w.forEach(x=>{if((L.at(-1)+' '+x).trim().length>n)L.push(x);else L[L.length-1]=(L.at(-1)+' '+x).trim()});return L}
+function ecoSvg(px){
+ const cx=600,cy=250;
+ const wires=GPOS.map(([x,y],i)=>{const sx=x<600?x+280:x,sy=y+62;return `<path id="${px}w${i}" class="wire" d="M${sx} ${sy} C${x<600?sx+110:sx-110} ${sy} ${x<600?cx-190:cx+190} ${cy} ${x<600?cx-128:cx+128} ${cy}"/>`}).join('');
+ const out=`<path id="${px}o0" class="wire out" d="M${cx} ${cy+130} C${cx} ${cy+170} ${cx} ${cy+175} ${cx} ${cy+205}"/>`;
+ const pk=(id,n,dur,c)=>Array.from({length:n},(_,k)=>`<circle r="4" fill="${c}" class="pk" data-w="${id}"><animateMotion dur="${dur}s" begin="${(k*dur/n).toFixed(2)}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></circle>`).join('');
+ const packets=reduce?'':GPOS.map((_,i)=>pk(px+'w'+i,3,2.6+(i%3)*.5,'#0b3d91')).join('')+pk(px+'o0',3,1.6,'#d71f26');
+ const nodes=GROUPS.map((g,i)=>{const[x,y]=GPOS[i];return `<g class="gnode" data-g="${i}" tabindex="0" role="button" aria-label="${esc(g.t)}: show details">
+  <rect class="bg" x="${x}" y="${y}" width="280" height="124" rx="22" fill="#fff" stroke="#dde1e8"/>
+  <circle cx="${x+40}" cy="${y+42}" r="22" fill="#eef3fc"/><g transform="translate(${x+28} ${y+30})" style="color:#0b3d91">${ico(g.i).replace('<svg','<svg width="24" height="24"')}</g>
+  <text x="${x+74}" y="${y+38}" font-size="17" font-weight="600" fill="#0a1224">${esc(g.t)}</text>
+  <text x="${x+74}" y="${y+58}" font-size="12.5" fill="#5a6375">${esc(g.s)}</text>
+  <rect class="lvb" x="${x+20}" y="${y+84}" width="96" height="24" rx="12" fill="#eef3fc"/><text class="lv" x="${x+68}" y="${y+100}" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0b3d91"></text>
+  <text x="${x+258}" y="${y+101}" font-size="12.5" font-weight="600" text-anchor="end" fill="#0b3d91">Details ›</text></g>`}).join('');
+ const pts=Array.from({length:22},(_,i)=>{const a=i*2.39996,r=18+Math.sqrt(i/22)*86;return[cx+Math.cos(a)*r,cy-6+Math.sin(a)*r*.78]});
+ const lines=pts.flatMap((p,i)=>pts.slice(i+1).filter(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<44).map(q=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`)).join('');
+ const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i%4?2.4:3.6}" style="animation-delay:${(i*.17%2.4).toFixed(2)}s"/>`).join('');
+ const brain=`<g><circle cx="${cx}" cy="${cy}" r="128" fill="#0a1224"/>
+  <circle class="ring" cx="${cx}" cy="${cy}" r="142" fill="none" stroke="#0b3d91" stroke-width="2" stroke-dasharray="3 9"/>
+  <circle class="ring2" cx="${cx}" cy="${cy}" r="154" fill="none" stroke="#d71f26" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="40 260"/>
+  <g class="nn">${lines}${dots}</g>
+  <text x="${cx}" y="${cy+6}" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-size="34" font-weight="600" fill="#fff">CII AI</text>
+  <text class="bstep" x="${cx}" y="${cy+34}" text-anchor="middle" font-size="13" fill="#c9d5ee">Reading in your context</text>
+  <text class="tuned" x="${cx}" y="${cy+90}" text-anchor="middle" font-size="11.5" fill="#8fa0c0"></text></g>`;
+ const res=`<g><rect x="${cx-210}" y="${cy+205}" width="420" height="92" rx="22" fill="#fff" stroke="#d71f26" stroke-width="1.5"/>
+  <circle cx="${cx-178}" cy="${cy+251}" r="16" fill="#d71f26"/><path d="m${cx-185} ${cy+251} 5 5 9-10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="${cx-150}" y="${cy+236}" font-size="12" font-weight="600" fill="#d71f26">PERSONAL TO YOU</text>
+  <text class="otext" x="${cx-150}" y="${cy+257}" font-size="14.5" font-weight="500" fill="#0a1224"></text></g>`;
+ return `<svg viewBox="0 0 1200 560" role="img" aria-label="Diagram: six kinds of sources flow into CII AI, which reads them in your context and gives you what is relevant">${wires}${out}${packets}${nodes}${brain}${res}</svg>`;
+}
+let gsel={h:0,e:0};
+function ecoDet(px){const g=GROUPS[gsel[px]],p=P[who],w=gw(p,g);
+ $('#ecoDet'+px.toUpperCase()).innerHTML=`<div><h4>${esc(g.t)}</h4><p>${esc(g.why)}</p><p style="margin-top:10px;color:#0b3d91;font-weight:600;font-size:14px">${w>=.85?'High':w>=.6?'Medium':'Lower'} relevance for a ${esc(p.l.toLowerCase())}</p></div><div class="its">${g.its.map(([t,d],i)=>`<div style="animation-delay:${i*60}ms"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div>`;
+ document.querySelectorAll(`#eco${px.toUpperCase()} .gnode`).forEach((n,i)=>n.classList.toggle('sel',i===gsel[px]));
+}
+function ecoPaint(root,px){
+ const p=P[who];
+ GROUPS.forEach((g,i)=>{const w=gw(p,g),el=root.querySelector('#'+px+'w'+i);el.style.strokeWidth=(1.5+w*6).toFixed(1);el.style.strokeOpacity=(.12+w*.7).toFixed(2);
+  const n=root.querySelector(`.gnode[data-g="${i}"]`),hi=w>=.85;n.querySelector('rect.bg').setAttribute('fill',hi?'#f4f7fd':'#fff');n.querySelector('.lv').textContent=hi?'High relevance':w>=.6?'Medium':'Lower';n.querySelector('.lvb').setAttribute('fill',hi?'#0b3d91':'#eef3fc');n.querySelector('.lv').setAttribute('fill',hi?'#fff':'#0b3d91')});
+ const o=root.querySelector('#'+px+'o0');o.style.strokeWidth=5;o.style.strokeOpacity=.8;
+ root.querySelectorAll('.pk').forEach(c=>{const id=c.dataset.w;if(id.includes(px+'o')){c.style.opacity=1;return}const i=+id.slice(px.length+1);c.style.opacity=gw(p,GROUPS[i])>=.7?1:0});
+ root.querySelector('.tuned').textContent='Tuned for: '+p.l;
+ const L=wrapT(p.b[0][0],46).slice(0,2);root.querySelector('.otext').innerHTML=L.map((l,k)=>`<tspan x="${600-150}" dy="${k?18:0}">${esc(l)}</tspan>`).join('')+`<tspan x="${600-150}" dy="18" font-size="11.5" fill="#5a6375">From ${esc(p.b[0][1])}</tspan>`;
+ ecoDet(px);
+}
+const BSTEPS=['Reading in your context','Searching 6 source groups','Checking sources agree','Ranking what matters to you','Citing every line'];let bsi=0;
+if(!reduce)setInterval(()=>{bsi=(bsi+1)%BSTEPS.length;document.querySelectorAll('.eco .bstep').forEach(t=>{t.style.opacity=0;setTimeout(()=>{t.textContent=BSTEPS[bsi];t.style.opacity=1},380)})},2400);
+const BIMG={msme:['qc','forge','summit'],large:['skyline','summit','owner'],open:['owner','skyline','textile'],council:['summit','owner','skyline'],staff:['qc','skyline','port']};
+const BTAG={msme:['Compliance','Tender match','Network'],large:['Policy','Session recap','Research'],open:['Video','State policy','Membership'],council:['Member pulse','Action points','Network'],staff:['Member pulse','Draft','Sessions']};
+function whoBtns(){return Object.entries(P).map(([k,v])=>`<button data-who="${k}" aria-pressed="${k===who}">${v.l}</button>`).join('')}
+function relPaint(){
+ $('#whoH').innerHTML=whoBtns();$('#whoE').innerHTML=whoBtns();
+ ecoPaint($('#ecoH'),'h');ecoPaint($('#ecoE'),'e');
+ const p=P[who];
+ $('#relT').textContent={msme:'What an MSME member sees each morning.',large:'What a large enterprise member sees each morning.',open:'What a business that is not yet a member sees.',council:'What a CII council sees each morning.',staff:'What a CII policy team sees each morning.'}[who]||'What you see each morning.';
+ $('#relSay').textContent=p.say;
+ $('#pFor').textContent='3 things for you · '+p.l;
+ $('#relBrief').innerHTML=p.b.map((b,i)=>`<div class="pcard${i?' sm':''}" style="animation-delay:${i*140}ms"><div class="pim"><img src="img/p-${BIMG[who][i]}.jpg" alt="">${i?'':`<span>${BTAG[who][i]}</span>`}</div><div class="pb">${i?`<small style="margin:0 0 3px;color:#d71f26;font-weight:600">${BTAG[who][i]}</small>`:''}${esc(b[0])}<small>From ${esc(b[1])}</small></div></div>`).join('');
+}
+$('#ecoH').innerHTML=ecoSvg('h');$('#ecoE').innerHTML=ecoSvg('e');
+relPaint();
+document.addEventListener('click',e=>{const n=e.target.closest('.gnode');if(n){const px=n.closest('#ecoH')?'h':'e';gsel[px]=+n.dataset.g;ecoDet(px)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.gnode')){e.preventDefault();e.target.closest('.gnode').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){who=b.dataset.who;relPaint()}});
+$('#relBtn').onclick=()=>$('#rel').scrollIntoView({behavior:reduce?'auto':'smooth'});
+$('#relAsk').onclick=()=>ask({msme:'I run an MSME and I am a CII member.',large:'I work at a large company that is a CII member.',open:'My business is not yet a CII member.',council:'I work with a CII state council.',staff:'I work in a CII policy team.'}[who]+' How is CII AI relevant to me?');
+$('#ecoCards').innerHTML=ECO.map(e=>`<div class="card"><div class="glyph">${ico(e.i)}</div><h3>${esc(e.t)}</h3><p>${esc(e.d)}.</p><p style="color:var(--ink)">${esc(e.why)}</p></div>`).join('');
+$('#relHow').innerHTML=[
+ ['people','Your profile','Products, HS codes, state, size and membership, set once at sign-up and editable any time.'],
+ ['book','CII first','CII sources are searched before anything else. Official external data backs up the numbers.'],
+ ['check','Shown with a reason','Every item says why you are seeing it and where it came from, so you can judge it yourself.']
+].map(([i,t,d])=>card({i,t,d})).join('');
+
+/* questions about CII AI itself */
+S.web={t:'This website: Ecosystem',k:'CII AI'};S.priv={t:'This website: Privacy',k:'CII AI'};S.about={t:'This website: About CII',k:'CII AI'};S.plat={t:'This website: Platform',k:'CII AI'};
+function meta(q){
+ const t=q.toLowerCase();
+ if(/relevant|for me\b|help me|what do i get|i am an?|i'm an?|my business/.test(t)&&!/scheme|cbam|qco|bis |tender[s]? (in|for)/.test(t)){
+  const k=/council|state office|chapter/.test(t)?'council':/cii (team|staff)|work at cii|policy team/.test(t)?'staff':/not yet|non.?member|join/.test(t)?'open':/large|enterprise|corporate|company/.test(t)?'large':'msme';
+  const p=P[k];who=k;relPaint();
+  return {src:['web','plat','res','gov'],p:[p.say+'[1]','For you, the most useful sources are '+ECO.map((e,i)=>({e,w:p.w[i]})).sort((a,b)=>b.w-a.w).slice(0,3).map(o=>o.e.t).join(', ')+'. Each item in your morning brief says which one it came from.[1]','You can change your profile at any time, and CII AI will re-rank what it shows you.[2]'],
+   th:'What you get',todo:OUTS.filter((_,i)=>p.o[i]>=.85),links:[['ecosystem','See your sources on the map'],['platform','How it works']],next:['Where does the data come from?','Is my data safe?','Do I need to be a CII member?']};
+ }
+ if(/where.*(data|answer|information|knowledge).*(come|from)|which sources|data sources|ecosystem/.test(t))
+  return {src:['web','res','pol','evt'],p:['CII AI answers from ten CII sources: Knowledge Management reports, Intelscribe session transcripts, Policy Advocacy notes, tenders on MyCII, government notifications tracked by CII, CII Insights videos, the member network, the Centres of Excellence, councils and events, and official external data.[1]','CII sources are searched first. Official external data is used to back up numbers, and every line of an answer shows its source.[1]'],
+   th:'Try this',todo:['Pick who you are on the ecosystem map','See which sources rank highest for you'],links:[['ecosystem','Open the ecosystem map'],['sources','All source types']],next:['How is CII AI relevant to me?','Is my data safe?']};
+ if(/safe|privacy|private|secure|my data|confidential/.test(t))
+  return {src:['priv'],p:['Personal details are masked before any model reads your question, and your documents are not used to train public AI models.[1]','You can delete a conversation or a document at any time, and introductions to other members are sent only after you approve them.[1]'],
+   th:'Your controls',todo:['Delete any conversation','Approve every introduction','Edit your profile'],links:[['privacy','Read the privacy page']],next:['Where does the data come from?','How is CII AI relevant to me?']};
+ if(/member|membership|cost|price|pricing|pay|free|subscription|plan/.test(t))
+  return {src:['plat','about'],p:['Anyone can ask CII AI about policies and watch CII Insights. Members also get what depends on the CII network: tender matching, introductions to other members, council sessions and a personal morning brief.[1]','Plans for members and non-members will be listed here. Until then, your CII regional office can tell you what your membership includes.[2]'],
+   th:'Members also get',todo:['Tenders matched to you','Introductions in the CII network','Morning brief on web and WhatsApp'],links:[['https://www.cii.in','CII website'],['roadmap','What is coming in 2027']],next:['My business is not yet a CII member. How is CII AI relevant to me?']};
+ if(/what is cii ai|this (site|website)|how does (cii ai|it|this) work|what can (you|cii ai) do/.test(t))
+  return {src:['plat','web'],p:['CII AI is the Confederation of Indian Industry\'s assistant for business. You ask in plain words, and it answers from CII\'s own research, policy work, events and member network, with the source for every line.[1]','It also works without being asked: a morning brief, alerts when a rule changes for your products, tenders that fit you and introductions to members.[2]'],
+   th:'Start here',todo:['Ask a question about your business','Pick who you are to see what is relevant','Look through the latest CII Insights'],links:[['platform','Platform'],['ecosystem','Ecosystem'],['insights','Insights']],next:['How is CII AI relevant to me?','Where does the data come from?']};
+ if(/who is cii|about cii|what is cii\b|confederation/.test(t))
+  return {src:['about'],p:['The Confederation of Indian Industry is a non-government, not-for-profit, industry-led organisation founded in 1895. It has about 9,700 direct members and over 365,000 enterprises through its associations.[1]','Its theme for 2025-26 is Accelerating Competitiveness, built on globalisation, inclusivity, sustainability and trust.[1]'],
+   th:'Explore',todo:['Read about CII','See CII\'s theme for 2025-26'],links:[['https://www.cii.in','CII website']],next:['What is CII AI?','How is CII AI relevant to me?']};
+ return null;
+}
+
+const VID={
+ wb:{t:'West Bengal Investment Policy 2026: Key Incentives',d:'01:55',img:'img/wb.jpg',cc:'Four incentives, and how to claim them.'},
+ gcc:{t:'GCCs Are Coming to Your City: Is Your Business Ready?',d:'01:32',img:'img/gcc.jpg',cc:'What if it is your city next?'},
+ bis:{t:'BIS Quality Control Orders: What\'s Changed for Your Business',d:'01:21',img:'img/bis.jpg',cc:'Which products now need a BIS licence.'},
+ cbam:{t:'CBAM: Why Carbon Is Now Part of Your Export Price',d:'01:37',img:'img/cbam.jpg',cc:'Carbon is now part of your export price.'},
+ delhi:{t:'Delhi Industrial Policy 2026: What It Means for Your Business',d:'01:21',img:'img/delhi.jpg',cc:'What the new policy means for units in Delhi.'},
+ indiaeu:{t:'India-EU Trade Deal: Is Your Export Ready for Zero Duty?',d:'01:44',img:'img/indiaeu.jpg',cc:'27 countries. 450 million consumers. Zero duty.'},
+ ustariff:{t:'US Tariffs on Indian Exports: What You Actually Pay Today',d:'02:13',img:'img/ustariff.jpg',cc:'What exporters actually pay today.'}
+};
+const ANS=[
+ {m:/india.?eu|fta|zero duty|trade deal/i,src:['intl','pol','res','evt'],
+  p:['The India-EU free trade agreement would remove or cut duties on most Indian goods entering the EU\'s 27 countries. CII Insights expects signing in December 2026 and entry into force in 2027, which leaves a few months to prepare.[1]','Zero duty only applies if your product meets the rules of origin, so the work is in proving where your inputs come from.[2]'],
+  blocks:[{type:'video',id:'indiaeu'},{type:'tl',title:'Timeline (as reported by CII Insights)',rows:[['Dec 2026','Signing expected'],['2027','Entry into force expected'],['Before then','Check rules of origin for each product']]},{type:'check',title:'Your next steps',items:['List EU-bound products and HS codes','Check rules of origin for each','Collect supplier origin declarations']}],
+  next:['Which of my products get zero duty?','How does this interact with CBAM?','Find EU buyers in the CII network']},
+ {m:/tariff|us export|united states|america/i,live:true,src:['km_elec','km_mfg','pol_tar','km_cbam','km_guj','km_pas','pol_rbi'],
+  p:['US exports of auto components face stacked duties: a 25% levy on automobiles and parts from 3 April 2025, and a 25% reciprocal tariff on Indian goods from 1 August 2025. CII\'s December 2025 policy work addresses the wider 50% tariff challenge on Indian exports to the US.[1][2][3]','For the EU, CBAM has been in its definitive phase since 1 January 2026. If your parts contain covered iron, steel or aluminium, your importer will need verified, plant-level emissions data from you.[4][5]','To cushion MSME exporters, CII has asked the RBI to consider a 3 to 6 month moratorium or restructuring window.[7]'],
+  blocks:[{type:'tl',title:'US duties on Indian auto parts',rows:[['3 Apr 2025','25% levy on automobiles and parts'],['1 Aug 2025','25% reciprocal tariff on Indian imports'],['Dec 2025','CII policy work on the 50% tariff challenge']]},{type:'check',title:'For CBAM, build a plant-level system',items:['Collect structured data at plant level','Calculate embedded emissions per product','Be ready for buyer questionnaires before contracts renew']},{type:'video',id:'ustariff'}],
+  next:['What has CII recommended on export diversification?','Tariff cuts for auto parts under the India-EU FTA','How do I set up plant-level emissions tracking?']},
+ {m:/gcc|global capability/i,src:['res','mkt','evt','news'],
+  p:['Global capability centres are moving beyond the largest metros. Each new centre needs local suppliers for facilities, IT hardware, catering, transport and specialised services.[1]','CII sessions on GCCs point to vendor registration and certifications as the first hurdle for smaller firms.[3]'],
+  blocks:[{type:'video',id:'gcc'},{type:'check',title:'Your next steps',items:['List the services you could supply to a GCC','Get vendor-ready: registrations and certifications','Ask CII about GCC supplier meets in your city']}],
+  next:['Which GCCs are opening near me?','What certifications do GCC buyers ask for?']},
+ {m:/delhi/i,src:['gov','res','pol'],p:['Delhi\'s industrial policy 2026 sets out support for units in the capital, including incentives for upgrading existing units and for new investment in priority sectors.[1]'],blocks:[{type:'video',id:'delhi'}],next:['Compare with Haryana\'s policy','Am I eligible for the upgrade incentive?']},
+ {m:/cbam|carbon|eu export|steel export|flange/i,live:true,src:['km_ie','km_pas','km_guj','ext_co2','km_ccus','km_fta'],
+  p:['Yes, forged flanges are likely in scope. CBAM entered its definitive phase on 1 January 2026, and it is defined by EU customs (CN) codes, not by company size. In iron and steel it already reaches downstream goods such as tubes, pipes, fittings, screws, bolts and nuts.[1][2]','Your EU importer pays through CBAM certificates priced off the EU carbon market, which has traded at about €60 to €80 per tonne of CO2. External estimates put the surcharge at $30 to $70 or more per tonne for blast-furnace steel.[3][2][4]','Most of a flange\'s embedded emissions come from the billets you buy. Sourcing lower-emission steel and tracking your own energy use is what keeps your landed price competitive.[4][3]'],
+  blocks:[{type:'stats',items:[['1 Jan 2026','Definitive phase began'],['€60–80','EU carbon price per tonne of CO2'],['≈ 1 in 4','tonnes of India\'s steel exports go to the EU'],['50 t','A year: importers below this are exempt']]},{type:'bars',title:'Unmitigated CBAM levy on India\'s EU steel exports, per year',rows:[['Low estimate',550,'€550 m'],['High estimate',1100,'€1.1 bn']],note:'Range depends on the carbon price. Source 5.'},{type:'check',title:'Your next steps',items:['Confirm the 8-digit CN code for each flange with your EU buyer','Ask if your buyer imports more than 50 tonnes of CBAM goods a year','Get emissions data from your billet supplier','Track forging and machining energy per tonne']},{type:'video',id:'cbam'}],
+  next:['What CBAM provisions are in the India-EU FTA?','How is India building a domestic carbon market?','Green steel versus blast-furnace steel by 2030']},
+ {m:/buyer|supplier|germany|introduc|partner|pune|machined/i,live:true,src:['net','ext_pub'],
+  p:['Here are four procurement leaders at Pune manufacturers who oversee sourcing of precision machined parts. None has said they are looking for a new supplier, but each one decides on vendors in their area.[1]','All four are marked unverified: one comes from CII sources and three from public profiles. CII AI suggests confirming before you reach out.[2]'],
+  blocks:[{type:'people',title:'Who to contact in Pune',items:[['EC','Head, Supply Chain and Logistics','Engine components maker · CII sources','Unverified'],['PS','Chief Supply Chain Officer','Power systems maker · public sources','Unverified'],['DE','Senior GM, Strategic Sourcing','Diesel engine maker · public sources','Unverified'],['FG','Senior Manager, Procurement','Forging and auto parts group · public sources','Unverified']]},{type:'draft',to:'Head, Supply Chain and Logistics, engine components maker',text:'Hello, we are a CII member in Pune making precision machined components (CNC turning and milling, IATF 16949). We supply two engine makers today. Could we share our capability deck and samples for your next sourcing round?'}],
+  next:['Show only verified CII members','What do engine makers ask for in a supplier audit?','Track replies to my introductions']},
+ {m:/tender/i,src:['tnd','gov'],
+  p:['Three open tenders fit a 50-person engineering firm. They are ranked by how many of the eligibility criteria you already meet.[1]'],
+  blocks:[{type:'table',title:'Open tenders that fit you',cols:['Tender','Buyer','Closes','You meet'],rows:[['Forged components for rail coaches','Central PSU','6 days','8 of 10'],['Pipe flanges and fittings','State water board','11 days','9 of 10'],['Machined parts, annual rate contract','Defence PSU','19 days','6 of 10']],note:'Sample tenders.'},{type:'check',title:'Before you bid',items:['Download documents for the first two','Check turnover and experience criteria','Start the EMD and registration steps']}],
+  next:['Pre-fill the documents for the first tender','Alert me when similar tenders open']},
+ {m:/surat|weav|textiles? pli|pli scheme for textiles|textile.*eligib/i,live:'Built from the sources the current CII AI platform found. It returned headlines and 13 sources but no written answer.',src:['it_p1','it_p2','it_p3','it_p4','it_p5','km_eco'],
+  p:['The PLI scheme for textiles was notified in September 2021 with an outlay of ₹10,683 crore, for man-made fibre products and technical textiles. Only manufacturing companies registered in India can apply.[1][2]','By April 2023 the Centre had approved 64 applications. With PM MITRA parks, the two schemes were expected to bring ₹95,000 crore of investment into textiles.[4][5]','A weaving unit in Surat qualifies only if it makes eligible products and commits to the minimum investment and turnover in the operational guidelines.[3]'],
+  blocks:[{type:'stats',items:[['₹10,683 cr','Scheme outlay'],['64','Applications approved by April 2023'],['₹95,000 cr','Investment expected, with PM MITRA']]},{type:'table',title:'Thresholds in the 2021 guidelines',cols:['Track','Minimum investment','Minimum turnover to claim'],rows:[['Part 1','₹300 crore','₹600 crore'],['Part 2','₹100 crore','₹200 crore']],note:'Check the current notification before applying.'},{type:'check',title:'Your next steps',items:['Check your products against the eligible list','Compare the thresholds with your expansion plan','Look at PM MITRA parks near Surat']}],
+  next:['Which products are eligible?','Is there support for smaller weaving units?','Tell me about PM MITRA parks in Gujarat']},
+ {m:/outlook|demand|survey|pli|compare|market size|which state/i,src:['res','mkt','gov'],
+  p:['Here is how the two compare on what CII members ask about most: support per unit of investment and the number of approved applicants. Electronics gets more support per rupee invested; textiles has a wider base of smaller applicants.[1]'],
+  blocks:[{type:'bars',title:'Incentive as a share of incremental sales (illustrative)',rows:[['Electronics',6,'4-6%'],['Textiles',4,'3-7%'],['Auto components',5,'8-13%']],note:'Illustrative ranges for comparison only. Check scheme guidelines for exact rates.'},{type:'check',title:'Your next steps',items:['Check if your products are in an eligible category','Compare the investment thresholds with your plans']}],
+  next:['Which scheme fits a ₹40 crore investment?','Show the source reports']},
+ {m:/scheme|faridabad|haryana|msme|credit|guarantee|subsid|eligib/i,live:'From the current CII AI platform. It answered in Hindi; condensed and translated here.',src:['ext_kip','ext_sub','ext_hry','ext_msme','it_cgs','it_cf','ext_mii'],
+  p:['A small manufacturing unit in Faridabad can draw on two layers of support: Haryana\'s MSME and Export Promotion Policy, which covers auto components, general engineering and metal products, and central schemes applied for through the Faridabad District Industries Centre.[1][4]','Start by keeping your Udyam registration active. Then speak to the Faridabad DIC or the Udyog Saathi helpdesk run under the RAMP programme.[4][7]'],
+  blocks:[{type:'status',title:'Schemes for you',items:[['Capital investment subsidy','Haryana · new unit or expansion','Likely eligible','ok'],['Net SGST reimbursement','Haryana · depends on your block category','Check block','mid'],['Interest subvention on machinery loans','Haryana · technology upgradation','Likely eligible','ok'],['Up to 50% of testing equipment cost','Haryana · plus ZED and LEAN incentives','Likely eligible','ok'],['Collateral-free loans (CGTMSE)','Central · term loans and working capital','Likely eligible','ok'],['PMEGP','Central · only for new micro units','New units only','mid']]},{type:'check',title:'Your next steps',items:['Keep Udyam registration active','Find your block category for SGST reimbursement','Contact the Faridabad DIC or Udyog Saathi helpdesk']}],
+  next:['Which units qualify for CGTMSE collateral-free loans?','What does the Haryana Green Cluster Scheme offer?','How does CII support Faridabad MSME clusters?']},
+ {m:/bis|qco|quality control/i,src:['gov','pol','news','res'],
+  p:['Quality control orders make BIS certification mandatory for listed products, whether made in India or imported. New orders this year added more steel, chemical and machinery items, each with its own start date.[1]','Smaller units often get extra time, so check the dates for your category. CII has asked for longer transitions on some inputs.[2]'],
+  blocks:[{type:'tl',title:'How a typical order rolls out',rows:[['Day 0','Order notified in the Gazette'],['+6 months','Comes into force for large units'],['+9 months','Small units'],['+12 months','Micro units']],note:'Typical pattern; each order sets its own dates.'},{type:'video',id:'bis'},{type:'check',title:'Your next steps',items:['List your products and imported inputs','Check each against the current orders','Start BIS licence applications']}],
+  next:['Which orders affect my products?','How long does a BIS licence take?','Alert me when a new order is notified']},
+ {m:/bengal|investment policy/i,live:true,src:['wb_ext','wb_vid','wb_ext2'],
+  p:['West Bengal\'s Investment Promotion Policy 2026 took effect on 9 May 2026. It rests on three pillars: rewarding job creation, supporting less developed districts, and strict government timelines.[1][2]','For MSMEs, the state reimburses 100% of the employer\'s EPF contribution for women and transgender employees, and 50% for men, for 10 years. Green power surcharges are waived until March 2030.[2][3]'],
+  blocks:[{type:'bars',title:'Incentive ceiling, as a share of plant and machinery investment',rows:[['Thrust sector and priority area',120,'120%'],['Thrust sector or priority area',110,'110%'],['Regular unit',100,'100%']],note:'15 thrust sectors include semiconductors, EVs and batteries, green hydrogen, textiles and pharma.'},{type:'tl',title:'Time-bound delivery',rows:[['30 days','Incentive terms locked'],['45 days','Eligibility granted after production starts'],['30 days','Claims paid']],note:'Backed by a ₹5,000 crore Assured Incentive Fund.'},{type:'video',id:'wb'}],
+  next:['How does EPF reimbursement differ for large units?','What qualifies as a mega project?','Which are the thrust sectors?']}
+];
+Object.assign(S,{net:{t:'CII member network',k:'MyCII'},tnd:{t:'Tenders on MyCII',k:'Tenders'}});
+Object.assign(S,{
+ km_ie:{t:'India Europe: Charting newer path together',k:'Knowledge Management'},
+ km_pas:{t:'CII Pascheem, April 2026',k:'Knowledge Management'},
+ km_guj:{t:'Industrial Decarbonisation session, Southern Gujarat',k:'Knowledge Management'},
+ ext_co2:{t:'co2ai.com',k:'External'},
+ km_ccus:{t:'Circular carbon economy through CCUS',k:'Knowledge Management'},
+ km_fta:{t:'India-EU FTA: Unlocking new avenues',k:'Knowledge Management'},
+ km_cbam:{t:"EU's Carbon Border Adjustment Mechanism",k:'Knowledge Management'},
+ km_elec:{t:'CII Quarterly Electronics Diary',k:'Knowledge Management'},
+ km_mfg:{t:'Manufacturing Excellence Newsletter, Jun-Aug 2025',k:'Knowledge Management'},
+ pol_tar:{t:'Export diversification and the 50% tariff challenge, Dec 2025',k:'CII Policy'},
+ pol_rbi:{t:'Temporary restructuring for tariff-hit MSMEs, Sep 2025',k:'CII Policy'},
+ ext_kip:{t:'kipfinancial.com',k:'External'},ext_sub:{t:'subsidysetu.com',k:'External'},ext_hry:{t:'haryanaindustries.com',k:'External'},
+ ext_msme:{t:'msme.gov.in',k:'Government'},it_cgs:{t:'Loans to MSMEs under the credit guarantee scheme',k:'Info Tracker'},it_cf:{t:'Centre to launch collateral-free loan schemes, Nov 2024',k:'Info Tracker'},ext_mii:{t:'makeinindia.com',k:'External'},
+ it_p1:{t:'Govt notifies ₹10,683-cr PLI scheme for textiles, Sep 2021',k:'Info Tracker'},it_p2:{t:'Only manufacturing firms registered in India eligible, Sep 2021',k:'Info Tracker'},it_p3:{t:'Operational guidelines finalised, Dec 2021',k:'Info Tracker'},it_p4:{t:'Centre approves 64 applications, Apr 2023',k:'Info Tracker'},it_p5:{t:'PM MITRA and PLI to bring ₹95,000 cr, Oct 2024',k:'Info Tracker'},km_eco:{t:'CII Economy Update',k:'Knowledge Management'},
+ wb_ext:{t:'West Bengal Investment Promotion Policy 2026',k:'External'},wb_vid:{t:'West Bengal Investment Policy 2026: Key Incentives',k:'CII Insights video'},wb_ext2:{t:'State incentive summaries',k:'External'},
+ ext_pub:{t:'Company websites and public profiles',k:'Public sources'}
+});
+
+const GEN={src:['res','mkt','gov','news'],
+ p:['Here is what CII\'s collections and official sources say on this. The answer depends on your sector, size and location, so it is tailored to a typical MSME manufacturer.[1]','If you share your sector and state, CII AI can narrow this to schemes, buyers and deadlines that fit you.[2]'],
+ blocks:[{type:'check',title:'Your next steps',items:['Tell CII AI your sector and state','Save this answer','Set an alert for updates on this topic']}],
+ next:['Narrow this to my sector','Who in the CII network can help?']};
+function resolve(q){
+ const m=meta(q);
+ if(m)return {src:m.src,p:m.p,blocks:[...(m.links?[{type:'links',items:m.links}]:[]),{type:'check',title:m.th||'Your next steps',items:m.todo}],next:m.next};
+ const v=Object.values(VID).find(v=>q.toLowerCase().includes(v.t.toLowerCase().slice(0,22)));
+ const a=ANS.find(x=>x.m.test(q));
+ if(v&&!a)return {src:['res','gov'],p:['Here is the two-minute CII Insights video on this, with the key points below.[1]'],blocks:[{type:'video',id:Object.keys(VID).find(k=>VID[k]===v)}],next:['What does this mean for my business?']};
+ return a||GEN;
+}
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>';
+function blockH(b){
+ const n=b.note?`<p class="note">${esc(b.note)}</p>`:'';
+ if(b.type==='check')return `<div class="blk"><h4>${esc(b.title)}</h4>${b.items.map((t,i)=>`<div class="mrow"><span>${esc(t)}</span><span class="check ${i?'off':''}">${i?'':CK}</span></div>`).join('')}</div>`;
+ if(b.type==='table')return `<div class="blk"><h4>${esc(b.title)}</h4><div class="tbl"><table><thead><tr>${b.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${n}</div>`;
+ if(b.type==='tl')return `<div class="blk"><h4>${esc(b.title)}</h4><div class="tl2">${b.rows.map(([a,c])=>`<div><b>${esc(a)}</b><span>${esc(c)}</span></div>`).join('')}</div>${n}</div>`;
+ if(b.type==='video'){const v=VID[b.id];return `<div class="blk"><div class="vid" data-vid="${b.id}" role="button" tabindex="0"><div class="im"><img src="${v.img}" alt=""><span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></div><div><b>${esc(v.t)}</b><small>CII Insights · ${v.d}</small></div></div></div>`}
+ if(b.type==='people')return `<div class="blk"><h4>${esc(b.title)}</h4><div class="ppl">${b.items.map(([c,t,s,f])=>`<div class="mrow"><div style="display:flex;gap:12px;align-items:center"><span class="av">${c}</span><div>${esc(t)}<small>${esc(s)}</small></div></div><span class="st ${f==='Strong match'?'ok':f==='Good match'?'mid':f==='Unverified'?'unv':''}">${esc(f)}</span></div>`).join('')}</div><p class="note">Names left out on purpose. The live answer named real people.</p></div>`;
+ if(b.type==='draft')return `<div class="blk"><h4>Introduction drafted for you</h4><small class="mute">To: ${esc(b.to)}</small><div class="draft">${esc(b.text)}</div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="pill" type="button">Approve and send through CII</button><button class="pill ghost" type="button">Edit</button></div></div>`;
+ if(b.type==='status')return `<div class="blk"><h4>${esc(b.title)}</h4>${b.items.map(([t,s,l,c])=>`<div class="mrow"><div>${esc(t)}<small>${esc(s)}</small></div><span class="st ${c}">${esc(l)}</span></div>`).join('')}</div>`;
+ if(b.type==='bars'){const mx=Math.max(...b.rows.map(r=>r[1]));return `<div class="blk"><h4>${esc(b.title)}</h4><div class="hbars">${b.rows.map(([l,v,d])=>`<div class="r"><span>${esc(l)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><em>${esc(d)}</em></div>`).join('')}</div>${n}</div>`}
+ if(b.type==='stats')return `<div class="blk kpis">${b.items.map(([v,l],i)=>`<div style="--d:${i*90}ms"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+ if(b.type==='links')return `<div class="links" style="margin:0">${b.items.map(([h,t])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(t)}</a>`).join('')}</div>`;
+ return '';
+}
+const IC2={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>',up:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/>'};
+const ic2=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC2[k]}</svg>`;
+function turnH(q,a,live){
+ const steps=['Understood the question','Searched '+a.src.length+' CII sources','Checked official data','Ranked for your profile'];
+ return `<div class="turn${live?' busy':''}"><div class="ub">${esc(q)}</div><div class="ab">
+  <div class="ahead"><svg class="mark" viewBox="0 0 100 100">${markSvg}</svg><span>CII AI</span><button class="trace" type="button">${live?'Working':'Searched '+a.src.length+' CII sources · 2.4 s'}</button></div>
+  <div class="tsteps">${steps.map(s=>`<div>${ico('check')}<span>${s}</span></div>`).join('')}</div>
+  <div class="prose">${a.p.map(p=>`<p class="fade">${esc(p).replace(/\[(\d+)\]/g,'<sup class="cite">$1</sup>')}</p>`).join('')}</div>
+  ${a.blocks.map(b=>`<div class="fade">${blockH(b)}</div>`).join('')}
+  ${a.live?`<p class="livetag fade"><span></span>${esc(a.live===true?'From the current CII AI platform, asked on 15 December 2026. Condensed.':a.live)}</p>`:''}
+  <div class="srow fade">${a.src.map((k,i)=>`<span><i>${i+1}</i><b>${esc(S[k].t)}</b>${esc(S[k].k)}</span>`).join('')}</div>
+  <div class="acts2 fade"><button type="button">${ic2('copy')}Copy</button><button type="button">${ic2('save')}Save</button><button type="button">${ic2('wa')}Send to WhatsApp</button><button type="button" aria-label="Helpful">${ic2('up')}</button></div>
+  <div class="chips fade" style="justify-content:flex-start;margin:0">${a.next.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+ </div></div>`;
+}
+const TURNS=[];let fresh=false;
+function renderChat(){
+ $('#gallery').style.display=TURNS.length?'none':'block';
+ $('#thread').innerHTML=TURNS.map((t,i)=>turnH(t.q,t.a,fresh&&i===TURNS.length-1)).join('');
+ const els=[...document.querySelectorAll('#thread .turn')];
+ els.forEach((el,i)=>{if(!(fresh&&i===els.length-1))el.querySelectorAll('.fade').forEach(f=>f.classList.add('in'))});
+ if(fresh&&els.length===1)window.scrollTo({top:0});
+ if(fresh&&els.length){const el=els.at(-1);fresh=false;
+  if(TURNS.length>1)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  const d=reduce?0:1;let t=0;const st=[...el.querySelectorAll('.tsteps div')];
+  st.forEach(s=>{t+=260*d;setTimeout(()=>s.classList.add('done'),t)});
+  t+=200*d;setTimeout(()=>{el.classList.remove('busy');el.querySelector('.trace').textContent='Searched '+st.length+' steps · 2.4 s'},t);
+  el.querySelectorAll('.fade').forEach(f=>{t+=150*d;setTimeout(()=>f.classList.add('in'),t)});
+ }
+}
+document.addEventListener('click',e=>{const t=e.target.closest('.trace');if(t)t.closest('.ab').querySelector('.tsteps').classList.toggle('open')});
+$('#newChat').onclick=()=>{TURNS.length=0;renderChat();window.scrollTo({top:0})};
+const GAL=[
+ ['doc','Explain a policy','Timeline and checklist','What changed in BIS quality control orders this quarter?'],
+ ['check','Check eligibility','Schemes with your status','Which schemes can a forging unit in Faridabad apply for?'],
+ ['chart','Estimate a cost','Table with the numbers','How will CBAM affect my steel exports to the EU?'],
+ ['people','Find buyers','Contacts and a drafted intro','Find buyers in Pune for precision machined components'],
+ ['doc','Match tenders','Ranked by how well you fit','Which tenders closing this month fit a 50-person engineering firm?'],
+ ['eye','Watch the short version','A two-minute CII video','Summarise the India-EU trade deal for exporters'],
+ ['trend','Check a scheme','Numbers and thresholds','Is a weaving unit in Surat eligible for the textiles PLI?'],
+ ['shield','Ask about CII AI','Answers about this site','Is my data safe with CII AI?']
+];
+$('#galGrid').innerHTML=GAL.map(([i,t,s,q])=>`<button class="card lift gcard" data-q="${esc(q)}"><div class="glyph">${ico(i)}</div><h3>${t}</h3><p>${s}</p><span class="q">${esc(q)}</span></button>`).join('');
+/* video player */
+let vt=null;
+function openVid(id){const v=VID[id];$('#vImg').src=v.img;$('#vT').textContent=v.t;$('#vCC').textContent=v.cc;$('#vMeta').textContent='CII Insights · '+v.d;const bar=$('#vBar');bar.style.transition='none';bar.style.width='0';$('#vModal').classList.add('open');requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=reduce?'none':'width 20s linear';bar.style.width='100%'}));$('#vClose').focus()}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-vid]');if(v){e.preventDefault();openVid(v.dataset.vid)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.closest&&e.target.closest('[data-vid]');if(v)openVid(v.dataset.vid)}});
+$('#vClose').onclick=()=>$('#vModal').classList.remove('open');
+$('#vModal').addEventListener('click',e=>{if(e.target.id==='vModal')$('#vModal').classList.remove('open')});
+/* a conversation preview on the home page */
+$('#homeChat').innerHTML=turnH('How will CBAM affect my steel exports to the EU?',ANS.find(a=>a.m.test('cbam')),false);
+$('#homeChat').querySelectorAll('.fade').forEach(f=>f.classList.add('in'));
+
+/* routing */
+const VIEWS=['home','ecosystem','platform','sources','insights','roadmap','privacy','about-cii','ask'];
+let lastQ=EX[1];
+function route(){
+ let h=location.hash.slice(1);if(!VIEWS.includes(h))h='home';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+ document.querySelectorAll('.hnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
+ if(a11y)a11y.setAttribute('aria-current','page');
+ closeMenu();
+ if(h==='ask')renderChat();
+ window.scrollTo({top:0,behavior:'instant'});
+ dockCheck();
+}
+let a11y=null;
+function ask(q){q=(q||'').trim();if(!q)return;TURNS.push({q,a:resolve(q)});fresh=true;$('#dockQ').value='';$('#heroQ').value='';if(location.hash==='#ask')renderChat();else location.hash='ask'}
+$('#heroForm').addEventListener('submit',e=>{e.preventDefault();ask($('#heroQ').value||EX[ei])});
+$('#dock').addEventListener('submit',e=>{e.preventDefault();ask($('#dockQ').value)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-q]');if(el){e.preventDefault();ask(el.dataset.q)}});
+
+/* dock visibility: hidden while the hero search is on screen */
+let heroVisible=true;
+const heroObs=new IntersectionObserver(es=>{heroVisible=es[0].isIntersecting;dockCheck()},{rootMargin:'-64px 0px 0px 0px'});
+heroObs.observe($('#heroForm'));
+function dockCheck(){const home=$('#v-home').classList.contains('on');$('#dock').classList.toggle('away',home&&heroVisible)}
+addEventListener('scroll',()=>$('#top').classList.toggle('lined',scrollY>8),{passive:true});
+
+/* menu */
+const MENU=[['home','Home','Start with a question'],['platform','Platform','What CII AI does and how it works'],['ecosystem','Ecosystem','Every CII source, and why it matters to you'],['sources','Sources','Where answers come from'],['insights','Insights','Videos and briefs'],['roadmap','What\'s ahead','New in 2027'],['privacy','Privacy','How your data is handled'],['https://www.cii.in','About CII','Opens cii.in']];
+$('#menuList').innerHTML=MENU.map(([h,t,d])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${t}</b><span>${d}</span></a>`).join('')+`<a href="/app/"><b>Log in or sign up</b><span>Open the CII AI platform</span></a>`;
+function closeMenu(){$('#menu').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
+$('#menuBtn').onclick=()=>{$('#menu').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuClose').focus()};
+$('#menuClose').onclick=closeMenu;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();const t=$('#dock').classList.contains('away')?$('#heroQ'):$('#dockQ');t.focus()}});
+$('#whyBtn').onclick=()=>{const o=$('#why').classList.toggle('on');$('#whyBtn').setAttribute('aria-expanded',o)};
+
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

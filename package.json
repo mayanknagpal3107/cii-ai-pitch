@@ -1,0 +1,11 @@
+{
+  "name": "cii-ai-pitch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:app": "npm --prefix prototype ci",
+    "dev": "npm --prefix prototype run dev",
+    "build": "npm --prefix prototype run build && node scripts/assemble.mjs",
+    "preview": "npx --yes serve dist"
+  }
+}

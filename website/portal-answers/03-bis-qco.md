@@ -1,0 +1,2 @@
+Q: What changed in BIS quality control orders for steel and engineering goods like gears and forgings this year, and what must an MSME manufacturer do?
+Portal: ~90 s. RESULT: no written answer ("wasn't able to generate a full written summary"). Snippets returned were off-topic: data centres in Kerala; CO2 pipeline safety standards; CII recommendations for MSMEs on Middle East disruption. 2 sources.

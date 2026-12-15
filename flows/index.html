@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CII AI user flows</title>
+<meta name="claude:search" content="User flow diagrams for a proposed CII AI member platform. Tabs show the whole ecosystem, the ways people enter, five end-to-end journeys in swimlanes, and each module on its own. Standard flowchart symbols in colour: entry pills, screens, decision diamonds, AI steps, data sources and outcomes. Similar to a UX user-flow map or service blueprint.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FAFAF9,#0C0C0D);--panel:light-dark(#FFFFFF,#151517);--ink:light-dark(#0A0A0A,#F4F4F5);--mute:light-dark(#6B6B6B,#9A9AA2);--line:light-dark(#E7E5E4,#2A2A2E);--lane:light-dark(#F4F3F1,#121214);
+--g:light-dark(#16A34A,#4ADE80);--gf:light-dark(#E7F8EC,#0D2A17);
+--a:light-dark(#D97706,#FBBF24);--af:light-dark(#FEF4DC,#2E2208);
+--v:light-dark(#7C3AED,#A78BFA);--vf:light-dark(#F0EBFE,#1F1636);
+--b:light-dark(#2563EB,#60A5FA);--bf:light-dark(#E3ECFD,#0E1D3A);
+--s:light-dark(#78716C,#A8A29E);--sf:light-dark(#F2F1EF,#1C1C1F);
+--k:light-dark(#0A0A0A,#F4F4F5);--kt:light-dark(#FAFAF9,#0A0A0A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1360px;margin:0 auto;padding:40px 24px 64px}
+h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',sans-serif;letter-spacing:-.02em;margin:0 0 10px;max-width:900px}
+.lede{color:var(--mute);margin:0 0 28px;max-width:720px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+nav a{padding:10px 18px;border-radius:999px;color:var(--ink);text-decoration:none;border:1px solid var(--line);font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav a:focus-visible,.pill:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13px;color:var(--mute);padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:22px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.view{display:none}.view.on{display:block}
+.cap{font-size:15px;color:var(--mute);margin:14px 0 0;max-width:820px}
+.cap b{color:var(--ink);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}
+.scroll svg{display:block;height:auto}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;min-height:120px}
+.info h3{font:600 22px/1.15 'Inter Tight',sans-serif;margin:0 0 12px}
+.info p{margin:0 0 12px;font-size:15px}
+.info .k{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--sf);border:1px solid var(--line)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pill{font:inherit;font-size:15px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
+.pill.on{border-color:var(--v);box-shadow:inset 0 0 0 1px var(--v)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px}
+.mod{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.mod header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mod h3{font:600 20px/1.15 'Inter Tight',sans-serif;margin:0}
+.when{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--gf);color:var(--g)}
+.when.later{background:var(--sf);color:var(--s)}
+.mod svg{width:100%;height:auto}
+.mod p{margin:0;font-size:14px}
+.mod p .k{color:var(--mute)}
+.foot{margin-top:28px;font-size:13px;color:var(--mute)}
+/* svg */
+.n text{fill:var(--ink);font:500 13.5px Inter,sans-serif}
+.n .sh{stroke-width:1.5}
+.t-start .sh{fill:var(--gf);stroke:var(--g)}
+.t-end .sh,.t-end .in{fill:var(--bf);stroke:var(--b)}
+.t-end .in{fill:none;stroke-width:1}
+.t-screen .sh{fill:var(--panel);stroke:var(--ink)}
+.t-dec .sh{fill:var(--af);stroke:var(--a)}
+.t-ai .sh{fill:var(--vf);stroke:var(--v)}
+.t-data .sh{fill:var(--sf);stroke:var(--s)}
+.t-sys .sh{fill:var(--k);stroke:var(--k)}
+.t-sys text{fill:var(--kt)}
+.n.later .sh{stroke-dasharray:5 4}
+.e{fill:none;stroke:var(--s);stroke-width:1.4}
+.e.back{stroke-dasharray:4 4}
+.flow{fill:none;stroke:var(--v);stroke-width:2;stroke-dasharray:2 18;opacity:0;stroke-linecap:round}
+.el rect{fill:var(--panel)}
+.el text{fill:var(--mute);font:500 11.5px Inter,sans-serif}
+.lanebg{fill:var(--lane)}
+.lanet{fill:var(--mute);font:600 13.5px Inter,sans-serif}
+.arrow{fill:var(--s)}
+svg.live .n{animation:pop .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * 35ms)}
+svg.live .flow{opacity:.5;animation:run 1.2s linear infinite}
+svg.pick .n,svg.pick .e,svg.pick .el,svg.pick .flow{opacity:.18;transition:opacity .25s}
+svg.pick .on{opacity:1}
+svg.pick .flow.on{opacity:.9}
+.click svg.live .flow{opacity:0}
+.click svg.pick .flow.on{opacity:.9}
+.click .n{cursor:pointer}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes run{to{stroke-dashoffset:-36}}
+@media(prefers-reduced-motion:reduce){svg.live .n{animation:none}svg.live .flow{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Every way into CII AI ends in the same place: one member brain, many doors</h1>
+<p class="lede">User flows for the proposal. Pick a view; on the ecosystem map, tap any block to see how it works alone and what it connects to.</p>
+<nav id="tabs">
+<a href="#ecosystem">Ecosystem</a><a href="#ways-in">Ways in</a><a href="#journeys">Journeys</a><a href="#modules">Modules</a>
+</nav>
+<div class="legend" id="legend"></div>
+
+<section class="view" id="v-ecosystem">
+<div class="stage">
+<aside class="info" id="info"><h3>The whole system</h3><p>Six doors, one gateway, one brain. Every channel reaches the same advisors, and every answer is checked before it goes out.</p><p class="k">Tap any block to isolate it.</p></aside><div class="scroll click"><svg id="eco" role="img" aria-label="CII AI ecosystem: six channels pass through one gateway to advisors, the member brain and skills, then a model router, guardrails and retrieval over CII sources, then a generative UI composer that produces six kinds of outcome."></svg></div>
+
+</div>
+<p class="cap"><b>How it fits together.</b> Each block is a module: it can ship alone, plug into the others, or be switched off by CII.</p>
+</section>
+
+<section class="view" id="v-ways-in">
+<div class="scroll"><svg id="ways" role="img" aria-label="Six entry points lead to a sign-in check. Members on their first visit go through onboarding and the ecosystem map to their Today home; returning members go straight home; guests try three questions and either join through plans or leave with a WhatsApp nudge."></svg></div>
+<p class="cap"><b>Six doors in.</b> Guests feel the value before paying; new members are onboarded once; returning members land straight on their home.</p>
+</section>
+
+<section class="view" id="v-journeys">
+<div class="pills" id="jp"></div>
+<div class="scroll"><svg id="jour" role="img"></svg></div>
+<p class="cap" id="jcap"></p>
+</section>
+
+<section class="view" id="v-modules">
+<div class="mods" id="mods"></div>
+</section>
+
+<p class="foot">Sample journeys for illustration. Release timing is a discussion draft.</p>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wrapT=(s,n)=>{const w=s.split(' '),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>n&&l){L.push(l);l=x}else l=(l+' '+x).trim()}if(l)L.push(l);return L};
+
+function shape(n){
+  const {x,y,w,h}=n,l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;
+  switch(n.t){
+    case 'start':return `<rect class="sh" x="${l}" y="${t}" width="${w}" height="${h}" rx="${h/2}"/>`;
+    case 'end':return `<rect class="sh" x="${l}" y="${t}" width="${w}" height="${h}" rx="${h/2}"/><rect class="in" x="${l+4}" y="${t+4}" width="${w-8}" height="${h-8}" rx="${h/2-4}"/>`;
+    case 'dec':return `<polygon class="sh" points="${x},${t} ${r},${y} ${x},${b} ${l},${y}"/>`;
+    case 'ai':return `<polygon class="sh" points="${l+12},${t} ${r-12},${t} ${r},${y} ${r-12},${b} ${l+12},${b} ${l},${y}"/>`;
+    case 'data':return `<polygon class="sh" points="${l+12},${t} ${r},${t} ${r-12},${b} ${l},${b}"/>`;
+    case 'sys':return `<rect class="sh" x="${l}" y="${t}" width="${w}" height="${h}" rx="6"/>`;
+    default:return `<rect class="sh" x="${l}" y="${t}" width="${w}" height="${h}" rx="10"/>`;
+  }
+}
+function rpath(p,rad){
+  let d=`M${p[0][0]},${p[0][1]}`;
+  for(let i=1;i<p.length-1;i++){
+    const [ax,ay]=p[i-1],[bx,by]=p[i],[cx,cy]=p[i+1];
+    const r1=Math.min(rad,Math.hypot(bx-ax,by-ay)/2,Math.hypot(cx-bx,cy-by)/2);
+    const ux=Math.sign(bx-ax),uy=Math.sign(by-ay),vx=Math.sign(cx-bx),vy=Math.sign(cy-by);
+    d+=` L${bx-ux*r1},${by-uy*r1} Q${bx},${by} ${bx+vx*r1},${by+vy*r1}`;
+  }
+  const z=p[p.length-1];return d+` L${z[0]},${z[1]}`;
+}
+
+function draw(svg,spec){
+  const S=Object.assign({colW:250,rowH:100,nw:184,nh:62,fs:22,pad:30},spec);
+  const laneW=S.lanes?128:0;
+  const N={};let rs=[];
+  S.nodes.forEach((n,i)=>{n.i=i;n.w=n.w||(n.t==='dec'?Math.min(156,S.nw):S.nw);n.h=n.t==='dec'?Math.max(84,S.nh+20):S.nh;N[n.id]=n;rs.push(n.r)});
+  if(S.lanes)S.lanes.forEach(l=>{rs.push(l.from-.5);rs.push(l.to+.5)});
+  const r0=Math.min(...S.nodes.map(n=>n.r-n.h/2/S.rowH),...(S.lanes?S.lanes.map(l=>l.from-.5):[]));
+  const X=c=>laneW+S.pad+S.nw/2+c*S.colW, Y=r=>S.pad+(r-r0)*S.rowH;
+  S.nodes.forEach(n=>{n.x=X(n.c);n.y=Y(n.r)});
+  let W=Math.max(...S.nodes.map(n=>n.x+n.w/2))+S.pad, H=Math.max(...S.nodes.map(n=>n.y+n.h/2))+S.pad;
+  if(S.lanes)H=Math.max(H,Y(Math.max(...S.lanes.map(l=>l.to))+.5)+S.pad/2);
+  let o=`<defs><marker id="ar-${svg.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0,1 L10,5 L0,9 z"/></marker></defs>`;
+  if(S.lanes)S.lanes.forEach((l,k)=>{const t=Y(l.from-.5),h=Y(l.to+.5)-t;o+=`<rect class="lanebg" x="0" y="${t}" width="${W}" height="${h}" opacity="${k%2?0.55:1}"/><text class="lanet" x="16" y="${t+h/2+4}">${esc(l.name)}</text>`});
+  const R=n=>n.x+n.w/2,Lx=n=>n.x-n.w/2,T=n=>n.y-n.h/2,B=n=>n.y+n.h/2;
+  let es='',ls='';
+  S.edges.forEach((e,k)=>{
+    const [a,b,lab,opt]=[N[e[0]],N[e[1]],e[2],e[3]||{}];let p,lx,ly;
+    if(opt.v||b.c<a.c-.01){const up=b.y<a.y;const y1=up?T(a):B(a),y2=up?B(b):T(b),my=(y1+y2)/2;p=[[a.x,y1],[a.x,my],[b.x,my],[b.x,y2]];lx=(a.x+b.x)/2;ly=my}
+    else if(Math.abs(a.c-b.c)<.01){const dn=b.y>a.y;p=[[a.x,dn?B(a):T(a)],[b.x,dn?T(b):B(b)]];lx=a.x;ly=(p[0][1]+p[1][1])/2}
+    else{const x1=R(a),x2=Lx(b);if(Math.abs(a.y-b.y)<1){p=[[x1,a.y],[x2,b.y]];lx=(x1+x2)/2}else{const mx=x1+(opt.mid||22);p=[[x1,a.y],[mx,a.y],[mx,b.y],[x2,b.y]];lx=(mx+x2)/2}ly=b.y}
+    const d=rpath(p,10);
+    es+=`<path class="e${opt.back?' back':''}" data-a="${a.id}" data-b="${b.id}" d="${d}" marker-end="url(#ar-${svg.id})"/><path class="flow" data-a="${a.id}" data-b="${b.id}" d="${d}"/>`;
+    if(lab){const tw=lab.length*6.4+14;ls+=`<g class="el" data-a="${a.id}" data-b="${b.id}"><rect x="${lx-tw/2}" y="${ly-10}" width="${tw}" height="20" rx="10"/><text x="${lx}" y="${ly+4}" text-anchor="middle">${esc(lab)}</text></g>`}
+  });
+  let ns='';
+  S.nodes.forEach(n=>{
+    const lines=wrapT(n.l,n.t==='dec'?Math.round(S.fs*.72):Math.round(S.fs*(n.w/S.nw))),lh=16.5,sy=n.y-(lines.length-1)*lh/2+4;
+    ns+=`<g class="n t-${n.t}${n.later?' later':''}" data-id="${n.id}" style="--i:${n.o??n.i}" tabindex="${S.click?0:-1}">${shape(n)}${lines.map((t,j)=>`<text x="${n.x}" y="${sy+j*lh}" text-anchor="middle">${esc(t)}</text>`).join('')}</g>`;
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.style.width='100%';svg.style.minWidth=S.fit?'0':Math.round(W*.86)+'px';
+  svg.innerHTML=o+es+ls+ns;
+  svg.classList.remove('live');void svg.getBoundingClientRect();svg.classList.add('live');
+  return N;
+}
+
+// legend
+const lg=[['start','Entry point'],['screen','Screen'],['dec','Decision'],['ai','AI step'],['data','Data or source'],['end','Outcome'],['sys','Core platform']];
+document.getElementById('legend').innerHTML=lg.map(([t,l])=>{const n={t,x:22,y:13,w:t==='dec'?24:40,h:t==='dec'?22:20};return `<span><svg width="46" height="26" viewBox="0 0 46 26"><g class="n t-${t}">${shape(n).replace(/rx="\d+"/g,'rx="'+(t==='start'||t==='end'?10:4)+'"')}</g></svg>${l}</span>`}).join('')+`<span><svg width="46" height="26" viewBox="0 0 46 26"><g class="n t-screen later"><rect class="sh" x="3" y="3" width="40" height="20" rx="4"/></g></svg>Planned for later</span>`;
+
+// ECOSYSTEM
+const eco={click:true,colW:250,rowH:92,nodes:[
+ {id:'web',t:'start',c:0,r:0,l:'Web app',a:'Full home, Ask, advisors and plans'},
+ {id:'mob',t:'start',c:0,r:1,l:'Mobile app and widgets',a:'Brief and alerts on the home screen',later:1},
+ {id:'wa',t:'start',c:0,r:2,l:'WhatsApp and Telegram',a:'Voice notes in, briefs and alerts out',later:1},
+ {id:'chr',t:'start',c:0,r:3,l:'Chrome extension',a:'Reads the tab, such as a tender page',later:1},
+ {id:'my',t:'start',c:0,r:4,l:'MyCII and CII sites',a:'Advisors embedded in member pages and events',later:1},
+ {id:'mail',t:'start',c:0,r:5,l:'Email, Drive, Calendar',a:'Connectors and MCP bring in member context',later:1},
+ {id:'gw',t:'sys',c:1,r:2.5,l:'Gateway: sign-in, tier, consent',a:'One door for every channel: who you are, what your plan allows, what you agreed to share'},
+ {id:'brain',t:'ai',c:2,r:1,l:'Member brain',a:'Profile, goals and history the member can see, edit and export'},
+ {id:'adv',t:'ai',c:2,r:2.5,l:'Advisors: CII AI, Setu, Saathi, Niti, Nivida, Vyapar',a:'Each advisor can be embedded or sold on its own'},
+ {id:'sk',t:'ai',c:2,r:4,l:'Skills, reminders, triggers',a:'Rules like: when a new QCO hits my HS code, brief me'},
+ {id:'ctl',t:'sys',c:3,r:-1,w:420,l:'Control room (CII): models, source weights, tiers, quality',a:'CII runs the platform without engineering tickets'},
+ {id:'rt',t:'sys',c:3,r:1,l:'Model router',a:'Gemini, Claude or a local model, chosen per task'},
+ {id:'gr',t:'sys',c:3,r:2.5,l:'Guardrails: PII mask, evals',a:'Masks names and checks quality before anything leaves'},
+ {id:'ret',t:'sys',c:3,r:4,l:'Retrieval and source registry',a:'Finds, weights and cites CII content'},
+ {id:'src',t:'data',c:3,r:5.5,w:440,l:'CII sources: reports, Intelscribe, policy, tenders, notifications, videos, web',a:'Cleaned, scored and refreshed on a schedule'},
+ {id:'gen',t:'ai',c:4,r:2.5,l:'Generative UI composer',a:'Turns answers into calculators, reports, slides and cards'},
+ {id:'o1',t:'end',c:5,r:0,l:'Answer with sources',a:'Every claim cited'},
+ {id:'o2',t:'end',c:5,r:1,l:'Report and slides',a:'Ready to share with a CA or board'},
+ {id:'o3',t:'end',c:5,r:2,l:'Intro to a member',a:'Drafted, approved, tracked'},
+ {id:'o4',t:'end',c:5,r:3,l:'Tender pre-fill',a:'Documents drafted for review'},
+ {id:'o5',t:'end',c:5,r:4,l:'Alert or daily brief',a:'Pushed to the member’s channel of choice'},
+ {id:'o6',t:'end',c:5,r:5,l:'Event invite',a:'Matched to interests and location'}],
+ edges:[['web','gw'],['mob','gw'],['wa','gw'],['chr','gw'],['my','gw'],['mail','gw'],
+ ['gw','adv','who, tier'],['brain','adv','context'],['sk','adv','fires'],
+ ['adv','rt'],['adv','gr'],['adv','ret'],['ctl','rt','configures'],['src','ret','indexed'],
+ ['rt','gen'],['gr','gen'],['ret','gen'],
+ ['gen','o1'],['gen','o2'],['gen','o3'],['gen','o4'],['gen','o5'],['gen','o6']]};
+
+// WAYS IN
+const ways={rowH:96,nodes:[
+ {id:'e1',t:'start',c:0,r:0,l:'Search or cii.in'},
+ {id:'e2',t:'start',c:0,r:1,l:'MyCII portal'},
+ {id:'e3',t:'start',c:0,r:2,l:'QR code at a CII event'},
+ {id:'e4',t:'start',c:0,r:3,l:'WhatsApp invite link',later:1},
+ {id:'e5',t:'start',c:0,r:4,l:'Newsletter or referral'},
+ {id:'e6',t:'start',c:0,r:5,l:'Chrome extension',later:1},
+ {id:'d1',t:'dec',c:1,r:2.5,l:'Signed in?'},
+ {id:'d2',t:'dec',c:2,r:1,l:'First visit?'},
+ {id:'g1',t:'screen',c:2,r:4,l:'Guest home'},
+ {id:'s1',t:'screen',c:3,r:0,l:'Confirm what CII knows'},
+ {id:'g2',t:'ai',c:3,r:4,l:'Try 3 free questions'},
+ {id:'s2',t:'ai',c:4,r:0,l:'Business brain fills in'},
+ {id:'d3',t:'dec',c:4,r:4,l:'Sees value?'},
+ {id:'s3',t:'screen',c:5,r:0,l:'Ecosystem map moment'},
+ {id:'g3',t:'screen',c:5,r:4,l:'Plans and sign-up'},
+ {id:'g4',t:'end',c:5,r:5.4,l:'Leaves with a WhatsApp nudge'},
+ {id:'h',t:'screen',c:6,r:1,l:'Today: personal home'},
+ {id:'z',t:'end',c:7,r:1,l:'Weekly habit: brief, alerts, advisors'}],
+ edges:[['e1','d1'],['e2','d1'],['e3','d1'],['e4','d1'],['e5','d1'],['e6','d1'],
+ ['d1','d2','yes'],['d1','g1','no'],['d2','s1','yes'],['d2','h','no'],
+ ['s1','s2'],['s2','s3'],['s3','h'],['g1','g2'],['g2','d3'],['d3','g3','yes'],['d3','g4','no',{v:1}],
+ ['g3','s1','joins',{v:1,back:1}],['h','z']]};
+
+// JOURNEYS
+const L3=[{name:'Member',from:0,to:1},{name:'CII AI',from:2,to:2},{name:'CII network',from:3,to:3}];
+const J=[
+ {k:'Export question by voice',cap:'<b>Rakesh, forging exporter.</b> A Hindi voice note on WhatsApp becomes a costed answer and a report his CA can use.',lanes:L3,nodes:[
+  {id:'a1',t:'start',c:0,r:0,l:'Voice note on WhatsApp'},{id:'a2',t:'ai',c:1,r:2,l:'Transcribes, routes to Vyapar'},{id:'a3',t:'data',c:2,r:3,l:'Tariff notices, CII trade reports'},{id:'a4',t:'ai',c:3,r:2,l:'Works out duty for his HS codes'},{id:'a5',t:'screen',c:4,r:0,l:'Answer, sources, calculator'},{id:'a6',t:'dec',c:5,r:0,l:'Go deeper?'},{id:'a7',t:'ai',c:6,r:2,l:'Builds report and slides'},{id:'a9',t:'end',c:6,r:1,l:'Saved to his Today brief'},{id:'a8',t:'end',c:7,r:0,l:'Shares with his CA'}],
+  edges:[['a1','a2'],['a2','a3','searches'],['a3','a4'],['a4','a5'],['a5','a6'],['a6','a7','yes'],['a6','a9','no'],['a7','a8']]},
+ {k:'Find a partner',cap:'<b>Connect.</b> A plain request becomes three scored matches, an approved intro and a tracked reply.',lanes:L3,nodes:[
+  {id:'b1',t:'start',c:0,r:0,l:'Asks for forging simulation experts in Delhi'},{id:'b2',t:'ai',c:1,r:2,l:'Setu matches need and profile'},{id:'b3',t:'data',c:2,r:3,l:'CII member directory'},{id:'b4',t:'screen',c:3,r:0,l:'Three matches with fit scores'},{id:'b5',t:'dec',c:4,r:0,l:'Approve intro?'},{id:'b6',t:'ai',c:5,r:2,l:'Drafts and sends intro'},{id:'b10',t:'end',c:5,r:1,l:'Refines and searches again'},{id:'b7',t:'data',c:6,r:3,l:'Other member gets the intro'},{id:'b8',t:'ai',c:7,r:2,l:'Tracks reply, nudges after 3 days'},{id:'b9',t:'end',c:8,r:0,l:'Meeting booked'}],
+  edges:[['b1','b2'],['b2','b3','queries'],['b3','b4'],['b4','b5'],['b5','b6','yes'],['b5','b10','no'],['b6','b7'],['b7','b8','replies'],['b8','b9']]},
+ {k:'Tender alert',cap:'<b>Proactive.</b> CII AI spots a fitting tender before the member does, and does the paperwork with him.',lanes:L3,nodes:[
+  {id:'c1',t:'start',c:0,r:3,l:'New NHAI tender published'},{id:'c2',t:'ai',c:1,r:2,l:'Nivida checks fit with his profile'},{id:'c3',t:'dec',c:2,r:2,l:'Eligible?'},{id:'c4',t:'screen',c:3,r:0,l:'WhatsApp alert with fit score'},{id:'c9',t:'ai',c:3,r:2,l:'Finds a consortium partner'},{id:'c5',t:'dec',c:4,r:0,l:'Bid?'},{id:'c10',t:'end',c:4,r:1,l:'Intro to a partner'},{id:'c6',t:'ai',c:5,r:2,l:'Pre-fills documents'},{id:'c11',t:'end',c:5,r:1,l:'Watches similar tenders'},{id:'c7',t:'screen',c:6,r:0,l:'Reviews and approves'},{id:'c8',t:'end',c:7,r:0,l:'Bid in before deadline'}],
+  edges:[['c1','c2'],['c2','c3'],['c3','c4','yes'],['c3','c9','no'],['c9','c10'],['c4','c5'],['c5','c6','yes'],['c5','c11','no'],['c6','c7'],['c7','c8']]},
+ {k:'Policy change',cap:'<b>Niti.</b> A new notification is mapped to the member’s products and turned into a checklist with a deadline.',lanes:L3,nodes:[
+  {id:'d1',t:'start',c:0,r:3,l:'New quality control order notified'},{id:'d2',t:'ai',c:1,r:2,l:'Niti maps it to his HS codes'},{id:'d3',t:'screen',c:2,r:0,l:'Card on Today and a push'},{id:'d4',t:'dec',c:3,r:0,l:'Asks a follow-up?'},{id:'d5',t:'ai',c:4,r:2,l:'Explains in Hindi, cites the order'},{id:'d8',t:'end',c:4,r:1,l:'Kept in the weekly digest'},{id:'d6',t:'screen',c:5,r:0,l:'Compliance checklist'},{id:'d7',t:'end',c:6,r:0,l:'Reminder set for the deadline'}],
+  edges:[['d1','d2'],['d2','d3'],['d3','d4'],['d4','d5','yes'],['d4','d8','no'],['d5','d6'],['d6','d7']]},
+ {k:'CII team keeps answers right',cap:'<b>Control room.</b> A weak answer is caught by evals and fixed by CII staff in minutes, for every member.',lanes:[{name:'CII team',from:0,to:1},{name:'CII AI',from:2,to:2},{name:'Sources',from:3,to:3}],nodes:[
+  {id:'f1',t:'start',c:0,r:2,l:'Evals flag a weak answer'},{id:'f2',t:'screen',c:1,r:0,l:'Control room: needs review'},{id:'f3',t:'dec',c:2,r:0,l:'Source or model?'},{id:'f5',t:'screen',c:3,r:1,l:'Switch model for this task'},{id:'f4',t:'data',c:3,r:3,l:'Re-weight or refresh source'},{id:'f6',t:'ai',c:4,r:2,l:'Re-runs evals'},{id:'f7',t:'end',c:5,r:0,l:'Fix live for every member'}],
+  edges:[['f1','f2'],['f2','f3'],['f3','f5','model'],['f3','f4','source'],['f5','f6'],['f4','f6'],['f6','f7']]}
+];
+
+// MODULES
+const M=[
+ {n:'Ask',w:'Now',alone:'A smarter chat with sources, follow-ups and voice.',plug:'Brain, advisors, report builder',f:[['start','Question or voice'],['ai','Thinks, cites'],['end','Answer and next steps']]},
+ {n:'Today home',w:'Now',alone:'A personal brief the member arranges.',plug:'Widgets, alerts, triggers',f:[['start','Opens app'],['screen','My widgets'],['end','Acts on one card']]},
+ {n:'Advisors and marketplace',w:'Now',alone:'Each advisor can be embedded or sold as its own bot.',plug:'Any channel, skills, sources',f:[['start','Picks an advisor'],['ai','Expert answer'],['end','Adds task bots']]},
+ {n:'Connect',w:'Now',alone:'Member matching with drafted intros.',plug:'Directory, events, WhatsApp',f:[['start','States a need'],['dec','Approve?'],['end','Tracked intro']]},
+ {n:'WhatsApp',w:'Q2 2027',alone:'Voice notes in, briefs and alerts out.',plug:'Every advisor, triggers',f:[['start','Voice note'],['ai','Transcribe, answer'],['end','Reply in chat']]},
+ {n:'Widgets',w:'Q2 2027',alone:'Due dates and alerts on the phone home screen.',plug:'Today, triggers',f:[['start','Glances'],['screen','Widget'],['end','Opens the right screen']]},
+ {n:'Chrome extension',w:'Q3 2027',alone:'Reads the page you are on.',plug:'Nivida, Niti, reports',f:[['start','Tender page open'],['ai','Fit check'],['end','Pre-fill or save']]},
+ {n:'Control room',w:'Now',alone:'CII sets models, sources and tiers.',plug:'Router, registry, evals',f:[['start','Quality alert'],['dec','Fix what?'],['end','Live for all']]}
+];
+
+// render
+draw(document.getElementById('eco'),eco);
+const ws=document.getElementById('ways');
+const jp=document.getElementById('jp'),js=document.getElementById('jour'),jc=document.getElementById('jcap');
+let cur=0;
+function showJ(i){cur=i;jp.querySelectorAll('.pill').forEach((b,k)=>b.classList.toggle('on',k===i));const j=J[i];draw(js,{lanes:j.lanes,nodes:j.nodes.map(n=>({...n})),edges:j.edges,colW:220,nw:172});js.setAttribute('aria-label',j.k+' journey');jc.innerHTML=j.cap}
+jp.innerHTML=J.map((j,i)=>`<button class="pill" type="button" data-i="${i}">${esc(j.k)}</button>`).join('');
+jp.addEventListener('click',e=>{const b=e.target.closest('.pill');if(b)showJ(+b.dataset.i)});
+
+const mods=document.getElementById('mods');
+mods.innerHTML=M.map((m,i)=>`<article class="mod"><header><h3>${esc(m.n)}</h3><span class="when${m.w==='Now'?'':' later'}">${esc(m.w)}</span></header><svg id="m${i}" role="img" aria-label="${esc(m.n)} flow"></svg><p><span class="k">Alone:</span> ${esc(m.alone)}</p><p><span class="k">Plugs into:</span> ${esc(m.plug)}</p></article>`).join('');
+function drawMods(){M.forEach((m,i)=>draw(document.getElementById('m'+i),{fit:1,colW:170,nw:134,nh:54,fs:15,pad:10,rowH:80,nodes:m.f.map((x,k)=>({id:'x'+k,t:x[0],c:k,r:0,l:x[1]})),edges:[['x0','x1'],['x1','x2']]}))}
+
+// ecosystem interaction
+const eS=document.getElementById('eco'),info=document.getElementById('info');
+const byId=Object.fromEntries(eco.nodes.map(n=>[n.id,n]));
+function pick(id){
+  if(!id){eS.classList.remove('pick');eS.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));info.innerHTML='<h3>The whole system</h3><p>Six doors, one gateway, one brain. Every channel reaches the same advisors, and every answer is checked before it goes out.</p><p class="k">Tap any block to isolate it.</p>';return}
+  const nb=new Set([id]);eS.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  eS.querySelectorAll('[data-a]').forEach(p=>{if(p.dataset.a===id||p.dataset.b===id){p.classList.add('on');nb.add(p.dataset.a);nb.add(p.dataset.b)}});
+  nb.forEach(k=>eS.querySelector(`.n[data-id="${k}"]`).classList.add('on'));eS.classList.add('pick');
+  const n=byId[id],links=[...nb].filter(k=>k!==id).map(k=>`<span class="chip">${esc(byId[k].l)}</span>`).join('');
+  info.innerHTML=`<h3>${esc(n.l)}</h3><p><span class="k">Works alone</span>${esc(n.a)}</p><p><span class="k">Connects to</span></p><div class="chips">${links}</div>${n.later?'<p style="margin-top:12px" class="k">Planned for a later release</p>':''}<p style="margin-top:14px"><button class="pill" type="button" id="clr">Show everything</button></p>`;
+}
+let sel=null;
+eS.addEventListener('click',e=>{const g=e.target.closest('.n');const id=g?g.dataset.id:null;sel=(id&&id!==sel)?id:null;pick(sel)});
+eS.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.n');if(g){e.preventDefault();sel=g.dataset.id===sel?null:g.dataset.id;pick(sel)}}});
+info.addEventListener('click',e=>{if(e.target.id==='clr'){sel=null;pick(null)}});
+
+// routing
+const views=['ecosystem','ways-in','journeys','modules'];
+let drawn={};
+function route(){
+  const h=location.hash.slice(1),v=views.includes(h)?h:'ecosystem';
+  views.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(v==='ecosystem'){draw(eS,eco);sel=null;pick(null)}
+  if(v==='ways-in')draw(ws,ways);
+  if(v==='journeys')showJ(cur);
+  if(v==='modules')drawMods();
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T15:20:00Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "CII AI: product vision and 2027 direction",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "framework",
+  "heard",
+  "findings",
+  "base",
+  "evolution",
+  "expect",
+  "statement",
+  "experience",
+  "advisors",
+  "chat",
+  "reach",
+  "plans",
+  "trust",
+  "architecture",
+  "roadmap",
+  "strategy",
+  "next"
+ ],
+ "sections": {
+  "s0": {
+   "description": "Opening and framework",
+   "start": "cover"
+  },
+  "s1": {
+   "description": "What CII told us and what we found",
+   "start": "heard"
+  },
+  "s2": {
+   "description": "How people use AI in 2026",
+   "start": "evolution"
+  },
+  "s3": {
+   "description": "The proposed experience",
+   "start": "statement"
+  },
+  "s4": {
+   "description": "Trust, architecture and roadmap",
+   "start": "trust"
+  },
+  "s5": {
+   "description": "Why it wins and next steps",
+   "start": "strategy"
+  }
+ },
+ "faces": {
+  "intertight": {
+   "family": "Inter Tight",
+   "href": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+  },
+  "mono": {
+   "family": "JetBrains Mono",
+   "href": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+  }
+ },
+ "designSystems": []
+}
