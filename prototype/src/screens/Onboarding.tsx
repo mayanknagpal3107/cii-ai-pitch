@@ -86,7 +86,7 @@ function Brain({ nodes, thinking, open, onToggle }: { nodes: Node[]; thinking: b
             <motion.text key={g} initial={{ opacity: 0 }} animate={{ opacity: focus && !on ? 0.35 : 1 }} exit={{ opacity: 0 }}
               x={cx + Math.cos(a) * 268} y={cy + Math.sin(a) * 268 + 4} textAnchor="middle"
               onClick={e => { e.stopPropagation(); setFocus(on ? null : g) }}
-              style={{ font: `${on ? 700 : 500} 10.5px var(--mono)`, fill: on ? '#0a0a0a' : '#a1a1aa', cursor: 'pointer' }}>{g.toUpperCase()}</motion.text>
+              style={{ font: `${on ? 700 : 500} 10.5px var(--mono)`, fill: on ? '#0a0a0a' : '#a1a1aa', cursor: 'pointer' }}>{(g === 'Goals' ? 'Expectations' : g).toUpperCase()}</motion.text>
           )
         })}
       </AnimatePresence>
@@ -200,8 +200,9 @@ function EcosystemMap({ onDone }: { onDone: () => void }) {
 
 /* ---------------- conversational onboarding ---------------- */
 const MARKETS = ['Only in India', 'USA', 'European Union', 'UK', 'Middle East', 'Southeast Asia', 'Africa']
-const INTERESTS = ['Policy and compliance updates', 'Buyer connects', 'Tenders', 'Events and trade fairs', 'Finance and schemes', 'Training and skilling', 'Mentoring']
-const CHALLENGES = ['Finding new buyers', 'BIS and CBAM compliance', 'Entering export markets', 'Working capital', 'Skilled workforce', 'Winning tenders', 'Rising input costs']
+const EXPECT = ['Quick answers I can trust', 'New buyers and orders', 'Stay compliant without the paperwork', 'Tenders I can win', 'Schemes and finance I qualify for', 'Access to CII experts and events']
+const AI_TOOLS = ['ChatGPT', 'Google Gemini', 'Microsoft Copilot', 'Perplexity', 'Claude', 'Meta AI on WhatsApp', 'None yet']
+const CHALLENGES = ['Finding new buyers', 'Delayed payments', 'BIS and CBAM compliance', 'Entering export markets', 'Working capital', 'Skilled workforce', 'Winning tenders', 'Rising input costs']
 const CAN = [
   { icon: Sparkles, t: 'Answer anything, with sources', d: 'Tariffs, CBAM, BIS, schemes. Plain answers and next steps.' },
   { icon: Users, t: 'Find buyers and partners', d: 'Matches from 9,000+ CII members, with warm intros.' },
@@ -212,7 +213,7 @@ const CAN = [
 ]
 const CHANNELS = ['CII AI app', 'WhatsApp', 'Email', 'Voice, in Hindi']
 
-type Widget = 'start' | 'known' | 'markets' | 'interests' | 'challenges' | 'channels' | 'plan' | null
+type Widget = 'start' | 'known' | 'markets' | 'expect' | 'challenges' | 'channels' | 'tools' | 'plan' | null
 type Msg = { id: number; who: 'ai' | 'me'; text: string; widget?: Widget }
 
 function Stream({ text, onDone }: { text: string; onDone: () => void }) {
@@ -265,6 +266,7 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
   const [sel, setSel] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [map, setMap] = useState(false)
+  const [tools, setTools] = useState<string[]>([])
   const [brainOpen, setBrainOpen] = useState(false)
   const seq = useRef(0)
   const scroller = useRef<HTMLDivElement>(null)
@@ -320,20 +322,23 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
       else say([readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII. Is this right?' : 'I found your company in MyCII. Is this you?'], 'known')
     } else if (w === 'known') {
       me(values[0]); setConfirmed(KNOWN.map(k => k.k))
-      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', 'Just four questions. Where do you sell today, or want to?'], 'markets')
+      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', 'A few quick questions. Where do you sell today, or want to?'], 'markets')
     } else if (w === 'markets') {
       me(values.join(', ')); setPicked(p => ({ ...p, Markets: values }))
       const eu = values.some(v => v.includes('European'))
-      say([eu ? "The EU is a strong fit for forgings. I'll keep CBAM and EU buyer leads on your radar." : "Noted. I'll watch duties, buyers and events in these markets for you.", 'What is taking most of your time this year?'], 'challenges')
+      say([eu ? "The EU is a strong fit for forgings. I'll keep CBAM and EU buyer leads on your radar." : "Noted. I'll watch duties, buyers and events in these markets for you.", 'What problems are you facing in the business right now?'], 'challenges')
     } else if (w === 'challenges') {
       me(values.join(', ')); setPicked(p => ({ ...p, Challenges: values }))
-      say([typed ? "Got it. I'll keep that in mind." : "Got it. I'll focus on these first.", 'What would you like CII to help you with?'], 'interests')
-    } else if (w === 'interests') {
-      me(values.join(', ')); setPicked(p => ({ ...p, Interests: values }))
-      say(['Last one. Where should I reach you?'], 'channels')
+      say([typed ? "Got it. I'll keep that in mind." : "Got it. I'll work on these first.", 'What do you expect from CII AI? What would make it worth opening every day?'], 'expect')
+    } else if (w === 'expect') {
+      me(values.join(', ')); setPicked(p => ({ ...p, Goals: values }))
+      say(["Clear. I'll measure myself against that.", 'Where should I reach you?'], 'channels')
     } else if (w === 'channels') {
       me(values.join(', ')); setPicked(p => ({ ...p, 'Working style': values }))
-      say(['Thanks, Rakesh. Here is my plan for you.'], 'plan')
+      say(['Last one, and it is for research. Which AI tools do you use today, and which do you trust most?'], 'tools')
+    } else if (w === 'tools') {
+      me(values.join(' · ')); setTools(values)
+      say(['Thanks, that helps CII build the right thing.', 'Here is my plan for you, Rakesh.'], 'plan')
     }
   }
 
@@ -346,7 +351,8 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
     known: 'All correct, but we are now 160 people',
     markets: 'Germany and Italy, and the US for flanges',
     challenges: 'Mostly CBAM paperwork, and finding new buyers in Europe',
-    interests: 'Buyer meets and policy updates on steel',
+    expect: 'Find me buyers in Germany, and tell me what CBAM needs from me',
+    tools: 'ChatGPT sometimes, but I trust Google more',
     channels: 'WhatsApp, and voice notes in Hindi',
   }
   const talk = () => {
@@ -373,7 +379,7 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
 
   const nodes: Node[] = [
     ...confirmed.filter(k => !['You', 'Size', 'Category'].includes(k)).map(k => ({ id: 'k-' + k, label: KNOWN.find(x => x.k === k)!.s, group: (k === 'Products' || k === 'Sector' ? 'Products' : 'Company') as Node['group'] })),
-    ...Object.entries(picked).flatMap(([g, vs]) => vs.map(v => ({ id: g + v, label: v, group: g as Node['group'] }))),
+    ...Object.entries(picked).filter(([g]) => g !== 'AI tools').flatMap(([g, vs]) => vs.map(v => ({ id: g + v, label: v, group: g as Node['group'] }))),
   ]
   const strength = Math.min(100, 10 + confirmed.length * 4 + nodes.length * 3)
   const busy = thinking || streaming !== null || queue.length > 0
@@ -429,8 +435,9 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
         </div>
       </div>
     )
-    if (w === 'challenges' || w === 'channels' || w === 'markets' || w === 'interests') {
-      const opts = { challenges: CHALLENGES, channels: CHANNELS, markets: MARKETS, interests: INTERESTS }[w]
+    if (w === 'tools') return <ToolsWidget onDone={v => answer('tools', v)} onOther={other} />
+    if (w === 'challenges' || w === 'channels' || w === 'markets' || w === 'expect') {
+      const opts = { challenges: CHALLENGES, channels: CHANNELS, markets: MARKETS, expect: EXPECT }[w]
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -449,9 +456,10 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {[
           ['Markets', (picked.Markets || []).join(', ') || '—'],
-          ['Focus', (picked.Challenges || []).join(', ') || '—'],
-          ['CII help', (picked.Interests || []).join(', ') || '—'],
+          ['Problems', (picked.Challenges || []).join(', ') || '—'],
+          ['You expect', (picked.Goals || []).join(', ') || '—'],
           ['Reach me', (picked['Working style'] || []).join(', ') || '—'],
+          ['AI you use', tools.join(' · ') || '—'],
         ].map(([k, v]) => (
           <div key={k} style={{ display: 'flex', gap: 14 }}><div className="meta" style={{ width: 80, paddingTop: 2 }}>{k}</div><div style={{ flex: 1, fontWeight: 500 }}>{v}</div></div>
         ))}
@@ -568,7 +576,7 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
             if (!items.length) return null
             return (
               <motion.div key={g} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="meta" style={{ fontSize: 10.5 }}>{g.toUpperCase()}</div>
+                <div className="meta" style={{ fontSize: 10.5 }}>{(g === 'Goals' ? 'Expectations' : g).toUpperCase()}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                   <AnimatePresence>{items.map(n => (
                     <motion.span key={n.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={spring}
@@ -612,9 +620,10 @@ function FormView({ picked, setPicked, onSeen, onFinish }: {
   useEffect(() => { onSeen() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const groups: { key: string; label: string; hint: string; opts: string[] }[] = [
     { key: 'Markets', label: 'Where do you sell, or want to?', hint: 'Pick all that apply', opts: MARKETS },
-    { key: 'Challenges', label: 'What takes most of your time this year?', hint: 'Up to three works best', opts: CHALLENGES },
-    { key: 'Interests', label: 'What should CII help you with?', hint: 'Pick all that apply', opts: INTERESTS },
+    { key: 'Challenges', label: 'What problems are you facing right now?', hint: 'Up to three works best', opts: CHALLENGES },
+    { key: 'Goals', label: 'What do you expect from CII AI?', hint: 'Pick all that apply', opts: EXPECT },
     { key: 'Working style', label: 'Where should CII AI reach you?', hint: 'You can change this later', opts: CHANNELS },
+    { key: 'AI tools', label: 'Research: which AI tools do you use and trust today?', hint: 'Optional · helps CII build the right thing', opts: AI_TOOLS },
   ]
   const done = groups.filter(g => (picked[g.key] || []).length).length
   const toggle = (k: string, o: string) => setPicked(p => { const cur = p[k] || []; return { ...p, [k]: cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o] } })
@@ -660,5 +669,40 @@ function FormView({ picked, setPicked, onSeen, onFinish }: {
         </div>
       </div>
     </>
+  )
+}
+
+/* research question: which AI do you use, and which do you trust most */
+function ToolsWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOther: () => void }) {
+  const [use, setUse] = useState<string[]>([])
+  const [trust, setTrust] = useState('')
+  const none = use.includes('None yet')
+  const pickUse = (o: string) => { setTrust(''); setUse(u => o === 'None yet' ? (u.includes(o) ? [] : [o]) : u.includes(o) ? u.filter(x => x !== o) : [...u.filter(x => x !== 'None yet'), o]) }
+  return (
+    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'none' }}>
+      <span className="meta" style={{ fontSize: 10.5 }}>RESEARCH · OPTIONAL · NOT SHARED WITH ANYONE</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 500 }}>I use</span>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {AI_TOOLS.map(o => <Chip key={o} on={use.includes(o)} onClick={() => pickUse(o)}>{o}</Chip>)}
+          <Chip onClick={onOther}>Other…</Chip>
+        </div>
+      </div>
+      <AnimatePresence>
+        {use.length > 0 && !none && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease }} style={{ display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden' }}>
+            <span style={{ fontSize: 13.5, fontWeight: 500 }}>For business decisions, I trust most</span>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {[...use, 'None of them fully'].map(o => <Chip key={o} on={trust === o} onClick={() => setTrust(o)}>{o}</Chip>)}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <button className="btn primary sm" disabled={!(none || trust)} style={{ opacity: none || trust ? 1 : 0.4 }}
+          onClick={() => onDone(none ? ['No AI tools yet'] : [`Uses ${use.join(', ')}`, `Trusts ${trust}`])}>Done <ArrowRight size={13} /></button>
+        <button className="meta" onClick={() => onDone(['Skipped the research question'])}>Skip</button>
+      </div>
+    </div>
   )
 }
