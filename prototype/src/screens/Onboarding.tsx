@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Check, ArrowRight, ArrowUp, Mic, Sun, Paperclip, X, FileText, BellRing, MessageCircle, Sparkles, ListChecks, Users, ShieldCheck } from 'lucide-react'
-import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
-import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
-import { ADVISORS, AdvisorIcon } from '../ui/advisors'
+import { ease, spring, TextSwap } from '../ui/kit'
+import { AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
 import KnowledgeGraph from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood } from '../ui/Orb'
 import FlowBar from '../ui/FlowBar'
+import ReadyMap from './ReadyMap'
 import { readAuth, type AuthSession } from './Auth'
 
 type Node = { id: string; label: string; group: 'Company' | 'Products' | 'Markets' | 'Challenges' | 'Goals' | 'Interests' | 'Working style' }
@@ -36,91 +36,6 @@ const withAuth = (a: AuthSession | null) => !a ? BASE_KNOWN : BASE_KNOWN.map(x =
 let KNOWN = BASE_KNOWN
 
 
-/* ---------------- the ecosystem map moment ---------------- */
-function EcosystemMap({ onDone }: { onDone: () => void }) {
-  const W = 760, H = 760
-  const dots = useMemo(() => indiaDots(0.42), [])
-  const members = useMemo(() => dots.map((d, i) => ({ d, lit: (i * 7919) % 13 < 4 })), [dots])
-  const outline = useMemo(() => indiaPath(W, H), [])
-  const [hx, hy] = project(PLACES.home.lon, PLACES.home.lat, W, H)
-  const [phase, setPhase] = useState(0)
-  useEffect(() => {
-    const t = [setTimeout(() => setPhase(1), 900), setTimeout(() => setPhase(2), 2200), setTimeout(() => setPhase(3), 4200)]
-    return () => t.forEach(clearTimeout)
-  }, [])
-  const status = ['Locating you in the CII network…', 'Matching 9,214 members to your products…', 'Connecting advisors, chapters, policies and tenders…', 'Your CII is ready.'][phase]
-  const counts = [
-    { n: 312, l: 'relevant members' }, { n: 27, l: 'open tenders' }, { n: 14, l: 'policies you must watch' }, { n: 9, l: 'events this quarter' }, { n: 6, l: 'advisors assigned' },
-  ]
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}
-      style={{ position: 'absolute', inset: 0, background: '#0b0b0c', color: '#fff', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 360px', overflow: 'hidden' }}>
-      <div style={{ position: 'relative', display: 'grid', placeItems: 'center', padding: 24 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 720, maxHeight: '100%' }}>
-          <motion.path d={outline} fill="none" stroke="#3f3f46" strokeWidth={1} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 2.2, ease }} />
-          {members.map(({ d, lit }, i) => {
-            const [x, y] = project(d[0], d[1], W, H)
-            const dist = Math.hypot(x - hx, y - hy)
-            return (
-              <motion.circle key={i} cx={x} cy={y} r={lit ? 2.1 : 1.5}
-                fill={lit && phase >= 1 ? '#fff' : '#5b5b63'}
-                initial={{ opacity: 0, scale: 0 }} animate={{ opacity: lit && phase >= 1 ? 0.95 : 0.7, scale: 1 }}
-                transition={{ delay: dist / 900, duration: 0.5 }} style={{ transformBox: "fill-box", transformOrigin: "center" }} />
-            )
-          })}
-          {phase >= 2 && PLACES.links.map((p, i) => {
-            const [x, y] = project(p.lon, p.lat, W, H)
-            const mx = (x + hx) / 2 + (y - hy) * 0.18, my = (y + hy) / 2 - (x - hx) * 0.18
-            return (
-              <g key={p.name}>
-                <motion.path d={`M ${hx} ${hy} Q ${mx} ${my} ${x} ${y}`} fill="none" stroke="url(#arc)" strokeWidth={1.2}
-                  initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: i * 0.12, duration: 0.9, ease }} />
-                <motion.circle cx={x} cy={y} r={4} fill="#fff" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.12 + 0.8, ...spring }} style={{ transformBox: "fill-box", transformOrigin: "center" }} />
-                <motion.text x={x + 8} y={y + 3} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.12 + 1 }} style={{ font: '500 10px var(--mono)', fill: '#a1a1aa' }}>{p.kind}</motion.text>
-              </g>
-            )
-          })}
-          {phase >= 2 && (
-            <motion.path d={`M ${hx} ${hy} C ${hx - 200} ${hy - 160}, ${-40} ${hy - 200}, ${-60} ${hy - 120}`} fill="none" stroke="#8b5cf6" strokeWidth={1.2} strokeDasharray="3 4"
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.6, duration: 1.2 }} />
-          )}
-          {phase >= 2 && <motion.text x={6} y={hy - 132} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.6 }} style={{ font: '500 10px var(--mono)', fill: '#c4b5fd' }}>EU buyers →</motion.text>}
-          <defs>
-            <linearGradient id="arc" x1="0" x2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient>
-          </defs>
-          {phase >= 1 && [0, 1, 2].map(k => (
-            <motion.circle key={k} cx={hx} cy={hy} r={6} fill="none" stroke="#fff" initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 6, opacity: 0 }}
-              transition={{ duration: 2.4, repeat: Infinity, delay: k * 0.8 }} style={{ transformBox: "fill-box", transformOrigin: "center" }} />
-          ))}
-          <circle cx={hx} cy={hy} r={6} fill="#fff" />
-          <text x={hx + 12} y={hy - 8} style={{ font: '600 12px var(--text)', fill: '#fff' }}>You · Faridabad</text>
-        </svg>
-      </div>
-      <div style={{ borderLeft: '1px solid #1f1f22', padding: 32, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <div className="meta" style={{ color: '#71717a' }}>CII AI · mapping your ecosystem</div>
-        <div style={{ fontFamily: 'var(--display)', fontSize: 28, lineHeight: 1.15, letterSpacing: '-0.02em', minHeight: 66 }}><TextSwap text={status} /></div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {counts.map((c, i) => (
-            <motion.div key={c.l} initial={{ opacity: 0, x: 12 }} animate={phase >= 2 ? { opacity: 1, x: 0 } : {}} transition={{ delay: 0.3 + i * 0.15, duration: 0.5, ease }}
-              style={{ display: 'flex', alignItems: 'baseline', gap: 12, borderBottom: '1px solid #1f1f22', paddingBottom: 10 }}>
-              <span style={{ fontFamily: 'var(--display)', fontWeight: 300, fontSize: 30, width: 70 }}>{phase >= 2 ? <NumberRoll to={c.n} /> : 0}</span>
-              <span style={{ color: '#a1a1aa' }}>{c.l}</span>
-            </motion.div>
-          ))}
-        </div>
-        <AnimatePresence>
-          {phase >= 3 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ display: 'flex', gap: 6 }}>{ADVISORS.map(a => <AdvisorIcon key={a.id} id={a.id} size={34} />)}</div>
-              <button className="btn" style={{ background: '#fff', color: '#0a0a0a', height: 44 }} onClick={onDone}>Open my CII <ArrowRight size={15} /></button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
-  )
-}
-
 /* ---------------- conversational onboarding ---------------- */
 const MARKETS = ['Only in India', 'USA', 'European Union', 'UK', 'Middle East', 'Southeast Asia', 'Africa']
 const EXPECT = ['Quick answers I can trust', 'New buyers and orders', 'Stay compliant without the paperwork', 'Tenders I can win', 'Schemes and finance I qualify for', 'Access to CII experts and events']
@@ -134,9 +49,15 @@ const CAN = [
   { icon: MessageCircle, t: 'Work on WhatsApp and voice', d: 'In English or Hindi, wherever you are.' },
   { icon: ShieldCheck, t: 'Keep your data yours', d: 'Stored in India. See, export or delete any time.' },
 ]
+const HSN = [
+  { code: '7326.19', d: 'Steel forgings' },
+  { code: '7307.91', d: 'Flanges' },
+  { code: '8708.99', d: 'Other auto parts' },
+]
+const HSN_USE = ['Export now', 'Planning to export', 'India only'] as const
 const CHANNELS = ['CII AI app', 'WhatsApp', 'Email', 'Voice, in Hindi']
 
-type Widget = 'start' | 'known' | 'markets' | 'expect' | 'challenges' | 'channels' | 'tools' | 'plan' | null
+type Widget = 'start' | 'known' | 'hsn' | 'markets' | 'expect' | 'challenges' | 'channels' | 'tools' | 'plan' | null
 type Msg = { id: number; who: 'ai' | 'me'; text: string; widget?: Widget }
 
 function Stream({ text, onDone }: { text: string; onDone: () => void }) {
@@ -249,7 +170,10 @@ function Flow({ go }: { go: (r: Route) => void }) {
       else say([readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII. Is this right?' : 'I found your company in MyCII. Is this you?'], 'known')
     } else if (w === 'known') {
       me(values[0]); setConfirmed(KNOWN.map(k => k.k))
-      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', 'A few quick questions. Where do you sell today, or want to?'], 'markets')
+      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', 'Your shipping bills show three HS codes. Tell me what each one does for you, so I match the right buyers, duties and tenders.'], 'hsn')
+    } else if (w === 'hsn') {
+      me(values.join(' · ')); setPicked(p => ({ ...p, Products: values.map(v => v.split(' · ')[0]) }))
+      say(["That's exactly what I need for duties and buyer matches.", 'Where do you sell today, or want to?'], 'markets')
     } else if (w === 'markets') {
       me(values.join(', ')); setPicked(p => ({ ...p, Markets: values }))
       const eu = values.some(v => v.includes('European'))
@@ -276,6 +200,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
   const other = () => { setHint('Type your own answer, or tap the mic and speak'); inputRef.current?.focus() }
   const SPOKEN: Partial<Record<NonNullable<Widget>, string>> = {
     known: 'All correct, but we are now 160 people',
+    hsn: 'Flanges go to Germany, forgings are mostly India, and we are starting crankshafts next year',
     markets: 'Germany and Italy, and the US for flanges',
     challenges: 'Mostly CBAM paperwork, and finding new buyers in Europe',
     expect: 'Find me buyers in Germany, and tell me what CBAM needs from me',
@@ -364,6 +289,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
         </div>
       </div>
     )
+    if (w === 'hsn') return <HsnWidget onDone={v => answer('hsn', v)} onOther={other} />
     if (w === 'tools') return <ToolsWidget onDone={v => answer('tools', v)} onOther={other} />
     if (w === 'challenges' || w === 'channels' || w === 'markets' || w === 'expect') {
       const opts = { challenges: CHALLENGES, channels: CHANNELS, markets: MARKETS, expect: EXPECT }[w]
@@ -384,6 +310,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
     if (w === 'plan') return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {[
+          ['HS codes', (picked.Products || []).join(', ') || '—'],
           ['Markets', (picked.Markets || []).join(', ') || '—'],
           ['Problems', (picked.Challenges || []).join(', ') || '—'],
           ['You expect', (picked.Goals || []).join(', ') || '—'],
@@ -501,7 +428,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
         </motion.div>
       )}</AnimatePresence>
 
-      <AnimatePresence>{map && <EcosystemMap onDone={() => go('today')} />}</AnimatePresence>
+      <AnimatePresence>{map && <ReadyMap onDone={() => go('today')} />}</AnimatePresence>
     </div>
   )
 }
@@ -513,6 +440,7 @@ function FormView({ picked, setPicked, onSeen, onFinish }: {
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(KNOWN.map(k => [k.k, k.v])))
   useEffect(() => { onSeen() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const groups: { key: string; label: string; hint: string; opts: string[] }[] = [
+    { key: 'Products', label: 'Which HS codes matter most to you?', hint: 'From your shipping bills', opts: HSN.map(h => `HS ${h.code} ${h.d}`) },
     { key: 'Markets', label: 'Where do you sell, or want to?', hint: 'Pick all that apply', opts: MARKETS },
     { key: 'Challenges', label: 'What problems are you facing right now?', hint: 'Up to three works best', opts: CHALLENGES },
     { key: 'Goals', label: 'What do you expect from CII AI?', hint: 'Pick all that apply', opts: EXPECT },
@@ -674,6 +602,55 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+/* HSN: what each product code does for the business */
+function HsnWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOther: () => void }) {
+  const [use, setUse] = useState<Record<string, string>>({ '7307.91': 'Export now' })
+  const [main, setMain] = useState('7307.91')
+  const [extra, setExtra] = useState('')
+  const [adding, setAdding] = useState(false)
+  const ready = HSN.every(h => use[h.code])
+  return (
+    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, boxShadow: 'none' }}>
+      <span className="meta" style={{ fontSize: 10.5 }}>FROM YOUR LAST 2 SHIPPING BILLS · TAP TO SET</span>
+      {HSN.map((h, i) => (
+        <motion.div key={h.code} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}
+          style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center', paddingTop: i ? 12 : 0, borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
+            <button onClick={() => setMain(h.code)} title="Main product" aria-pressed={main === h.code}
+              style={{ width: 18, height: 18, borderRadius: '50%', border: '1.5px solid ' + (main === h.code ? 'var(--ink)' : 'var(--line)'), background: 'transparent', display: 'grid', placeItems: 'center', padding: 0, cursor: 'pointer', flex: 'none' }}>
+              {main === h.code && <motion.span layoutId="hsn-main" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--ink)' }} />}
+            </button>
+            <span style={{ font: '500 12.5px var(--mono)', background: 'var(--sunk)', borderRadius: 6, padding: '3px 7px' }}>{h.code}</span>
+            <span style={{ fontSize: 13.5, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.d}</span>
+          </div>
+          <div style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 9, padding: 2 }}>
+            {HSN_USE.map(u => (
+              <button key={u} onClick={() => setUse(x => ({ ...x, [h.code]: u }))}
+                style={{ position: 'relative', height: 26, padding: '0 9px', border: 'none', background: 'transparent', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer', color: use[h.code] === u ? 'var(--ink)' : 'var(--mute)' }}>
+                {use[h.code] === u && <motion.span layoutId={'hsn-' + h.code} transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 7, boxShadow: 'var(--shadow)' }} />}
+                <span style={{ position: 'relative' }}>{u}</span>
+              </button>
+            ))}
+          </div>
+        </motion.div>
+      ))}
+      <div className="meta" style={{ fontSize: 10.5 }}>● marks your main product</div>
+      <AnimatePresence>{adding && (
+        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
+          <input autoFocus value={extra} onChange={e => setExtra(e.target.value)} placeholder="A product you plan to make, e.g. crankshafts or HS 8483.10"
+            style={{ width: '100%', height: 36, border: '1px solid var(--line)', borderRadius: 9, padding: '0 10px', font: 'inherit', fontSize: 13.5, outline: 'none' }} />
+        </motion.div>
+      )}</AnimatePresence>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button className="btn primary sm" disabled={!ready} style={{ opacity: ready ? 1 : 0.4 }}
+          onClick={() => onDone([...HSN.map(h => `HS ${h.code} · ${use[h.code]}${main === h.code ? ' · main' : ''}`), ...(extra.trim() ? ['Planning: ' + extra.trim()] : [])])}>Done <ArrowRight size={13} /></button>
+        {!adding && <Chip onClick={() => setAdding(true)}>+ A product you plan to add</Chip>}
+        <Chip onClick={onOther}>Not sure of my codes</Chip>
       </div>
     </div>
   )
