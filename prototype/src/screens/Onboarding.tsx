@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, useEffect, useRef } from 'react'
-import { Check, ArrowRight, ArrowUp, Mic, Sun, Paperclip, X, FileText, BellRing, MessageCircle, Sparkles, ListChecks, Users, ShieldCheck } from 'lucide-react'
+import { Check, ArrowRight, ArrowUp, Mic, Sun, AudioLines, X, BellRing, MessageCircle, Sparkles, ListChecks, Users, ShieldCheck } from 'lucide-react'
 import { ease, spring, TextSwap } from '../ui/kit'
 import { AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
 import KnowledgeGraph from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood } from '../ui/Orb'
 import FlowBar from '../ui/FlowBar'
+import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
 import ReadyMap from './ReadyMap'
 import { HsPicker, SearchChips } from '../ui/Pickers'
 import { SUGGEST, SECTORS, AREAS, NETWORKING, hsFind } from '../ui/profileOptions'
@@ -195,7 +196,6 @@ function Flow({ go }: { go: (r: Route) => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [hint, setHint] = useState('')
   const [listening, setListening] = useState(false)
-  const [file, setFile] = useState<string | null>(null)
   const other = () => { setHint('Type your own answer, or tap the mic and speak'); inputRef.current?.focus() }
   const SPOKEN: Partial<Record<NonNullable<Widget>, string>> = {
     known: 'All correct, but we are now 160 people',
@@ -214,7 +214,27 @@ function Flow({ go }: { go: (r: Route) => void }) {
     let n = 0
     const id = setInterval(() => { n += 3; setDraft(text.slice(0, n)); if (n >= text.length) { clearInterval(id); setListening(false) } }, 40)
   }
-  const attach = () => { if (active && active !== 'plan') setFile('Company_profile_2026.pdf') }
+  const att = useAttachments()
+  const [voice, setVoice] = useState(false)
+  const VOICE: VoiceLine[] = [
+    { who: 'ai', t: "I'm listening, Rakesh. Tell me where you sell today, and where you want to sell next." },
+    { who: 'me', t: 'Germany and Italy mostly. We want the US for flanges.', act: 'Markets: Germany, Italy, United States' },
+    { who: 'ai', t: "Got it. What's hardest for you right now?" },
+    { who: 'me', t: 'CBAM paperwork, and honestly, finding new buyers in Europe.', act: 'Challenges: CBAM compliance, finding buyers' },
+    { who: 'ai', t: 'And what would make CII AI worth opening every day?' },
+    { who: 'me', t: 'Tell me what CBAM needs from me, and bring me buyers in Germany.', act: 'Goals: CBAM plan, buyer leads in Germany' },
+    { who: 'ai', t: 'Where should I reach you with alerts?' },
+    { who: 'me', t: 'WhatsApp. And voice notes in Hindi are fine.', act: 'Reach me: WhatsApp, Hindi voice notes' },
+    { who: 'ai', t: "Perfect. I've filled all of that in. One research question left, and then your plan." },
+  ]
+  const voiceDone = () => {
+    setVoice(false); setActive(null)
+    setPicked(p => ({ ...p, Markets: ['Germany', 'Italy', 'United States'], Challenges: ['CBAM compliance', 'Finding buyers'], Goals: ['CBAM plan', 'Buyer leads in Germany'], 'Working style': ['WhatsApp', 'Hindi voice notes'] }))
+    me('🎙 Voice · Markets, challenges, goals and channels answered by voice')
+    say(['Thanks, I filled those in from our call.', 'Last one, and it is for research. Which AI tools do you use today, and which do you trust most?'], 'tools')
+  }
+  const file = att.items.length ? att.items.map(a => a.name).join(', ') : null
+  const setFile = (_: null) => att.clear()
   const send = () => {
     const t = draft.trim()
     if ((!t && !file) || !active || active === 'plan') return
@@ -393,18 +413,13 @@ function Flow({ go }: { go: (r: Route) => void }) {
 
         <div style={{ padding: '12px 28px 24px' }}>
           <div className="card" style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 8px 8px 16px', borderRadius: 22, borderColor: listening ? 'var(--ink)' : undefined }}>
-            <AnimatePresence>{file && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ display: 'flex' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--sunk)', borderRadius: 10, padding: '6px 10px', fontSize: 12.5, fontWeight: 500 }}>
-                  <FileText size={13} /> {file} <button onClick={() => setFile(null)} aria-label="Remove file" style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'flex' }}><X size={12} /></button>
-                </span>
-              </motion.div>
-            )}</AnimatePresence>
+            <AttachmentChips items={att.items} remove={att.remove} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()}
               placeholder={listening ? 'Listening…' : active && active !== 'plan' ? (hint || 'Type, speak, or upload a document…') : 'CII AI is listening…'} disabled={!active || active === 'plan'}
               style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', font: 'inherit', fontSize: 15, height: 32 }} />
-            <button className="btn ghost sm" aria-label="Upload a document" onClick={attach}><Paperclip size={14} /></button>
+            <AttachButton onAdd={att.add} />
+            <button className="btn ghost sm" aria-label="Voice mode" title="Talk instead" onClick={() => setVoice(true)} disabled={!active || active === 'plan'}><AudioLines size={14} /></button>
             <motion.button className="btn ghost sm" aria-label="Speak" onClick={talk} animate={listening ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: 0.8, repeat: listening ? Infinity : 0 }}
               style={{ background: listening ? 'var(--ink)' : undefined, color: listening ? '#fff' : undefined }}><Mic size={14} /></motion.button>
             <button className="btn primary sm" aria-label="Send" onClick={send} style={{ width: 32, padding: 0, justifyContent: 'center', opacity: draft.trim() || file ? 1 : 0.35 }}><ArrowUp size={15} /></button>
@@ -429,7 +444,8 @@ function Flow({ go }: { go: (r: Route) => void }) {
         </motion.div>
       )}</AnimatePresence>
 
-      <AnimatePresence>{map && <ReadyMap onDone={() => go('today')} />}</AnimatePresence>
+      <AnimatePresence>{voice && <VoiceSheet title="Voice onboarding" script={VOICE} onClose={() => setVoice(false)} onDone={voiceDone} />}</AnimatePresence>
+      <AnimatePresence>{map && <ReadyMap onDone={() => { localStorage.removeItem('cii-tour-done'); go('today') }} />}</AnimatePresence>
     </div>
   )
 }

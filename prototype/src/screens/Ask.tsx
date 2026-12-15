@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Mic, Paperclip, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, X, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, Keyboard, AudioLines } from 'lucide-react'
+import { ArrowUp, Mic, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, Keyboard } from 'lucide-react'
 import Orb, { type OrbMood } from '../ui/Orb'
 import { ADVISORS, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
 import { ease, spring, TextSwap, Typewriter, NumberRoll } from '../ui/kit'
 import type { Route } from '../App'
+import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
 
 // Same question a member asked on the live platform.
 const Q = 'I export auto components to the US and EU. What tariffs do I pay in the US today, and what do I need to do for CBAM?'
@@ -207,64 +208,21 @@ function HindiBlock() {
 }
 
 /* ---------- voice mode ---------- */
-const TRANSCRIPT = [
-  { who: 'you', t: 'Hi, मेरा सवाल है US tariff के बारे में…' },
-  { who: 'you', t: 'auto parts पर अभी कितना लग रहा है?' },
-  { who: 'ai', t: 'आपके 8708.99 पार्ट्स पर कुल 27.5% लगता है। 50% वाला टैरिफ आप पर लागू नहीं है।' },
-  { who: 'you', t: 'और EU का CBAM? हमें क्या करना है?' },
-  { who: 'ai', t: 'Only your forgings are in scope. I have made a 3-step plan and sent it to your WhatsApp.' },
+const ASK_VOICE: VoiceLine[] = [
+  { who: 'ai', t: 'Namaste Rakesh. Bataiye, aaj kis cheez mein madad karoon?' },
+  { who: 'me', t: 'Mera sawaal hai US tariff ke baare mein. Auto parts par abhi kitna lag raha hai?', act: 'Looked up US duty on HS 8708.99' },
+  { who: 'ai', t: 'Your 8708.99 parts pay 27.5% in total. The 50% tariff does not apply to you.', act: 'Checked 3 CII trade notes and the US notice' },
+  { who: 'me', t: 'And the EU CBAM? What do we have to do?' },
+  { who: 'ai', t: 'Only your forgings are in scope. I have made a 3-step plan and can send it to your WhatsApp.', act: 'Drafted a 3-step CBAM plan' },
+  { who: 'me', t: 'Haan, bhej do. Aur Bremen wale buyer ko bhi copy karna.', act: 'Sent the plan to your WhatsApp' },
+  { who: 'ai', t: 'Done. I have drafted an email to Bremen Autoteile for you to approve.', act: 'Drafted email to Bremen Autoteile · waiting for you' },
 ]
-function VoiceMode({ onClose }: { onClose: () => void }) {
-  const [n, setN] = useState(1)
-  useEffect(() => { const id = setInterval(() => setN(v => Math.min(TRANSCRIPT.length, v + 1)), 1800); return () => clearInterval(id) }, [])
-  const speaking = TRANSCRIPT[n - 1]?.who === 'ai'
-  const dots = Array.from({ length: 360 }, (_, i) => {
-    const t = i / 360, inc = Math.acos(1 - 2 * t), az = Math.PI * (1 + Math.sqrt(5)) * i
-    return [Math.sin(inc) * Math.cos(az), Math.sin(inc) * Math.sin(az), Math.cos(inc)]
-  })
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(250,250,249,0.96)', backdropFilter: 'blur(8px)', display: 'grid', gridTemplateRows: 'auto 1fr auto', padding: 28 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span className="chip"><AudioLines size={12} /> Voice mode · Hindi and English</span>
-        <span className="meta">Live transcript is saved to this chat</span>
-        <button className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={onClose}><X size={14} /> End</button>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', alignItems: 'center', gap: 40, maxWidth: 1100, width: '100%', margin: '0 auto' }}>
-        <div style={{ display: 'grid', placeItems: 'center' }}>
-          <motion.svg viewBox="-120 -120 240 240" width={320} height={320} animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}>
-            {dots.map(([x, y, z], i) => (
-              <motion.circle key={i} cx={x * 90} cy={y * 90} r={1 + (z + 1) * 1.1} fill="#0a0a0a"
-                animate={{ opacity: speaking ? [0.2 + (z + 1) * 0.3, 0.9, 0.2 + (z + 1) * 0.3] : 0.15 + (z + 1) * 0.3, scale: speaking ? [1, 1.25, 1] : 1 }}
-                transition={{ duration: 0.9, repeat: speaking ? Infinity : 0, delay: (i % 12) * 0.05 }} style={{ transformBox: "fill-box", transformOrigin: "center" }} />
-            ))}
-          </motion.svg>
-          <div className="shimmer" style={{ marginTop: 8, fontWeight: 500 }}><TextSwap text={speaking ? 'CII AI is speaking' : 'Listening…'} /></div>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="meta">Continuous transcription</div>
-          <AnimatePresence initial={false}>
-            {TRANSCRIPT.slice(0, n).map((l, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }} animate={{ opacity: i === n - 1 ? 1 : 0.55, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.4, ease }}
-                style={{ fontFamily: 'var(--display)', fontSize: 22, lineHeight: 1.3, letterSpacing: '-0.01em', fontWeight: l.who === 'ai' ? 400 : 300, color: l.who === 'ai' ? 'var(--ink)' : 'var(--ink-2)' }}>
-                <span className="meta" style={{ display: 'block', fontSize: 10.5 }}>{l.who === 'ai' ? 'CII AI' : 'Rakesh'}</span>
-                {l.t}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
-        <button className="btn ghost"><Keyboard size={14} /> Switch to text</button>
-        <button className="btn primary" style={{ width: 52, borderRadius: 26, height: 52 }}><Mic size={18} /></button>
-      </div>
-    </motion.div>
-  )
-}
 
 /* ---------- screen ---------- */
 export default function Ask({ go }: { go: (r: Route) => void }) {
   const [who, setWho] = useState<AdvisorId>('cii')
-  const [mode, setMode] = useState<'text' | 'voice'>('text')
+  const [mode, setMode] = useState<'text' | 'voice'>(() => (sessionStorage.getItem('cii-voice') ? (sessionStorage.removeItem('cii-voice'), 'voice') : 'text'))
+  const att = useAttachments()
   const [phase, setPhase] = useState<'idle' | 'thinking' | 'answer'>('idle')
   const [step, setStep] = useState(0)
   const [srcN, setSrcN] = useState(0)
@@ -400,9 +358,10 @@ export default function Ask({ go }: { go: (r: Route) => void }) {
 
       <div style={{ position: 'sticky', bottom: 0, padding: '12px 28px 22px', background: 'linear-gradient(to top, var(--bg) 70%, transparent)' }}>
         <div className={'card beam' + (phase === 'thinking' || gen ? ' on' : '')} style={{ maxWidth: 860, margin: '0 auto', borderRadius: 20, padding: 8 }}>
-          <div style={{ padding: '8px 10px 12px', color: 'var(--mute)' }}>{phase === 'idle' ? `Ask ${a.name} anything, or drop a PDF or Word file…` : 'Ask a follow-up…'}</div>
+          <div style={{ padding: '4px 6px 0' }}><AttachmentChips items={att.items} remove={att.remove} /></div>
+          <div style={{ padding: '8px 10px 12px', color: 'var(--mute)' }}>{phase === 'idle' ? `Ask ${a.name} anything, or attach a PDF, Word file, image or YouTube link…` : 'Ask a follow-up…'}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button className="btn ghost sm"><Paperclip size={13} /> PDF, Word</button>
+            <AttachButton onAdd={att.add} label />
             <span className="chip" style={{ height: 30 }}><AdvisorIcon id={who} size={18} ring={false} /> {a.name}</span>
             <span style={{ marginLeft: 'auto' }} />
             <div className="seg">
@@ -417,7 +376,7 @@ export default function Ask({ go }: { go: (r: Route) => void }) {
           </div>
         </div>
       </div>
-      <AnimatePresence>{mode === 'voice' && <VoiceMode onClose={() => setMode('text')} />}</AnimatePresence>
+      <AnimatePresence>{mode === 'voice' && <VoiceSheet title={'Voice with ' + a.name} script={ASK_VOICE} onClose={() => setMode('text')} />}</AnimatePresence>
     </div>
   )
 }

@@ -1,21 +1,134 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check } from 'lucide-react'
+import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check, Pencil, Smartphone, Puzzle, Globe, ArrowUpRight, Bookmark, FileSignature, Compass } from 'lucide-react'
+import { HsPicker, SearchChips } from '../ui/Pickers'
+import { AREAS, SECTORS, NETWORKING, SUGGEST, hsFind } from '../ui/profileOptions'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import { readAuth } from './Auth'
 import { spring, ease } from '../ui/kit'
 import Orb from '../ui/Orb'
 import type { Route } from '../App'
 
-const FACTS = [
-  ['Company', 'Gupta Precision Forgings Pvt Ltd · Faridabad'], ['Role', 'Managing Director'], ['Size', '140 employees · ₹38 Cr'],
-  ['Products', 'HS 7307.91 flanges · 7326.19 forgings · 8483.10 shafts (planned)'], ['Sectors', 'Auto Components · Steel & Non-Ferrous Metals · Exports & Imports'],
-  ['Looking for', 'A marketing channel partner · A supplier'], ['Reach me', 'WhatsApp · Hindi voice notes'],
+const SECTION = ({ t, d, badge, edit, onEdit, children }: { t: string; d: string; badge?: string; edit?: boolean; onEdit?: () => void; children: React.ReactNode }) => (
+  <div className="card" style={{ padding: 20, boxShadow: 'none' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
+      <div style={{ flex: 1 }}><div style={{ fontWeight: 500, fontSize: 15.5 }}>{t}</div><div className="muted" style={{ fontSize: 12.5 }}>{d}</div></div>
+      {badge && <span className="chip line" style={{ height: 24 }}>{badge}</span>}
+      {onEdit && <button className="btn ghost sm" onClick={onEdit}>{edit ? <><Check size={13} /> Done</> : <><Pencil size={12} /> Edit</>}</button>}
+    </div>
+    {children}
+  </div>
+)
+const Rows = ({ rows }: { rows: [string, string][] }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: '12px 20px' }}>
+    {rows.map(([k, v]) => <div key={k}><div className="meta" style={{ fontSize: 10.5 }}>{k}</div><div style={{ fontWeight: 500, fontSize: 14 }}>{v}</div></div>)}
+  </div>
+)
+const Chips = ({ v }: { v: string[] }) => <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{v.map(x => <span key={x} className="chip">{x}</span>)}</div>
+
+function AboutTab({ go }: { go: (r: Route) => void }) {
+  const [ed, setEd] = useState<string | null>(null)
+  const tog = (k: string) => setEd(e => (e === k ? null : k))
+  const [hs, setHs] = useState(['7307.91', '7326.19', '8483.10'])
+  const [areas, setAreas] = useState(SUGGEST.areas)
+  const [sectors, setSectors] = useState(SUGGEST.sectors)
+  const [net, setNet] = useState(SUGGEST.networking)
+  const [obj, setObj] = useState('Find two EU buyers for forged flanges and a channel partner in the Middle East by Q3 2027. Open to sharing press capacity with peers in NCR.')
+  const [cons, setCons] = useState({ b2b: true, improve: true, mkt: false })
+  const words = obj.trim().split(/\s+/).filter(Boolean).length
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="card" style={{ padding: 18, boxShadow: 'none', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 500 }}>Your profile is 93% complete</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>Add your objective's last details to be seen by more buyers.</div>
+          <div className="bar" style={{ marginTop: 10 }}><motion.div initial={{ width: 0 }} animate={{ width: '93%' }} transition={{ duration: 1, ease }} style={{ height: '100%', background: 'var(--cii)', borderRadius: 4 }} /></div>
+        </div>
+        <button className="btn ghost sm" onClick={() => go('welcome')}><RotateCcw size={13} /> Update with CII AI</button>
+      </div>
+
+      <SECTION t="Basic identity" d="Your core information">
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+          <img src={readAuth()?.photo || 'img/rakesh.jpg'} alt="" width={56} height={56} style={{ borderRadius: '50%', objectFit: 'cover' }} />
+          <div style={{ flex: 1 }}><Rows rows={[['Full name', 'Rakesh Gupta'], ['Email', 'rakesh@guptaforgings.in'], ['Mobile', '+91 98•••• 4417 · verified'], ['Photo', 'JPG, PNG or GIF · max 2 MB']]} /></div>
+        </div>
+      </SECTION>
+      <SECTION t="Company information" d="Managed by your organisation" badge="From MyCII">
+        <Rows rows={[['Company', 'Gupta Precision Forgings Pvt Ltd'], ['CII membership', '#NR-48213 · Northern Region'], ['Location', 'Sector 24, Faridabad, Haryana'], ['Industry', 'Forgings and auto components'], ['Certifications', 'IATF 16949 · ISO 14001'], ['Member since', '2019']]} />
+      </SECTION>
+      <SECTION t="Role and scale" d="Position and company size">
+        <Rows rows={[['Designation', 'Managing Director'], ['Seniority', 'Owner / Founder'], ['Employees', '140'], ['Annual turnover', '₹38 Cr'], ['Enterprise type', 'Small (MSME)'], ['Exports', 'Germany, UAE']]} />
+      </SECTION>
+      <SECTION t="Areas of interest" d="Topics for personalised AI insights" edit={ed === 'areas'} onEdit={() => tog('areas')}>
+        {ed === 'areas' ? <SearchChips options={AREAS} suggested={SUGGEST.areas} value={areas} onChange={setAreas} placeholder="Search areas" /> : <Chips v={areas} />}
+      </SECTION>
+      <SECTION t="Products" d="The products (HS codes) your business deals in" edit={ed === 'hs'} onEdit={() => tog('hs')}>
+        {ed === 'hs' ? <HsPicker value={hs} onChange={setHs} suggested={SUGGEST.hs} /> : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {hs.map(c => <div key={c} style={{ display: 'flex', gap: 12, fontSize: 13.5 }}><span style={{ font: '500 12.5px var(--mono)', minWidth: 62 }}>{c}</span><span>{hsFind(c)?.name || 'Product'}</span></div>)}
+          </div>)}
+      </SECTION>
+      <SECTION t="B2B management" d="Your networking preferences" edit={ed === 'b2b'} onEdit={() => tog('b2b')}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div><div className="meta" style={{ fontSize: 10.5, marginBottom: 6 }}>Sectors of interest</div>{ed === 'b2b' ? <SearchChips options={SECTORS} suggested={SUGGEST.sectors} value={sectors} onChange={setSectors} placeholder="Search sectors" /> : <Chips v={sectors} />}</div>
+          <div><div className="meta" style={{ fontSize: 10.5, marginBottom: 6 }}>B2B networking area</div>{ed === 'b2b' ? <SearchChips options={NETWORKING} suggested={NETWORKING} value={net} onChange={setNet} placeholder="Search" /> : <Chips v={net} />}</div>
+          <div>
+            <div className="meta" style={{ fontSize: 10.5, marginBottom: 6 }}>Objective · {words} / 150 words</div>
+            {ed === 'b2b' ? <textarea value={obj} onChange={e => setObj(e.target.value)} rows={3} className="field" style={{ width: '100%', resize: 'vertical', padding: 10, borderRadius: 12, border: '1px solid var(--line)', font: 'inherit' }} /> : <div style={{ fontSize: 14 }}>{obj}</div>}
+          </div>
+        </div>
+      </SECTION>
+      <SECTION t="Consents" d="Your data preferences and communication settings">
+        {([['b2b', 'Business profile and B2B opportunities', 'Use my business details for B2B networking, matching and CII opportunities. Needed for Connect.', true], ['improve', 'Help improve CII AI', 'Use my interactions and feedback to evaluate and improve CII AI.', false], ['mkt', 'Marketing and communications', 'Updates from CII and CII AI by email, SMS, WhatsApp and phone.', false]] as const).map(([k, t, d, req]) => (
+          <button key={k} onClick={() => setCons(c => ({ ...c, [k]: !c[k] }))} style={{ display: 'flex', gap: 14, alignItems: 'center', width: '100%', textAlign: 'left', padding: '10px 0', borderTop: k !== 'b2b' ? '1px solid var(--line-2)' : 'none' }}>
+            <span style={{ flex: 1 }}><span style={{ fontWeight: 500, fontSize: 14 }}>{t}{req && <span style={{ color: 'var(--cii-red)' }}> *</span>}</span><span className="muted" style={{ display: 'block', fontSize: 12.5 }}>{d}</span></span>
+            <span style={{ width: 40, height: 24, borderRadius: 12, background: cons[k] ? 'var(--cii)' : 'var(--line)', position: 'relative', transition: 'background .2s', flex: 'none' }}>
+              <motion.span animate={{ x: cons[k] ? 18 : 2 }} transition={spring} style={{ position: 'absolute', top: 2, width: 20, height: 20, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.2)' }} />
+            </span>
+          </button>
+        ))}
+      </SECTION>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="btn ghost sm"><Download size={13} /> Export my data</button>
+        <button className="btn ghost sm"><Trash2 size={13} /> Delete my data</button>
+      </div>
+    </div>
+  )
+}
+
+function Ecosystem() {
+  const apps = [
+    { I: Smartphone, t: 'CII app', d: 'Android and iOS · voice in Hindi, widgets on your home screen', a: 'Get the app' },
+    { I: Puzzle, t: 'CII Chrome extension', d: 'Ask CII AI about any page: a tender, a policy PDF, a buyer site', a: 'Add to Chrome' },
+    { I: Globe, t: 'CII web app', d: 'ciiai.cii.in · the same account and chats, in any browser', a: 'Open', href: 'https://ciiai.cii.in' },
+    { I: MessageCircle, t: 'WhatsApp', d: 'Your morning brief and alerts, and voice notes in Hindi', a: 'Connected', on: true },
+  ]
+  return (
+    <div style={{ marginTop: 26 }}>
+      <div style={{ fontWeight: 500, fontSize: 16, marginBottom: 2 }}>The CII ecosystem</div>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>One account, everywhere you work. Your profile and chats follow you.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
+        {apps.map(x => (
+          <motion.div key={x.t} whileHover={{ y: -2 }} className="card" style={{ padding: 16, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'center' }}>
+            <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={19} /></span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span><span className="muted" style={{ fontSize: 12.5 }}>{x.d}</span></span>
+            {x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a> : <button className={'btn sm ' + (x.on ? 'ghost' : 'primary')}>{x.on && <Check size={12} />} {x.a}</button>}
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const SAVED = [
+  { t: 'BIS QCO for forged flanges: 2-page summary', k: 'Policy', d: 'Saved 2 days ago' },
+  { t: 'NHAI forged bridge bearings, Package 4', k: 'Tender', d: 'Saved 3 days ago' },
+  { t: 'CBAM: why carbon is now part of your export price', k: 'Insight', d: 'Saved last week' },
 ]
 
 export default function Profile({ go }: { go: (r: Route) => void }) {
   const a = readAuth()
-  const [tab, setTab] = useState<'about' | 'bots' | 'settings'>('about')
+  const [tab, setTab] = useState<'about' | 'bots' | 'saved' | 'settings'>('about')
   const [ch, setCh] = useState({ WhatsApp: true, Email: true, 'Voice in Hindi': true, Telegram: false })
   return (
     <div className="page" style={{ maxWidth: 900 }}>
@@ -29,13 +142,13 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
         <h1 className="h1" style={{ fontSize: 30, margin: 0 }}>Rakesh Gupta</h1>
         <div className="muted">Managing Director · Gupta Precision Forgings · Faridabad</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <span className="chip">Applying for CII membership</span><span className="chip">Profile 86% complete</span><span className="chip">62 signals in your brain</span>
+          <span className="chip">CII member #NR-48213</span><span className="chip">Profile 93% complete</span><span className="chip">62 signals in your brain</span>
         </div>
       </motion.div>
 
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 22 }}>
         <div className="seg">
-          {([['about', 'About me'], ['bots', 'My advisors'], ['settings', 'Settings']] as const).map(([k, l]) => (
+          {([['about', 'Profile'], ['bots', 'My advisors'], ['saved', 'Saved'], ['settings', 'Plan and settings']] as const).map(([k, l]) => (
             <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
               {tab === k && <motion.span layoutId="prof-tab" className="seg-pill" transition={spring} />}{l}
             </button>
@@ -45,19 +158,15 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
 
       <AnimatePresence mode="wait">
         {tab === 'about' && (
-          <motion.div key="about" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div className="card" style={{ padding: '6px 22px' }}>
-              {FACTS.map(([k, v], i) => (
-                <div key={k} style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: 14, padding: '13px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
-                  <span className="muted" style={{ fontSize: 13 }}>{k}</span><span style={{ fontWeight: 500 }}>{v}</span>
-                </div>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn ghost sm" onClick={() => go('welcome')}><RotateCcw size={13} /> Update with CII AI</button>
-              <button className="btn ghost sm"><Download size={13} /> Export my data</button>
-              <button className="btn ghost sm"><Trash2 size={13} /> Delete my data</button>
-            </div>
+          <motion.div key="about" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }}><AboutTab go={go} /></motion.div>
+        )}
+        {tab === 'saved' && (
+          <motion.div key="saved" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }} className="card" style={{ padding: '4px 20px', boxShadow: 'none' }}>
+            {SAVED.map((x, i) => (
+              <div key={x.t} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+                <Bookmark size={15} fill="currentColor" /><span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span><span className="muted" style={{ fontSize: 12.5 }}>{x.k} · {x.d}</span></span><ArrowRight size={14} color="var(--mute)" />
+              </div>
+            ))}
           </motion.div>
         )}
         {tab === 'bots' && (
@@ -85,11 +194,13 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
               </div>
             </div>
             {[
-              { I: Gem, t: 'Membership and plan', d: 'Connect plan · 62% of this month left · see tiers', r: 'plans' as Route },
+              { I: Gem, t: 'My plan', d: 'Connect plan · 62% of this month left · see tiers', r: 'plans' as Route },
+              { I: FileSignature, t: 'Agreements', d: 'Membership terms, data processing agreement, B2B code of conduct', r: null },
+              { I: Compass, t: 'Replay the Home tour', d: 'See where everything lives again', r: 'tour' as unknown as Route },
               { I: MessageCircle, t: 'CII AI everywhere', d: 'WhatsApp, voice, email, widgets and the browser', r: 'whatsapp' as Route },
               { I: ShieldCheck, t: 'Privacy and consent', d: 'What CII AI stores, who sees it, export or delete', r: null },
             ].map(x => (
-              <button key={x.t} className="card" onClick={() => x.r && go(x.r)} style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', boxShadow: 'none' }}>
+              <button key={x.t} className="card" onClick={() => { if ((x.r as string) === 'tour') { localStorage.removeItem('cii-tour-done'); go('today') } else if (x.r) go(x.r) }} style={{ padding: 18, display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', boxShadow: 'none' }}>
                 <span style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--sunk)', display: 'grid', placeItems: 'center' }}><x.I size={17} /></span>
                 <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span><span className="muted" style={{ fontSize: 13 }}>{x.d}</span></span>
                 <ArrowRight size={15} color="var(--mute)" />
@@ -99,6 +210,8 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Ecosystem />
 
       {/* admin portal lives under profile */}
       <motion.button whileHover={{ y: -2 }} onClick={() => go('control')} className="card"

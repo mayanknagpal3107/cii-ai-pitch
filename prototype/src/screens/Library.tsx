@@ -51,7 +51,7 @@ export default function Library({ go }: { go: (r: Route) => void }) {
         {featured.map((w, i) => (
           <motion.div key={w.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08, duration: 0.5, ease }}
             style={{ borderRadius: 28, padding: 24, minHeight: 170, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: '#fff', position: 'relative', overflow: 'hidden',
-              background: i ? 'linear-gradient(135deg, #0b8043, #34a853 60%, #81c995)' : 'linear-gradient(135deg, #1a73e8, #9b72cb 70%, #d96570)' }}>
+              background: i ? 'linear-gradient(135deg, #0b8043, #34a853 60%, #81c995)' : 'linear-gradient(135deg, #0b3d91, #9b72cb 70%, #d96570)' }}>
             <span style={{ position: 'absolute', right: -30, top: -30, width: 180, height: 180, borderRadius: '50%', background: 'rgba(255,255,255,.12)' }} />
             <span style={{ fontSize: 11.5, letterSpacing: '.08em', opacity: 0.85 }}>FEATURED · {w.cat.toUpperCase()}</span>
             <span>
@@ -73,7 +73,7 @@ export default function Library({ go }: { go: (r: Route) => void }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {CATS.map(c => (
             <button key={c} onClick={() => setCat(c)} style={{ position: 'relative', height: 34, padding: '0 14px', borderRadius: 999, fontSize: 13.5, fontWeight: 500, color: cat === c ? '#041e49' : 'var(--ink-2)', border: '1px solid ' + (cat === c ? 'transparent' : 'var(--line)') }}>
-              {cat === c && <motion.span layoutId="lib-cat" transition={spring} style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#d3e3fd' }} />}
+              {cat === c && <motion.span layoutId="lib-cat" transition={spring} style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#ffffff' }} />}
               <span style={{ position: 'relative' }}>{c}</span>
             </button>
           ))}

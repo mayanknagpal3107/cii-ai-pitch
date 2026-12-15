@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, CalendarDays, FileText, ShieldAlert, Play, Check, Bot, MessageCircle, ArrowRight, Sparkles, Mic } from 'lucide-react'
-import { NumberRoll, rise, stagger, Since, useHorizon, Magnetic, spring } from '../ui/kit'
+import { ArrowUpRight, Play, MessageCircle, Sparkles, Mic, Bookmark, LayoutGrid, AudioLines } from 'lucide-react'
+import { NumberRoll, rise, stagger, Magnetic, spring } from '../ui/kit'
+import { ADVISORS, AdvisorIcon, type AdvisorId } from '../ui/advisors'
+import { MEMBERS } from './ReadyMap'
 import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
-import { WIDGETS, readBoard, saveBoard, WidgetCard } from '../ui/widgets'
+import { WIDGETS, readBoard } from '../ui/widgets'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
-import { X, Plus, Settings2, Wallet, Truck, Target, Receipt } from 'lucide-react'
+import { X, Plus, Check } from 'lucide-react'
 
 function Countdown() {
   const [s, setS] = useState(3 * 86400 + 6 * 3600 + 41 * 60 + 12)
@@ -61,7 +63,7 @@ function BrainCard() {
   const nodes = [...BASE, ...LEARNING.slice(0, n)]
   const log = LEARNING.slice(0, n).reverse()
   return (
-    <motion.div variants={rise} className="card" style={{ marginTop: 16, padding: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', overflow: 'hidden' }}>
+    <motion.div variants={rise} className="card" style={{ marginTop: 14, padding: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 240px', overflow: 'hidden' }}>
       <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderRight: '1px solid var(--line-2)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="h3">Your CII brain</span>
@@ -102,184 +104,143 @@ function BrainCard() {
 }
 
 export default function Today({ go }: { go: (r: Route) => void }) {
-  const { h } = useHorizon()
-  const [approved, setApproved] = useState<string[]>([])
-  const [edit, setEdit] = useState(false)
   const [interview, setInterview] = useState(false)
-  const [hidden, setHidden] = useState<string[]>([])
-  const hour = 9
+  const [board] = useState<string[]>(readBoard)
+  const [gone, setGone] = useState<string[]>([])
+  const widget = (id: string) => WIDGETS.find(w => w.id === id)
+  const dismiss = (id: string) => setGone(g => [...g, id])
+  const mine = board.map(widget).filter(Boolean) as typeof WIDGETS
+
+  const posts: { id: string; who: AdvisorId; kind: string; t: string; why: string; body: React.ReactNode; acts?: React.ReactNode }[] = [
+    { id: 'policy', who: 'niti', kind: 'Policy', t: '2h', why: 'You make HS 7307.91 flanges', body: (
+      <>
+        <div className="h2" style={{ fontSize: 22, lineHeight: 1.2 }}>New BIS Quality Control Order covers forged steel flanges from 1 March 2027.</div>
+        <p className="sub" style={{ margin: '8px 0 0' }}>Your flanges and forgings need BIS certification before dispatch. Lead time is 10 to 14 weeks, so the safe start date is <b style={{ color: 'var(--ink)' }}>this week</b>.</p>
+      </>), acts: <><Magnetic><button className="btn primary sm" onClick={() => go('ask')}><Sparkles size={13} /> Make me a compliance plan</button></Magnetic><button className="btn ghost sm">Read the 2-page summary</button></> },
+    { id: 'tender', who: 'nivida', kind: 'Tender', t: '4h', why: '91% match with your products', body: (
+      <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ fontWeight: 500, fontSize: 16.5 }}>NHAI · Forged bridge bearings, Package 4</div>
+          <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Est. value ₹<NumberRoll to={1.8} decimals={1} /> Cr · EMD ₹3.6 L · closes in</div>
+        </div>
+        <Countdown />
+      </div>), acts: <><button className="btn primary sm">Start my bid</button><button className="btn ghost sm">View tender <ArrowUpRight size={13} /></button></> },
+    { id: 'people', who: 'setu', kind: 'People to meet', t: '5h', why: 'They buy or supply what you make', body: (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 10 }}>
+        {MEMBERS.slice(0, 4).map(m => (
+          <div key={m.name} style={{ border: '1px solid var(--line)', borderRadius: 18, padding: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center' }}>
+            <img src={m.photo} alt="" width={52} height={52} style={{ borderRadius: '50%', objectFit: 'cover' }} />
+            <div style={{ fontWeight: 500, fontSize: 13.5, lineHeight: 1.2 }}>{m.name}</div>
+            <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.3 }}>{m.role}<br />{m.at}</div>
+            <button className="btn ghost sm" style={{ height: 28, fontSize: 12 }} onClick={() => go('connect')}>Connect</button>
+          </div>
+        ))}
+      </div>) },
+    { id: 'insight', who: 'cii', kind: 'Insight', t: '8h', why: 'For exporters to the EU', body: (
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <div className="grid-bg" style={{ width: 150, height: 90, borderRadius: 14, display: 'grid', placeItems: 'center', border: '1px solid var(--line-2)', flex: 'none', position: 'relative' }}>
+          <span style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--ink)', display: 'grid', placeItems: 'center' }}><Play size={14} fill="#fff" color="#fff" /></span>
+          <span className="chip line" style={{ position: 'absolute', right: 6, bottom: 6, height: 20, fontSize: 10.5 }}>1:37</span>
+        </div>
+        <div><div style={{ fontWeight: 500, fontSize: 16 }}>CBAM: why carbon is now part of your export price</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>CII Centre for Sustainable Development · a 90-second explainer and a checklist for your EU buyers.</div></div>
+      </div>) },
+    { id: 'market', who: 'vyapar', kind: 'Market', t: 'Yesterday', why: 'Your HS codes', body: (
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 18, alignItems: 'center' }}>
+        <div><div className="big-num" style={{ fontSize: 40 }}>+<NumberRoll to={18.4} decimals={1} />%</div><div className="muted" style={{ fontSize: 13 }}>EU imports of your products, year on year. The India–EU FTA cuts duty to 0% on 8708.99 from 2027.</div></div>
+        <Spark />
+      </div>) },
+    { id: 'event', who: 'cii', kind: 'Event', t: 'Yesterday', why: '3 of your target buyers are speaking', body: (
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <div style={{ border: '1px solid var(--line)', borderRadius: 12, width: 54, textAlign: 'center', overflow: 'hidden', flex: 'none' }}>
+          <div style={{ background: 'var(--red)', color: '#fff', fontSize: 10.5, fontWeight: 600, padding: '2px 0' }}>JAN</div>
+          <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 500, padding: '2px 0 4px' }}>22</div>
+        </div>
+        <div><div style={{ fontWeight: 500, fontSize: 16 }}>CII Northern Region MSME Export Conclave</div><div className="muted" style={{ fontSize: 13 }}>Faridabad · 10 AM to 5 PM</div></div>
+      </div>), acts: <button className="btn ghost sm">Register in one tap</button> },
+  ]
+  // widgets from the board slot in between posts, like cards in a feed
+  const feed: React.ReactNode[] = []
+  const ws = mine.filter(w => w.C && !['people', 'tenders', 'insights'].includes(w.id))
+  posts.filter(p => !gone.includes(p.id)).forEach((p, i) => {
+    feed.push(<Post key={p.id} {...p} onHide={() => dismiss(p.id)} go={go} />)
+    const w = ws[i]
+    if (w && !gone.includes('w-' + w.id)) feed.push(
+      <motion.div key={'w-' + w.id} variants={rise} className="card" style={{ padding: 20, boxShadow: 'none' }}>
+        <div className="meta" style={{ fontSize: 10.5, marginBottom: 10, display: 'flex', gap: 6 }}><LayoutGrid size={11} /> Your widget · {w.name}<button style={{ marginLeft: 'auto', color: 'var(--mute)' }} onClick={() => dismiss('w-' + w.id)}>Hide</button></div>
+        {w.C && <w.C />}
+      </motion.div>)
+  })
+
   return (
-    <div className="page">
-      <motion.div variants={stagger} initial="hidden" animate="show">
-        <motion.div variants={rise} style={{ display: 'flex', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 28 }}>
-          <OrbMoment go={go} />
-          <div style={{ flex: 1, minWidth: 280 }}>
-            <div className="meta" style={{ marginBottom: 10 }}>Monday, 14 December · Faridabad · {hour}:12 AM</div>
-            <h1 className="h1"><span className="gtext">Good morning, Rakesh.</span><br /><span style={{ color: 'var(--mute)' }}>Three things need you today.</span></h1>
-          </div>
-          <button className="btn sm primary" onClick={() => setInterview(true)} style={{ borderRadius: 999, background: 'linear-gradient(90deg,#4285f4,#9b72cb,#d96570)', border: 'none' }}><Mic size={13} /> Interview me to personalise</button>
-          <button className={'btn sm ' + (edit ? 'primary' : 'ghost')} onClick={() => setEdit(v => !v)}><Settings2 size={13} /> {edit ? 'Done' : 'Customise'}</button>
-          <AnimatePresence>
-            {h >= 1 && (
-              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={spring}
-                className="chip green" style={{ height: 30, padding: '0 12px' }}>
-                <MessageCircle size={13} /> Also sent to your WhatsApp at 8:00 AM
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+    <div className="page feed-page">
+      <motion.div variants={stagger} initial="hidden" animate="show" className="feed-grid">
+        <div className="feed-col" data-tour="feed">
+          <motion.div variants={rise} style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 22 }}>
+            <OrbMoment go={go} />
+            <div style={{ flex: 1 }}>
+              <div className="meta" style={{ marginBottom: 6 }}>Monday, 14 December · Faridabad</div>
+              <h1 className="h1" style={{ fontSize: 34 }}><span className="gtext">Good morning, Rakesh.</span></h1>
+              <div className="muted" style={{ marginTop: 4 }}>Three things need you today. Here is your feed.</div>
+            </div>
+          </motion.div>
 
-        {/* Agent queue (Q4 horizon) */}
-        <AnimatePresence>
-          {h >= 2 && (
-            <motion.div layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} style={{ overflow: 'hidden' }}>
-              <div className="card beam on" style={{ padding: 20, marginBottom: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                  <Orb size={30} mood="excited" particles={500} />
-                  <div className="h3">Your agent worked overnight</div>
-                  <Since h={2} />
-                  <span className="meta" style={{ marginLeft: 'auto' }}>2 actions waiting for your approval</span>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-                  {[
-                    { id: 'cbam', t: 'CBAM Q1 emissions report drafted', d: 'Built from your Tally purchase data and 3 supplier certificates. Ready to send to Bremen Autoteile GmbH.', a: 'Review and send' },
-                    { id: 'tender', t: 'NHAI tender documents pre-filled', d: '14 of 17 fields completed from your profile and last bid. 3 need your input: EMD, delivery schedule, signatory.', a: 'Open draft' },
-                  ].map(x => (
-                    <div key={x.id} style={{ border: '1px solid var(--line)', borderRadius: 14, padding: 14, background: 'var(--bg)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Bot size={15} /><b style={{ fontWeight: 500 }}>{x.t}</b></div>
-                      <div className="muted" style={{ fontSize: 13 }}>{x.d}</div>
-                      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                        <button className="btn primary sm" onClick={() => setApproved(a => [...a, x.id])}>
-                          <AnimatePresence mode="popLayout" initial={false}>
-                            {approved.includes(x.id)
-                              ? <motion.span key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Check size={14} /> Approved</motion.span>
-                              : <motion.span key="go" exit={{ opacity: 0, y: -6 }}>{x.a}</motion.span>}
-                          </AnimatePresence>
-                        </button>
-                        <button className="btn ghost sm">Not now</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          {/* ask bar on top, like a composer */}
+          <motion.div variants={rise} className="card" style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 10, borderRadius: 999, marginBottom: 18, boxShadow: 'none', background: 'var(--sunk)', border: 'none' }}>
+            <span style={{ marginLeft: 4 }}><Orb size={30} mood="listening" particles={480} /></span>
+            <button style={{ flex: 1, textAlign: 'left', color: 'var(--mute)', padding: '8px 0' }} onClick={() => go('ask')}>Ask CII AI anything, in English or Hindi…</button>
+            <button className="icon-btn" aria-label="Talk to CII AI" onClick={() => { sessionStorage.setItem('cii-voice', '1'); go('ask') }}><AudioLines size={17} /></button>
+          </motion.div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{feed}</div>
+          <BrainCard />
+          <div className="meta" style={{ marginTop: 18, textAlign: 'center' }}>You're all caught up · Sample member and data, for illustration.</div>
+        </div>
+
+        <aside className="feed-rail">
+          <motion.div variants={rise} className="card" style={{ padding: 18, boxShadow: 'none', background: 'linear-gradient(135deg,#eef3fd,#f6effd)', border: 'none' }}>
+            <div style={{ fontWeight: 500, marginBottom: 4 }}>Make it yours</div>
+            <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>Talk to CII AI for two minutes and your feed gets sharper.</div>
+            <button className="btn primary sm" onClick={() => setInterview(true)} style={{ borderRadius: 999, background: 'linear-gradient(90deg,#0b3d91,#3b6cf6,#d71f26)', border: 'none' }}><Mic size={13} /> Interview me</button>
+          </motion.div>
+          <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }} data-tour="widgets">
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}><span style={{ fontWeight: 500 }}>Your widgets</span><button className="s-more" style={{ marginLeft: 'auto', padding: 0 }} onClick={() => go('library')}>Library</button></div>
+            {mine.map(w => (
+              <div key={w.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0' }}>
+                <span style={{ width: 28, height: 28, borderRadius: 9, background: w.hue + '1f', color: w.hue, display: 'grid', placeItems: 'center' }}><w.icon size={14} /></span>
+                <span style={{ fontSize: 13.5, flex: 1 }}>{w.name}</span>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <motion.div variants={stagger} style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0,1fr))', gap: 16 }}>
-          {/* Hero: policy alert */}
-          <motion.div variants={rise} layout className={"card" + (edit ? " wiggle" : "") + (hidden.includes("policy") ? " hid" : "")} style={{ position: "relative", gridColumn: 'span 4', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, minHeight: 260 }}> {edit && <button className="w-x" onClick={e => { e.stopPropagation(); setHidden(h => [...h, "policy"]) }} aria-label="Remove widget"><X size={12} /></button>}
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span className="chip amber"><ShieldAlert size={12} /> Policy change · affects 2 of your products</span>
-              <span className="meta" style={{ marginLeft: 'auto' }}>Source: BIS notification + CII Policy Advocacy</span>
-            </div>
-            <div>
-              <div className="h2" style={{ fontSize: 26, lineHeight: 1.15, maxWidth: 560 }}>New BIS Quality Control Order covers forged steel flanges from 1 March 2027.</div>
-              <p className="sub" style={{ maxWidth: 560 }}>Your HS 7307.91 flanges and 7326.19 forgings need BIS certification before dispatch. Typical lead time is 10 to 14 weeks, so the safe start date is <b style={{ color: 'var(--ink)' }}>this week</b>.</p>
-            </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 'auto', flexWrap: 'wrap' }}>
-              <Magnetic><button className="btn primary" onClick={() => go('ask')}><Sparkles size={14} /> Make me a compliance plan</button></Magnetic>
-              <button className="btn ghost">Read the 2-page summary</button>
-              <button className="btn ghost">Ask a CII expert</button>
-            </div>
+            ))}
+            <button className="btn ghost sm" style={{ width: '100%', marginTop: 8 }} onClick={() => go('library')}><Plus size={13} /> Add a widget</button>
           </motion.div>
-
-          {/* Tender countdown */}
-          <motion.div variants={rise} layout className={"card" + (edit ? " wiggle" : "") + (hidden.includes("tender") ? " hid" : "")} style={{ position: "relative", gridColumn: 'span 2', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}> {edit && <button className="w-x" onClick={e => { e.stopPropagation(); setHidden(h => [...h, "tender"]) }} aria-label="Remove widget"><X size={12} /></button>}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <FileText size={15} /><span className="h3">Tender closing</span>
-              <span className="chip green" style={{ marginLeft: 'auto' }}>91% match</span>
-            </div>
-            <div style={{ fontWeight: 500 }}>NHAI · Forged bridge bearings, Package 4</div>
-            <Countdown />
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--line-2)', paddingTop: 12, marginTop: 'auto' }}>
-              <div><div className="meta">Est. value</div><div style={{ fontWeight: 500 }}>₹<NumberRoll to={1.8} decimals={1} /> Cr</div></div>
-              <div><div className="meta">EMD</div><div style={{ fontWeight: 500 }}>₹3.6 L</div></div>
-              <button className="btn ghost sm" style={{ alignSelf: 'center' }}>View <ArrowUpRight size={13} /></button>
-            </div>
-          </motion.div>
-
-          {/* Buyers */}
-          <motion.div variants={rise} layout className={"card" + (edit ? " wiggle" : "") + (hidden.includes("buyers") ? " hid" : "")} style={{ position: "relative", gridColumn: 'span 2', padding: 20, display: 'flex', flexDirection: 'column', gap: 12, cursor: 'pointer' }} onClick={() => go('connect')} whileHover={{ y: -3 }} transition={spring}> {edit && <button className="w-x" onClick={e => { e.stopPropagation(); setHidden(h => [...h, "buyers"]) }} aria-label="Remove widget"><X size={12} /></button>}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span className="h3">New buyers for you</span><ArrowUpRight size={15} style={{ marginLeft: 'auto' }} /></div>
-            <div className="big-num"><NumberRoll to={4} /></div>
-            <div className="muted" style={{ fontSize: 13 }}>Verified CII members sourcing forged components in NCR this month.</div>
-            <div style={{ display: 'flex', marginTop: 'auto' }}>
-              {['MK', 'RG', 'SC', 'AJ'].map((i, k) => (
-                <motion.div key={i} className="avatar" style={{ border: '2px solid #fff', marginLeft: k ? -8 : 0, background: ['#e8eefc', '#f3efff', '#fdecec', '#eef7ee'][k] }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + k * 0.08, ...spring }}>{i}</motion.div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Event */}
-          <motion.div variants={rise} layout className={"card" + (edit ? " wiggle" : "") + (hidden.includes("event") ? " hid" : "")} style={{ position: "relative", gridColumn: 'span 2', padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}> {edit && <button className="w-x" onClick={e => { e.stopPropagation(); setHidden(h => [...h, "event"]) }} aria-label="Remove widget"><X size={12} /></button>}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><CalendarDays size={15} /><span className="h3">Worth attending</span></div>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              <div style={{ border: '1px solid var(--line)', borderRadius: 12, width: 54, textAlign: 'center', overflow: 'hidden', flex: 'none' }}>
-                <div style={{ background: 'var(--red)', color: '#fff', fontSize: 10.5, fontWeight: 600, padding: '2px 0' }}>JAN</div>
-                <div style={{ fontFamily: 'var(--display)', fontSize: 22, fontWeight: 500, padding: '2px 0 4px' }}>22</div>
-              </div>
-              <div style={{ fontWeight: 500, lineHeight: 1.35 }}>CII Northern Region MSME Export Conclave</div>
-            </div>
-            <div className="muted" style={{ fontSize: 13 }}>Faridabad · 3 of your target buyers are speaking.</div>
-            <button className="btn ghost sm" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>Register in one tap</button>
-          </motion.div>
-
-          {/* Market pulse */}
-          <motion.div variants={rise} layout className={"card" + (edit ? " wiggle" : "") + (hidden.includes("market") ? " hid" : "")} style={{ position: "relative", gridColumn: 'span 2', padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}> {edit && <button className="w-x" onClick={e => { e.stopPropagation(); setHidden(h => [...h, "market"]) }} aria-label="Remove widget"><X size={12} /></button>}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span className="h3">EU demand for your HS codes</span></div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-              <div className="big-num" style={{ fontSize: 36 }}>+<NumberRoll to={18.4} decimals={1} />%</div>
-              <span className="meta">YoY imports</span>
-            </div>
-            <Spark />
-            <div className="meta">India–EU FTA cuts duty to 0% on 8708.99 from 2027</div>
-          </motion.div>
-
-          {/* Insight video */}
-          <motion.div variants={rise} layout className={"card" + (edit ? " wiggle" : "") + (hidden.includes("insight") ? " hid" : "")} style={{ position: "relative", gridColumn: 'span 2', padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}> {edit && <button className="w-x" onClick={e => { e.stopPropagation(); setHidden(h => [...h, "insight"]) }} aria-label="Remove widget"><X size={12} /></button>}
-            <div className="grid-bg" style={{ height: 120, position: 'relative', display: 'grid', placeItems: 'center', borderBottom: '1px solid var(--line-2)' }}>
-              <motion.div whileHover={{ scale: 1.08 }} transition={spring} style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--ink)', display: 'grid', placeItems: 'center', color: '#fff' }}><Play size={16} fill="#fff" /></motion.div>
-              <span className="chip line" style={{ position: 'absolute', left: 12, bottom: 10, height: 22 }}>1:37</span>
-            </div>
-            <div style={{ padding: 16 }}>
-              <div className="meta" style={{ marginBottom: 4 }}>Insight · picked for exporters to the EU</div>
-              <div style={{ fontWeight: 500 }}>CBAM: why carbon is now part of your export price</div>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        <Board go={go} edit={edit} />
-
-        <BrainCard />
-
-        <AnimatePresence>
-          {edit && (
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.35 }} className="card" style={{ marginTop: 16, padding: 16 }}>
-              <div className="h3" style={{ marginBottom: 2 }}>Add widgets</div>
-              <div className="meta" style={{ marginBottom: 12 }}>Your home, your priorities. Drag to reorder, or ask: "show my GST dates here"</div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {hidden.map(id => <motion.button layout key={id} className="chip line" style={{ height: 34, padding: '0 12px' }} onClick={() => setHidden(v => v.filter(x => x !== id))}><Plus size={13} /> {id[0].toUpperCase() + id.slice(1)}</motion.button>)}
-                {[[Wallet, 'Cash flow'], [Receipt, 'GST due dates'], [Truck, 'Shipments'], [Target, 'My goals']].map(([I, l]) => { const Icon = I as typeof Wallet; return <motion.button layout key={l as string} className="chip line" style={{ height: 34, padding: '0 12px', borderStyle: 'dashed' }}><Icon size={13} /> {l as string}</motion.button> })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} />}</AnimatePresence>
-
-        {/* Ask bar */}
-        <motion.div variants={rise} style={{ marginTop: 24 }}>
-          <div className="card" style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 10, borderRadius: 16 }}>
-            <span style={{ marginLeft: 4 }}><Orb size={34} mood="listening" particles={520} /></span>
-            <button style={{ flex: 1, textAlign: 'left', color: 'var(--mute)', padding: '10px 0' }} onClick={() => go('ask')}>Ask about anything on this page, in English or Hindi…</button>
-            <button className="btn ghost sm" aria-label="Voice"><Mic size={14} /></button>
-            <button className="btn primary sm" onClick={() => go('ask')}>Ask <ArrowRight size={13} /></button>
-          </div>
-          <div className="meta" style={{ marginTop: 14, textAlign: 'center' }}>Sample member and data, for illustration.</div>
-        </motion.div>
+        </aside>
       </motion.div>
+      <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} />}</AnimatePresence>
     </div>
+  )
+}
+
+function Post({ who, kind, t, why, body, acts, onHide, go }: { id: string; who: AdvisorId; kind: string; t: string; why: string; body: React.ReactNode; acts?: React.ReactNode; onHide: () => void; go: (r: Route) => void }) {
+  const a = ADVISORS.find(x => x.id === who)
+  const [saved, setSaved] = useState(false)
+  return (
+    <motion.article variants={rise} layout exit={{ opacity: 0, height: 0 }} className="card" style={{ padding: 20, boxShadow: 'none' }}>
+      <header style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+        <AdvisorIcon id={who} size={30} />
+        <div style={{ lineHeight: 1.25 }}>
+          <div style={{ fontSize: 14 }}><b style={{ fontWeight: 500 }}>{a?.name || 'CII AI'}</b> <span className="muted">· {a && kind.startsWith(a.name.replace(/s$/, '')) ? '' : kind + ' · '}{t}</span></div>
+          <div className="muted" style={{ fontSize: 12 }}>{why}</div>
+        </div>
+        <button className="icon-btn" style={{ marginLeft: 'auto', width: 30, height: 30 }} aria-label="Not relevant" onClick={onHide}><X size={15} /></button>
+      </header>
+      {body}
+      <footer style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        {acts}
+        <span style={{ marginLeft: 'auto', display: 'flex', gap: 2 }}>
+          <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label="Save" onClick={() => setSaved(v => !v)}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} /></button>
+          <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label="Ask about this" onClick={() => go('ask')}><MessageCircle size={15} /></button>
+        </span>
+      </footer>
+    </motion.article>
   )
 }
 
@@ -305,32 +266,6 @@ function OrbMoment({ go }: { go: (r: Route) => void }) {
         </motion.div>
       </AnimatePresence>
     </div>
-  )
-}
-
-/* the Home board: widgets from onboarding and the Library */
-function Board({ go, edit }: { go: (r: Route) => void; edit: boolean }) {
-  const [board, setBoard] = useState<string[]>(readBoard)
-  const remove = (id: string) => setBoard(b => { const n = b.filter(x => x !== id); saveBoard(n); return n })
-  return (
-    <motion.div variants={rise} style={{ marginTop: 28 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 12 }}>
-        <span className="h2" style={{ fontSize: 22 }}>Your board</span>
-        <span className="meta">Picked during onboarding · {board.length} widgets</span>
-        <button className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => go('library')}><Plus size={13} /> Add from Library</button>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
-        <AnimatePresence>
-          {board.map(id => WIDGETS.find(w => w.id === id)).filter(Boolean).map(w => <WidgetCard key={w!.id} w={w!} edit={edit} onRemove={() => remove(w!.id)} />)}
-        </AnimatePresence>
-        <motion.button layout whileHover={{ y: -3 }} onClick={() => go('library')} className="card"
-          style={{ padding: 18, minHeight: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, borderStyle: 'dashed', boxShadow: 'none', background: 'transparent' }}>
-          <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--sunk)', display: 'grid', placeItems: 'center' }}><Plus size={18} /></span>
-          <span style={{ fontWeight: 500 }}>Add a widget</span>
-          <span className="muted" style={{ fontSize: 12.5 }}>GST, cash flow, CBAM, shipments and more</span>
-        </motion.button>
-      </div>
-    </motion.div>
   )
 }
 

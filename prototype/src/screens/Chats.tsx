@@ -24,7 +24,7 @@ export default function Chats({ go }: { go: (r: Route) => void }) {
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <span className="muted" style={{ fontSize: 13, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b style={{ fontWeight: 500, color: 'var(--ink-2)' }}>{advisor(c.who).name}:</b> {c.last}</span>
-          {c.unread && <span style={{ width: 8, height: 8, borderRadius: 4, background: '#1a73e8' }} />}
+          {c.unread && <span style={{ width: 8, height: 8, borderRadius: 4, background: '#0b3d91' }} />}
         </div>
       </div>
       <button aria-label={pins.includes(c.id) ? 'Unpin' : 'Pin'} className="icon-btn" onClick={e => { e.stopPropagation(); setPins(p => p.includes(c.id) ? p.filter(x => x !== c.id) : [...p, c.id]) }}>
@@ -37,7 +37,7 @@ export default function Chats({ go }: { go: (r: Route) => void }) {
       <style>{'.chat-row:hover{background:var(--sunk)}'}</style>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <h1 className="h1" style={{ flex: 1 }}>Recent chats</h1>
-        <button className="newchat" onClick={() => go('ask')}><Plus size={16} color="#1a73e8" /> New chat</button>
+        <button className="newchat" onClick={() => go('ask')}><Plus size={16} color="#0b3d91" /> New chat</button>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--sunk)', borderRadius: 999, padding: '0 18px', height: 48, marginBottom: 20 }}>
         <Search size={17} color="var(--mute)" />

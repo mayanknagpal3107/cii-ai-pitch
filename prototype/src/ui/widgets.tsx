@@ -173,11 +173,11 @@ export const WIDGETS: WidgetDef[] = [
   { id: 'policy', name: 'Policy tracker', by: 'CII Policy Advocacy', cat: 'Compliance', d: 'Every rule change for your products, with what to do and by when.', icon: Landmark, hue: '#ea4335', users: '7.7k', C: Policy },
   { id: 'events', name: 'Events across India', by: 'CII Events', cat: 'Network', d: 'Events in your industry on a map of India. Register in one tap.', icon: MapPin, hue: '#4285f4', users: '6.2k', span: 2, C: Events },
   { id: 'cbam', name: 'CBAM calculator', by: 'CII-Godrej GBC', cat: 'Trade', d: 'Embedded emissions and the data your EU buyer needs.', icon: Calculator, hue: '#0b8043', users: '2.3k' },
-  { id: 'exportdocs', name: 'Export docs builder', by: 'CII Export Desk', cat: 'Trade', d: 'Invoice, packing list and certificate of origin, pre-filled.', icon: Ship, hue: '#1a73e8', users: '1.4k' },
+  { id: 'exportdocs', name: 'Export docs builder', by: 'CII Export Desk', cat: 'Trade', d: 'Invoice, packing list and certificate of origin, pre-filled.', icon: Ship, hue: '#0b3d91', users: '1.4k' },
   { id: 'schemes', name: 'Scheme finder', by: 'CII MSME Council', cat: 'Finance', d: 'Central and state schemes you qualify for, with the papers.', icon: BadgeIndianRupee, hue: '#e37400', users: '4.9k' },
   { id: 'steel', name: 'Steel price watch', by: 'Partner · market data', cat: 'Finance', d: 'Daily billet and bar prices, and what they mean for your quotes.', icon: LineChart, hue: '#5f6368', users: '3.1k' },
   { id: 'cash', name: 'Cash flow', by: 'Partner · Tally', cat: 'Finance', d: 'Receivables, payables and the next 30 days of cash.', icon: Wallet, hue: '#188038', users: '3.6k' },
-  { id: 'shipments', name: 'Shipments tracker', by: 'Partner · logistics', cat: 'Trade', d: 'Where every export container is, and when it lands.', icon: Truck, hue: '#1a73e8', users: '1.9k' },
+  { id: 'shipments', name: 'Shipments tracker', by: 'Partner · logistics', cat: 'Trade', d: 'Where every export container is, and when it lands.', icon: Truck, hue: '#0b3d91', users: '1.9k' },
   { id: 'zed', name: 'ZED certification coach', by: 'CII-ZED', cat: 'Compliance', d: 'Step-by-step to ZED Bronze, Silver and Gold.', icon: FileCheck2, hue: '#188038', users: '980' },
   { id: 'credit', name: 'Credit readiness', by: 'Partner · SIDBI', cat: 'Finance', d: 'How lenders see you, and how to get a better rate.', icon: Coins, hue: '#e37400', users: '1.1k' },
 ]
