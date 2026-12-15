@@ -14,51 +14,27 @@ export const ADVISORS: { id: AdvisorId; name: string; role: string; line: string
 
 export const advisor = (id: AdvisorId) => ADVISORS.find(a => a.id === id)!
 
-/** Dot-built glyphs, one per advisor. Each is drawn from a field of dots so the family reads as one system. */
-const GLYPH: Record<AdvisorId, [number, number][]> = (() => {
-  const g: Record<string, [number, number][]> = {}
-  const N = 9, c = 4
-  const all: [number, number][] = []
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) all.push([x, y])
-  const d = (x: number, y: number) => Math.hypot(x - c, y - c)
-  // CII AI: a dotted sphere
-  g.cii = all.filter(([x, y]) => d(x, y) <= 4.1)
-  // Setu: a bridge — deck + arch
-  g.setu = all.filter(([x, y]) => y === 5 || (y < 5 && Math.abs(Math.hypot(x - 4, (y - 6.2) * 1.4) - 4.6) < 0.7) || ((x === 1 || x === 7) && y > 5))
-  // Saathi: two overlapping rings
-  g.saathi = all.filter(([x, y]) => Math.abs(Math.hypot(x - 2.8, y - 4) - 2.6) < 0.62 || Math.abs(Math.hypot(x - 5.2, y - 4) - 2.6) < 0.62)
-  // Niti: pillars under a pediment
-  g.niti = all.filter(([x, y]) => (y === 8) || (y >= 3 && y <= 7 && (x === 1 || x === 4 || x === 7)) || (y < 3 && Math.abs(x - 4) <= y * 1.6 + 0.4 && y >= 0))
-  // Nivida: a document with lines
-  g.nivida = all.filter(([x, y]) => (x >= 1 && x <= 7 && (y === 0 || y === 8 || x === 1 || x === 7)) || (y % 2 === 0 && y > 1 && y < 8 && x > 2 && x < 6 + (y === 6 ? -1 : 0)))
-  // Vyapar: rising bars
-  g.vyapar = all.filter(([x, y]) => (x % 2 === 0) && y >= 8 - (x + 1) * 0.95)
-  for (const k of ['setu','saathi','niti','nivida','vyapar']) g[k] = g.cii
-  return g as Record<AdvisorId, [number, number][]>
-})()
 
-export function AdvisorIcon({ id, size = 40, live = false, ring = true }: { id: AdvisorId; size?: number; live?: boolean; ring?: boolean }) {
+export const HUE: Record<AdvisorId, string> = { cii: '#1f1f1f', setu: '#4285f4', saathi: '#34a853', niti: '#ea4335', nivida: '#f29900', vyapar: '#a142f4' }
+const BLOB: Record<AdvisorId, string> = {
+  cii: '50%', setu: '46% 54% 50% 50% / 52% 48% 52% 48%', saathi: '58% 42% 48% 52% / 50% 56% 44% 50%',
+  niti: '42% 58% 52% 48% / 48% 46% 54% 52%', nivida: '50% 50% 40% 60% / 56% 50% 50% 44%', vyapar: '54% 46% 58% 42% / 44% 54% 46% 56%',
+}
+
+/** CII AI is the orb. Every specialist is a soft coloured blob with two eyes: one family, told apart by colour. */
+export function AdvisorIcon({ id, size = 40, live = false }: { id: AdvisorId; size?: number; live?: boolean; ring?: boolean }) {
   if (id === 'cii') return <Orb size={size} mood={live ? 'thinking' : 'idle'} particles={Math.round(Math.min(900, Math.max(260, size * 9)))} label="CII AI" />
   const a = advisor(id)
-  const pts = GLYPH[id]
-  const s = 100 / 9
+  const e = Math.max(2.5, size * 0.1)
   return (
-    <div style={{ width: size, height: size, borderRadius: size * 0.32, background: ring ? a.bg : 'transparent', display: 'grid', placeItems: 'center', flex: 'none', position: 'relative' }}>
-      <svg viewBox="-6 -6 112 112" width={size * 0.72} height={size * 0.72} aria-label={a.name + ' icon'}>
-        {pts.map(([x, y], i) => (
-          <motion.circle
-            key={i}
-            cx={x * s + s / 2}
-            cy={y * s + s / 2}
-            r={s * 0.4}
-            fill={a.tint}
-            initial={false}
-            animate={live ? { opacity: [0.35, 1, 0.35], scale: [0.8, 1.1, 0.8] } : { opacity: 1, scale: 1 }}
-            transition={live ? { duration: 1.6, repeat: Infinity, delay: ((x + y) % 9) * 0.08, ease: 'easeInOut' } : { duration: 0.3 }}
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          />
-        ))}
-      </svg>
-    </div>
+    <motion.div aria-label={a.name} role="img"
+      animate={live ? { y: [0, -size * 0.08, 0], scale: [1, 1.04, 1] } : { y: 0, scale: 1 }}
+      transition={live ? { duration: 0.9, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }}
+      style={{ width: size, height: size, borderRadius: BLOB[id], background: `radial-gradient(120% 120% at 30% 25%, ${HUE[id]}cc, ${HUE[id]})`, flex: 'none', position: 'relative', boxShadow: `inset 0 -${size * 0.06}px ${size * 0.12}px rgba(0,0,0,.12)` }}>
+      {[0.36, 0.6].map((x, i) => (
+        <motion.span key={i} animate={{ scaleY: [1, 1, 0.1, 1] }} transition={{ duration: 4.2, times: [0, 0.92, 0.96, 1], repeat: Infinity, delay: (id.length % 3) * 0.7 }}
+          style={{ position: 'absolute', left: `${x * 100}%`, top: '36%', width: e, height: e * 1.6, borderRadius: e, background: '#fff', transform: `rotate(${i ? 12 : -12}deg)` }} />
+      ))}
+    </motion.div>
   )
 }

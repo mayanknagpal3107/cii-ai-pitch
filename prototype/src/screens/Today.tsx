@@ -113,7 +113,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           <OrbMoment go={go} />
           <div style={{ flex: 1, minWidth: 280 }}>
             <div className="meta" style={{ marginBottom: 10 }}>Monday, 14 December · Faridabad · {hour}:12 AM</div>
-            <h1 className="h1">Good morning, Rakesh.<br /><span style={{ color: 'var(--mute)' }}>Three things need you today.</span></h1>
+            <h1 className="h1"><span className="gtext">Good morning, Rakesh.</span><br /><span style={{ color: 'var(--mute)' }}>Three things need you today.</span></h1>
           </div>
           <button className={'btn sm ' + (edit ? 'primary' : 'ghost')} onClick={() => setEdit(v => !v)}><Settings2 size={13} /> {edit ? 'Done' : 'Customise'}</button>
           <AnimatePresence>

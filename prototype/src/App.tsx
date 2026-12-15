@@ -1,6 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Bookmark, PlayCircle, Fingerprint, Gem } from 'lucide-react'
+import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Settings } from 'lucide-react'
+import { ADVISORS, AdvisorIcon } from './ui/advisors'
+import { CHATS } from './ui/chats'
+import Chats from './screens/Chats'
+import Profile from './screens/Profile'
 import { HorizonCtx, HORIZONS, spring, ease, type Horizon } from './ui/kit'
 import Today from './screens/Today'
 import Ask from './screens/Ask'
@@ -13,17 +17,19 @@ import Control from './screens/Control'
 import CommandMenu from './ui/CommandMenu'
 import Auth, { readAuth } from './screens/Auth'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
-  { id: 'today', label: 'Today', icon: Sun, key: '1', group: 'member' },
+  { id: 'today', label: 'Home', icon: Sun, key: '1', group: 'member' },
   { id: 'ask', label: 'Ask CII AI', icon: Sparkles, key: '2', group: 'member' },
-  { id: 'advisors', label: 'Advisors and skills', icon: LayoutGrid, key: '3', group: 'member' },
+  { id: 'advisors', label: 'Advisors', icon: LayoutGrid, key: '3', group: 'member' },
+  { id: 'chats', label: 'Recent chats', icon: MessageCircle, key: '8', group: 'member' },
+  { id: 'profile', label: 'Profile', icon: Fingerprint, key: '9', group: 'member' },
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
   { id: 'whatsapp', label: 'Everywhere', icon: MessageCircle, key: '5', group: 'surface', h: 1 },
   { id: 'plans', label: 'Membership', icon: Gem, key: '6', group: 'surface' },
-  { id: 'control', label: 'Control room', icon: SlidersHorizontal, key: '7', group: 'cii' },
+  { id: 'control', label: 'Admin portal', icon: SlidersHorizontal, key: '7', group: 'cii' },
 ]
 
 const readHash = (): Route => {
@@ -35,6 +41,7 @@ export default function App() {
   const [route, setRoute] = useState<Route>(readHash)
   const [h, setH] = useState<Horizon>(0)
   const [cmd, setCmd] = useState(false)
+  const [showBots, setShowBots] = useState(false)
 
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -70,48 +77,52 @@ export default function App() {
     <HorizonCtx.Provider value={{ h, setH }}>
       <div className="shell">
         <aside className="side">
-          <div className="brand">
-            <span className="brand-mark">CII</span>
-            <span className="brand-name">AI <span className="dot live" /></span>
+          <div className="side-top">
+            <span className="brand" style={{ padding: '0 6px', flex: 1 }}><span className="brand-mark">CII</span><span className="brand-name">AI</span></span>
+            <button className="icon-btn" aria-label="Search chats" onClick={() => setCmd(true)}><Search size={18} /></button>
           </div>
+          <button className="newchat" onClick={() => go('ask')}><Plus size={18} color="#1a73e8" /> New chat</button>
 
-          <nav className="nav">
-            {(['member', 'surface', 'cii'] as const).map(g => (
-              <div key={g} className="nav">
-                <div className="nav-label">{g === 'member' ? 'Workspace' : g === 'surface' ? 'Reach' : 'For CII'}</div>
-                {NAV.filter(n => n.group === g).map(n => (
-                  <button key={n.id} className={'nav-item' + (route === n.id ? ' on' : '')} onClick={() => go(n.id)}>
-                    {route === n.id && <motion.span layoutId="nav-pill" className="nav-pill" transition={spring} />}
-                    <n.icon size={16} strokeWidth={1.75} />
-                    <span>{n.label}</span>
-                    {n.h && h < n.h ? <span className="tag-new">{HORIZONS[n.h]}</span> : <span className="kbd">{n.key}</span>}
-                  </button>
-                ))}
-              </div>
+          <div className="nav">
+            {([['today', Home, 'Home'], ['advisors', LayoutGrid, 'Advisors'], ['chats', History, 'Recent chats']] as const).map(([id, I, l]) => (
+              <button key={id} className={'s-item' + (route === id ? ' on' : '')} onClick={() => go(id)}><I size={18} strokeWidth={1.8} /><span className="t">{l}</span></button>
             ))}
-            <div className="nav-label">Library</div>
-            <button className="nav-item"><PlayCircle size={16} strokeWidth={1.75} /><span>Insights</span></button>
-            <button className="nav-item"><Bookmark size={16} strokeWidth={1.75} /><span>Saved</span></button>
-          </nav>
-
-          <div className="side-foot">
-            <div className="credits">
-              <div className="credits-row"><span>Connect plan</span><span>62% left</span></div>
-              <div className="bar"><i style={{ width: '38%' }} /></div>
-            </div>
-            <div className="me">
-              {auth ? <img src={auth.photo} alt="" className="avatar" style={{ objectFit: 'cover' }} /> : <div className="avatar">RG</div>}
-              <div>
-                <div className="me-name">Rakesh Gupta</div>
-                <div className="me-sub">Gupta Precision Forgings</div>
-              </div>
-            </div>
           </div>
+
+          <div className="nav">
+            <div className="s-label">Advisors<button onClick={() => go('advisors')}>See all</button></div>
+            {ADVISORS.slice(0, showBots ? 6 : 4).map(a => (
+              <button key={a.id} className="s-item" onClick={() => go(a.id === 'setu' ? 'connect' : 'ask')}>
+                <AdvisorIcon id={a.id} size={24} /><span className="t">{a.name}</span>{(a.id === 'nivida' || a.id === 'niti') && <span className="u" />}
+              </button>
+            ))}
+            <button className="s-more" onClick={() => setShowBots(v => !v)}>{showBots ? 'Show less' : 'Show more'}</button>
+          </div>
+
+          <div className="nav">
+            <div className="s-label"><Pin size={12} style={{ marginRight: 6 }} />Pinned</div>
+            {CHATS.filter(c => c.pinned).map(c => (
+              <button key={c.id} className="s-item" onClick={() => go('ask')}><AdvisorIcon id={c.who} size={18} /><span className="t">{c.title}</span>{c.unread && <span className="u" />}</button>
+            ))}
+          </div>
+
+          <div className="nav">
+            <div className="s-label">Recent<button onClick={() => go('chats')}>All</button></div>
+            {CHATS.filter(c => !c.pinned).slice(0, 5).map(c => (
+              <button key={c.id} className="s-item" onClick={() => go('ask')}><span className="t">{c.title}</span>{c.unread && <span className="u" />}</button>
+            ))}
+          </div>
+
+          <button className={'s-foot' + (route === 'profile' ? ' on' : '')} onClick={() => go('profile')} style={{ background: route === 'profile' ? '#d3e3fd' : undefined }}>
+            {auth ? <img src={auth.photo} alt="" className="avatar" style={{ objectFit: 'cover', width: 34, height: 34 }} /> : <div className="avatar">RG</div>}
+            <span style={{ flex: 1, textAlign: 'left' }}><span className="me-name" style={{ display: 'block' }}>Rakesh Gupta</span><span className="me-sub">Profile, settings and admin</span></span>
+            <span className="icon-btn" style={{ width: 30, height: 30 }}><Settings size={16} /></span>
+          </button>
         </aside>
 
         <main className="main">
           <header className="top">
-            <div className="crumb">Gupta Precision Forgings &nbsp;/&nbsp; <b>{cur?.label}</b></div>
+            <div className="crumb" style={{ fontSize: 18, color: "var(--ink)", fontFamily: "var(--display)" }}>CII AI <span style={{ color: "var(--mute)", fontSize: 14 }}>&nbsp;· {cur?.label}</span></div>
             <div className="top-right">
               <button className="search-btn" onClick={() => setCmd(true)}>
                 <Search size={14} /> Search or ask anything <span className="kbd">⌘K</span>
@@ -144,6 +155,8 @@ export default function App() {
                 {route === 'plans' && <Plans />}
                 {route === 'whatsapp' && <WhatsApp />}
                 {route === 'control' && <Control />}
+                {route === 'chats' && <Chats go={go} />}
+                {route === 'profile' && <Profile go={go} />}
               </motion.div>
             </AnimatePresence>
           </div>
