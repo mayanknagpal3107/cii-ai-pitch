@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState, useEffect, useRef } from 'react'
-import { Check, ArrowRight, ArrowUp, Mic, Sun, Search, Paperclip, X, FileText, BellRing, MessageCircle } from 'lucide-react'
+import { Check, ArrowRight, ArrowUp, Mic, Sun, Paperclip, X, FileText, BellRing, MessageCircle, Sparkles, ListChecks, Users, ShieldCheck } from 'lucide-react'
 import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
 import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
@@ -199,20 +199,20 @@ function EcosystemMap({ onDone }: { onDone: () => void }) {
 }
 
 /* ---------------- conversational onboarding ---------------- */
-const EXPORT = ['Yes, regularly', 'A little', 'Not yet, but I want to', 'No']
-const MARKETS = ['USA', 'European Union', 'UK', 'Middle East', 'Southeast Asia', 'Africa', 'Latin America']
-const CERTS = ['ISO 9001', 'IATF 16949', 'ISO 14001', 'ZED certified', 'BIS', 'None yet']
-const INTERESTS = ['Policy updates', 'Events and trade fairs', 'Buyer connects', 'Tenders', 'Training and skilling', 'Reports and research', 'Mentoring']
+const MARKETS = ['Only in India', 'USA', 'European Union', 'UK', 'Middle East', 'Southeast Asia', 'Africa']
+const INTERESTS = ['Policy and compliance updates', 'Buyer connects', 'Tenders', 'Events and trade fairs', 'Finance and schemes', 'Training and skilling', 'Mentoring']
 const CHALLENGES = ['Finding new buyers', 'BIS and CBAM compliance', 'Entering export markets', 'Working capital', 'Skilled workforce', 'Winning tenders', 'Rising input costs']
-const GOALS = ['Export to the EU', 'Become a Tier-1 supplier', 'Win government contracts', 'Double revenue', 'Go green / net zero']
-const APPROACH = [
-  { id: 'brief', icon: Sun, t: 'Brief me every morning', d: 'A 2-minute brief at 8 AM: what changed and what to do.' },
-  { id: 'alert', icon: BellRing, t: 'Only when something important happens', d: 'Deadlines, tenders and buyers that match you.' },
-  { id: 'ask', icon: MessageCircle, t: 'Only when I ask', d: 'I stay quiet until you message me.' },
+const CAN = [
+  { icon: Sparkles, t: 'Answer anything, with sources', d: 'Tariffs, CBAM, BIS, schemes. Plain answers and next steps.' },
+  { icon: Users, t: 'Find buyers and partners', d: 'Matches from 9,000+ CII members, with warm intros.' },
+  { icon: Sun, t: 'Brief you every morning', d: 'What changed for your business, and what to do.' },
+  { icon: BellRing, t: 'Watch tenders and deadlines', d: 'Only the ones you qualify for.' },
+  { icon: MessageCircle, t: 'Work on WhatsApp and voice', d: 'In English or Hindi, wherever you are.' },
+  { icon: ShieldCheck, t: 'Keep your data yours', d: 'Stored in India. See, export or delete any time.' },
 ]
 const CHANNELS = ['CII AI app', 'WhatsApp', 'Email', 'Voice, in Hindi']
 
-type Widget = 'start' | 'form' | 'known' | 'export' | 'markets' | 'certs' | 'interests' | 'challenges' | 'goals' | 'approach' | 'channels' | 'plan' | null
+type Widget = 'start' | 'known' | 'markets' | 'interests' | 'challenges' | 'channels' | 'plan' | null
 type Msg = { id: number; who: 'ai' | 'me'; text: string; widget?: Widget }
 
 function Stream({ text, onDone }: { text: string; onDone: () => void }) {
@@ -248,72 +248,12 @@ function Chip({ on, children, onClick }: { on?: boolean; children: React.ReactNo
 
 export default function Onboarding({ go }: { go: (r: Route) => void }) {
   KNOWN = withAuth(readAuth())
-  const [mode, setMode] = useState<'existing' | 'new'>('existing')
-  return <Flow key={mode} go={go} mode={mode} setMode={setMode} />
+  const mode = readAuth()?.mode === 'signup' ? 'new' : 'existing'
+  return <Flow go={go} mode={mode} />
 }
 
-/* new members: a form inside the chat, prefilled from the GST number */
-const FORM_FIELDS = [
-  { k: 'You', label: 'Your name and role', v: 'Rakesh Gupta · Managing Director' },
-  { k: 'Company', label: 'Company (legal name)', v: 'Gupta Precision Forgings Pvt Ltd', gst: true },
-  { k: 'Location', label: 'Registered address', v: 'Sector 24, Faridabad, Haryana', gst: true },
-  { k: 'Sector', label: 'Sector', v: 'Engineering · Auto components · Forging' },
-  { k: 'Category', label: 'MSME category', v: 'Small enterprise · Udyam registered', gst: true },
-  { k: 'Size', label: 'Employees and turnover', v: '140 employees · ₹38 Cr' },
-  { k: 'Products', label: 'Main products', v: 'Forgings, flanges, auto parts', gst: true },
-]
-
-function ProfileForm({ onSubmit }: { onSubmit: () => void }) {
-  const [gst, setGst] = useState('06AABCG4821K1Z5')
-  const [stage, setStage] = useState<'gst' | 'fetching' | 'filled'>('gst')
-  const [vals, setVals] = useState<Record<string, string>>({})
-  const fetchGst = () => {
-    setStage('fetching')
-    setTimeout(() => {
-      setStage('filled')
-      FORM_FIELDS.forEach((f, i) => setTimeout(() => setVals(v => ({ ...v, [f.k]: f.gst || f.k === 'You' ? f.v : '' })), i * 140))
-    }, 900)
-  }
-  const missing = FORM_FIELDS.filter(f => !vals[f.k]).length
-  return (
-    <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-        <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="meta">GST number</span>
-          <input value={gst} onChange={e => setGst(e.target.value)} style={{ height: 36, border: '1px solid var(--line)', borderRadius: 10, padding: '0 12px', font: '500 14px var(--mono)', background: 'var(--panel)' }} />
-        </label>
-        <button className="btn primary sm" style={{ height: 36 }} onClick={fetchGst} disabled={stage !== 'gst'}>
-          {stage === 'fetching' ? 'Fetching…' : stage === 'filled' ? <><Check size={13} /> Fetched</> : <><Search size={13} /> Fetch details</>}
-        </button>
-      </div>
-      <AnimatePresence>
-        {stage === 'filled' && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} transition={{ duration: 0.4, ease }} style={{ display: 'flex', flexDirection: 'column', gap: 10, overflow: 'hidden' }}>
-            {FORM_FIELDS.map(f => {
-              const filled = !!vals[f.k]
-              return (
-                <label key={f.k} style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 12, alignItems: 'center' }}>
-                  <span className="meta">{f.label}</span>
-                  <motion.input value={vals[f.k] ?? ''} placeholder={f.k === 'Sector' ? 'e.g. Auto components' : f.k === 'Size' ? 'Employees · turnover' : ''}
-                    onChange={e => setVals(v => ({ ...v, [f.k]: e.target.value }))}
-                    animate={{ backgroundColor: filled ? '#fbfefc' : '#ffffff', borderColor: filled ? '#bbf7d0' : '#e7e5e4' }}
-                    style={{ height: 34, border: '1px solid', borderRadius: 9, padding: '0 10px', font: 'inherit', fontSize: 13.5 }} />
-                </label>
-              )
-            })}
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 2 }}>
-              <button className="btn ghost sm" onClick={() => setVals(v => Object.fromEntries(FORM_FIELDS.map(f => [f.k, v[f.k] || f.v])))}>Fill the rest for me</button>
-              <button className="btn primary sm" onClick={onSubmit} disabled={missing > 0} style={{ opacity: missing ? 0.4 : 1 }}>Save and continue <ArrowRight size={13} /></button>
-              <span className="meta">{missing ? `${missing} left · green = from GST and Udyam` : 'All set'}</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' | 'new'; setMode: (m: 'existing' | 'new') => void }) {
+function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }) {
+  const [view, setView] = useState<'chat' | 'form'>(location.hash.includes('form') ? 'form' : 'chat')
   const isNew = mode === 'new'
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [queue, setQueue] = useState<Msg[]>([])
@@ -323,7 +263,6 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
   const [confirmed, setConfirmed] = useState<string[]>([])
   const [picked, setPicked] = useState<Record<string, string[]>>({})
   const [sel, setSel] = useState<string[]>([])
-  const [approach, setApproach] = useState('')
   const [draft, setDraft] = useState('')
   const [map, setMap] = useState(false)
   const [brainOpen, setBrainOpen] = useState(false)
@@ -338,7 +277,9 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
 
   // start
   useEffect(() => {
-    const t = setTimeout(() => say(isNew ? ["Welcome to CII. I'm CII AI.", "Let's set up your membership profile together. I'll fill in what I can from public records, and ask you the rest. You can type, speak, or upload documents, and I'll pull out the details. It takes about three minutes."] : [readAuth() ? `Hi Rakesh, I'm CII AI. You signed in with ${PROVIDER[readAuth()!.method]}, so I've already pulled your profile and looked up guptaprecision.in.` : "Hi Rakesh, I'm CII AI.", "Before we begin, I'd like to understand your business, so I can bring you what matters instead of waiting for questions. It takes about two minutes, and replaces the profile form. Tap an option, type, or just speak. You can also upload documents, like your company profile or GST certificate, and I'll fetch what's needed."], 'start'), 500)
+    const a = readAuth()
+    const hi = a ? `Hi Rakesh, I'm CII AI, your business co-pilot from CII. You signed in with ${PROVIDER[a.method]}, so I already know a little about you.` : "Hi Rakesh, I'm CII AI, your business co-pilot from CII."
+    const t = setTimeout(() => say([hi, 'Here is what I can do for you.'], 'start'), 500)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -375,44 +316,23 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
     if (w === 'start') {
       me(values[0])
       if (values[0].startsWith('Why')) say(['So I can be useful from day one: the right buyers, tenders, rules and events for you, not for everyone.', 'Everything I learn is stored with your consent. You can see, export or delete it any time.'], 'start')
-      else if (isNew) say(['Start with your GST number. I\'ll fetch your company details, and you can edit anything.'], 'form')
+      else if (values[0].includes('form')) { setView('form'); say(["Sure. I've opened the form, already filled with what I know. You can switch back to chat any time."], 'known') }
       else say([readAuth() ? 'Here is what I found from your sign-in, your company website and MyCII. Is this right?' : 'I found your company in MyCII. Is this you?'], 'known')
-    } else if (w === 'form') {
-      me('Profile details saved'); setConfirmed(KNOWN.filter(k => k.k !== 'Membership').map(k => k.k))
-      say(['Thanks, Rakesh. Your profile is ready, and your membership application is started.', 'Now a few questions to make CII useful for you. Do you export today?'], 'export')
     } else if (w === 'known') {
       me(values[0]); setConfirmed(KNOWN.map(k => k.k))
-      say([values[0].startsWith('Yes') ? 'Great, I\'ll start from these facts, so you don\'t have to fill a form.' : 'Thanks, I\'ve noted it. You can correct any detail in your profile later.', 'A few things MyCII doesn\'t know yet. Do you export today?'], 'export')
-    } else if (w === 'export') {
-      me(values[0])
-      const ex = !values[0].startsWith('No')
-      setPicked(p => ({ ...p, Markets: [ex ? (values[0].startsWith('Not yet') ? 'Export: planning' : 'Exporter') : 'Domestic only'] }))
-      if (ex) say([values[0].startsWith('Not yet') ? 'Good to know. Which markets are you looking at?' : 'Which markets do you sell to, or want to?'], 'markets')
-      else say(['Understood. Which certifications do you hold? Buyers and tenders often ask for these.'], 'certs')
+      say([values[0].startsWith('Yes') ? 'Great, no form needed for those.' : 'Thanks, noted. You can correct any detail later.', 'Just four questions. Where do you sell today, or want to?'], 'markets')
     } else if (w === 'markets') {
-      me(values.join(', ')); setPicked(p => ({ ...p, Markets: [...(p.Markets || []).slice(0, 1), ...values] }))
+      me(values.join(', ')); setPicked(p => ({ ...p, Markets: values }))
       const eu = values.some(v => v.includes('European'))
-      say([eu ? 'The EU is a strong fit for forgings. I\'ll keep CBAM and EU buyer leads on your radar.' : 'Noted. I\'ll watch duties, buyers and events in these markets for you.', 'Which certifications do you hold? Buyers and tenders often ask for these.'], 'certs')
-    } else if (w === 'certs') {
-      me(values.join(', ')); setPicked(p => ({ ...p, Products: values.filter(v => v !== 'None yet') }))
-      say([values.includes('None yet') ? 'No problem. I can show you which ones unlock the most buyers and tenders.' : 'That helps. I\'ll only show you tenders and buyers you qualify for.', 'What is taking most of your time this year?'], 'challenges')
+      say([eu ? "The EU is a strong fit for forgings. I'll keep CBAM and EU buyer leads on your radar." : "Noted. I'll watch duties, buyers and events in these markets for you.", 'What is taking most of your time this year?'], 'challenges')
     } else if (w === 'challenges') {
       me(values.join(', ')); setPicked(p => ({ ...p, Challenges: values }))
-      const cbam = values.some(v => v.includes('CBAM'))
-      say([cbam ? 'CBAM matters a lot for forgings going to the EU. I\'ll track the rules and deadlines for you, and flag what needs action.' : typed ? 'Got it. I\'ll keep that in mind.' : 'Got it. I\'ll focus on these first.', 'Where would you like the business to be in two years?'], 'goals')
-    } else if (w === 'goals') {
-      me(values.join(', ')); setPicked(p => ({ ...p, Goals: values }))
-      say(['Noted. I\'ll check in on these, and tell you when something moves you closer.', 'Which parts of CII matter most to you?'], 'interests')
+      say([typed ? "Got it. I'll keep that in mind." : "Got it. I'll focus on these first.", 'What would you like CII to help you with?'], 'interests')
     } else if (w === 'interests') {
       me(values.join(', ')); setPicked(p => ({ ...p, Interests: values }))
-      say(['Thanks. Now, how would you like me to work with you?'], 'approach')
-    } else if (w === 'approach') {
-      const a = APPROACH.find(x => x.id === values[0])
-      me(a ? a.t : values[0]); setApproach(a ? a.t : values[0])
-      setPicked(p => ({ ...p, 'Working style': [a ? a.t.replace('Only when something important happens', 'Alerts only').replace('Brief me every morning', 'Morning brief').replace('Only when I ask', 'On request') : values[0]] }))
-      say(['And where should I reach you?'], 'channels')
+      say(['Last one. Where should I reach you?'], 'channels')
     } else if (w === 'channels') {
-      me(values.join(', ')); setPicked(p => ({ ...p, 'Working style': [...(p['Working style'] || []), ...values] }))
+      me(values.join(', ')); setPicked(p => ({ ...p, 'Working style': values }))
       say(['Thanks, Rakesh. Here is my plan for you.'], 'plan')
     }
   }
@@ -424,13 +344,9 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
   const other = () => { setHint('Type your own answer, or tap the mic and speak'); inputRef.current?.focus() }
   const SPOKEN: Partial<Record<NonNullable<Widget>, string>> = {
     known: 'All correct, but we are now 160 people',
-    export: 'We export a little, mostly through a trader in Pune',
     markets: 'Germany and Italy, and the US for flanges',
-    certs: 'We have IATF and ISO 9001, and ZED bronze',
     challenges: 'Mostly CBAM paperwork, and finding new buyers in Europe',
-    goals: 'Start exporting to Germany directly within two years',
     interests: 'Buyer meets and policy updates on steel',
-    approach: 'Send me a short brief in the morning',
     channels: 'WhatsApp, and voice notes in Hindi',
   }
   const talk = () => {
@@ -440,7 +356,7 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
     let n = 0
     const id = setInterval(() => { n += 3; setDraft(text.slice(0, n)); if (n >= text.length) { clearInterval(id); setListening(false) } }, 40)
   }
-  const attach = () => { if (active && active !== 'plan') setFile(active === 'certs' ? 'IATF_16949_certificate.pdf' : 'Company_profile_2026.pdf') }
+  const attach = () => { if (active && active !== 'plan') setFile('Company_profile_2026.pdf') }
   const send = () => {
     const t = draft.trim()
     if ((!t && !file) || !active || active === 'plan') return
@@ -464,12 +380,29 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
 
   const widget = (w: Widget) => {
     if (w === 'start') return (
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Chip onClick={() => answer('start', ["Sounds good, let's start"])}>Sounds good, let's start</Chip>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+          {CAN.map((c, i) => (
+            <motion.div key={c.t} initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * 0.07, duration: 0.45, ease }}
+              className="card" style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'flex-start', boxShadow: 'none' }}>
+              <span style={{ width: 30, height: 30, borderRadius: 9, background: 'var(--sunk)', display: 'grid', placeItems: 'center', flex: 'none' }}><c.icon size={15} strokeWidth={1.75} /></span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontWeight: 500, fontSize: 13.5 }}>{c.t}</span>
+                <span className="muted" style={{ fontSize: 12.5, lineHeight: 1.45 }}>{c.d}</span>
+              </span>
+            </motion.div>
+          ))}
+        </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} style={{ fontSize: 16, lineHeight: 1.55 }}>
+          To do this well, I need a few details about your business. It takes about two minutes. We can chat, or you can fill a short form.
+        </motion.div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Chip onClick={() => answer('start', ["Let's chat"])}>Let's chat</Chip>
+        <Chip onClick={() => answer('start', ["I'd rather fill a form"])}>I'd rather fill a form</Chip>
         {!msgs.some(m => m.text.startsWith('Why')) && <Chip onClick={() => answer('start', ['Why do you need this?'])}>Why do you need this?</Chip>}
+        </motion.div>
       </div>
     )
-    if (w === 'form') return <ProfileForm onSubmit={() => answer('form', ['ok'])} />
     if (w === 'known') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="card" style={{ padding: '6px 16px' }}>
@@ -496,14 +429,8 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
         </div>
       </div>
     )
-    if (w === 'export') return (
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {EXPORT.map(o => <Chip key={o} onClick={() => answer('export', [o])}>{o}</Chip>)}
-        <Chip onClick={other}>Other…</Chip>
-      </div>
-    )
-    if (w === 'challenges' || w === 'goals' || w === 'channels' || w === 'markets' || w === 'certs' || w === 'interests') {
-      const opts = { challenges: CHALLENGES, goals: GOALS, channels: CHANNELS, markets: MARKETS, certs: CERTS, interests: INTERESTS }[w]
+    if (w === 'challenges' || w === 'channels' || w === 'markets' || w === 'interests') {
+      const opts = { challenges: CHALLENGES, channels: CHANNELS, markets: MARKETS, interests: INTERESTS }[w]
       return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -518,31 +445,13 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
         </div>
       )
     }
-    if (w === 'approach') return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {APPROACH.map((a, i) => (
-          <motion.button key={a.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }} whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-            onClick={() => answer('approach', [a.id])} className="card"
-            style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', cursor: 'pointer' }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--sunk)', display: 'grid', placeItems: 'center', flex: 'none' }}><a.icon size={16} /></span>
-            <span style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontWeight: 600 }}>{a.t}</span>
-              <span className="muted" style={{ fontSize: 13 }}>{a.d}</span>
-            </span>
-          </motion.button>
-        ))}
-        <Chip onClick={other}>Something else…</Chip>
-      </div>
-    )
     if (w === 'plan') return (
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {[
           ['Markets', (picked.Markets || []).join(', ') || '—'],
           ['Focus', (picked.Challenges || []).join(', ') || '—'],
-          ['Goals', (picked.Goals || []).join(', ') || '—'],
-          ['Interests', (picked.Interests || []).join(', ') || '—'],
-          ['How I help', approach || '—'],
-          ['Where', (picked['Working style'] || []).slice(1).join(', ') || '—'],
+          ['CII help', (picked.Interests || []).join(', ') || '—'],
+          ['Reach me', (picked['Working style'] || []).join(', ') || '—'],
         ].map(([k, v]) => (
           <div key={k} style={{ display: 'flex', gap: 14 }}><div className="meta" style={{ width: 80, paddingTop: 2 }}>{k}</div><div style={{ flex: 1, fontWeight: 500 }}>{v}</div></div>
         ))}
@@ -563,14 +472,14 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
           <AdvisorIcon id="cii" size={30} live={busy} />
           <div>
             <div style={{ fontWeight: 600 }}>CII AI</div>
-            <div className="meta"><TextSwap text={busy ? 'thinking…' : isNew ? 'Setting up your profile · about 3 min' : 'Getting to know you · about 2 min'} /></div>
+            <div className="meta"><TextSwap text={busy ? 'thinking…' : view === 'form' ? 'Form · edit anything · about 1 min' : isNew ? 'Setting up your profile · about 2 min' : 'Getting to know you · about 2 min'} /></div>
           </div>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-            <div style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 10, padding: 3 }}>
-              {(['existing', 'new'] as const).map(m => (
-                <button key={m} onClick={() => setMode(m)} style={{ position: 'relative', height: 26, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 12.5, fontWeight: 500, color: mode === m ? 'var(--ink)' : 'var(--mute)', cursor: 'pointer' }}>
-                  {mode === m && <motion.span layoutId="ob-mode" transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 8, boxShadow: 'var(--shadow)' }} />}
-                  <span style={{ position: 'relative' }}>{m === 'existing' ? 'Existing member' : 'New member'}</span>
+            <div role="tablist" aria-label="How to share your details" style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 10, padding: 3 }}>
+              {(['chat', 'form'] as const).map(m => (
+                <button key={m} role="tab" aria-selected={view === m} onClick={() => setView(m)} style={{ position: 'relative', height: 26, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 12.5, fontWeight: 500, color: view === m ? 'var(--ink)' : 'var(--mute)', cursor: 'pointer' }}>
+                  {view === m && <motion.span layoutId="ob-view" transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 8, boxShadow: 'var(--shadow)' }} />}
+                  <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6 }}>{m === 'chat' ? <><Sparkles size={13} /> AI guided</> : <><ListChecks size={13} /> Form</>}</span>
                 </button>
               ))}
             </div>
@@ -578,6 +487,9 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
           </div>
         </div>
 
+        {view === 'form' ? (
+          <FormView picked={picked} setPicked={setPicked} onSeen={() => setConfirmed(KNOWN.map(k => k.k))} onFinish={() => setMap(true)} />
+        ) : <>
         <div ref={scroller} style={{ flex: 1, overflowY: 'auto', padding: '32px 28px 16px' }}>
           <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
             {msgs.map((m, i) => {
@@ -629,6 +541,7 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
             </div>
           </div>
         </div>
+        </>}
       </div>
 
       {/* right: what CII AI is learning, compact */}
@@ -688,5 +601,64 @@ function Flow({ go, mode, setMode }: { go: (r: Route) => void; mode: 'existing' 
 
       <AnimatePresence>{map && <EcosystemMap onDone={() => go('today')} />}</AnimatePresence>
     </div>
+  )
+}
+
+/* ---------------- traditional form, same data as the chat ---------------- */
+function FormView({ picked, setPicked, onSeen, onFinish }: {
+  picked: Record<string, string[]>; setPicked: (f: (p: Record<string, string[]>) => Record<string, string[]>) => void; onSeen: () => void; onFinish: () => void
+}) {
+  const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(KNOWN.map(k => [k.k, k.v])))
+  useEffect(() => { onSeen() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const groups: { key: string; label: string; hint: string; opts: string[] }[] = [
+    { key: 'Markets', label: 'Where do you sell, or want to?', hint: 'Pick all that apply', opts: MARKETS },
+    { key: 'Challenges', label: 'What takes most of your time this year?', hint: 'Up to three works best', opts: CHALLENGES },
+    { key: 'Interests', label: 'What should CII help you with?', hint: 'Pick all that apply', opts: INTERESTS },
+    { key: 'Working style', label: 'Where should CII AI reach you?', hint: 'You can change this later', opts: CHANNELS },
+  ]
+  const done = groups.filter(g => (picked[g.key] || []).length).length
+  const toggle = (k: string, o: string) => setPicked(p => { const cur = p[k] || []; return { ...p, [k]: cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o] } })
+  return (
+    <>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '28px 28px 16px' }}>
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div>
+            <div className="h2">Your profile</div>
+            <div className="sub" style={{ fontSize: 14 }}>Already filled from your sign-in, company website and MyCII. Edit anything that is wrong.</div>
+          </div>
+          <div className="card" style={{ padding: '4px 18px' }}>
+            {KNOWN.map((x, i) => (
+              <label key={x.k} style={{ display: 'grid', gridTemplateColumns: '96px 1fr auto', gap: 12, alignItems: 'center', padding: '9px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+                <span className="meta">{x.k}</span>
+                <input value={vals[x.k]} onChange={e => setVals(v => ({ ...v, [x.k]: e.target.value }))}
+                  style={{ height: 34, border: '1px solid transparent', borderRadius: 9, padding: '0 10px', background: 'var(--bg)', fontWeight: 500, fontSize: 13.5, outline: 'none' }}
+                  onFocus={e => (e.currentTarget.style.borderColor = 'var(--ink)')} onBlur={e => (e.currentTarget.style.borderColor = 'transparent')} />
+                <span className="meta" style={{ fontSize: 10.5, maxWidth: 150, textAlign: 'right' }}>{x.src}</span>
+              </label>
+            ))}
+          </div>
+          {groups.map((g, gi) => (
+            <motion.div key={g.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + gi * 0.06, duration: 0.4, ease }} className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+                <span style={{ fontWeight: 500 }}><span className="meta" style={{ marginRight: 8 }}>{gi + 1}</span>{g.label}</span>
+                <span className="meta" style={{ fontSize: 10.5 }}>{(picked[g.key] || []).length ? <span style={{ color: 'var(--green)' }}>✓ {(picked[g.key] || []).length} selected</span> : g.hint}</span>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {g.opts.map(o => <Chip key={o} on={(picked[g.key] || []).includes(o)} onClick={() => toggle(g.key, o)}>{o}</Chip>)}
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+      <div style={{ padding: '12px 28px 24px', borderTop: '1px solid var(--line-2)' }}>
+        <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ flex: 1 }}>
+            <div className="meta">{done} of {groups.length} sections done</div>
+            <div className="bar" style={{ marginTop: 6 }}><motion.i animate={{ width: `${(done / groups.length) * 100}%` }} transition={spring} /></div>
+          </div>
+          <button className="btn primary" onClick={onFinish} disabled={done < 2} style={{ opacity: done < 2 ? 0.4 : 1 }}>Save and build my CII <ArrowRight size={14} /></button>
+        </div>
+      </div>
+    </>
   )
 }
