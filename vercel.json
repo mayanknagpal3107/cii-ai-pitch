@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm --prefix prototype ci",
-  "buildCommand": "npm run build",
+  "installCommand": "if [ -d prototype ]; then npm --prefix prototype ci; else npm ci; fi",
+  "buildCommand": "if [ -d prototype ]; then npm run build; else cd .. && npm run build && rm -rf prototype/dist && cp -r dist prototype/dist; fi",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true
