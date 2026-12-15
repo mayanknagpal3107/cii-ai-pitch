@@ -313,6 +313,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .hbars em{font-style:normal;font-weight:600;text-align:right}
 @media(max-width:520px){.hbars .r{grid-template-columns:100px minmax(0,1fr) 56px}}
 .srow{display:flex;flex-wrap:wrap;gap:8px}
+.blk.gate ul{margin:6px 0 14px;padding-left:18px;color:var(--mute);font-size:15px;line-height:1.7}.blk.gate .gb{display:flex;gap:10px;flex-wrap:wrap}.blk.gate .pill.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .srow span{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-size:13px;background:var(--card)}
 .srow span i{font-style:normal;font-weight:600;width:22px;height:22px;border-radius:999px;background:var(--soft2);display:grid;place-items:center;font-size:12px}
 .srow span b{font-weight:600}
@@ -454,10 +455,18 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .eco .gnode rect.bg{transition:fill .4s,stroke .4s}
 .eco .gnode:hover rect.bg,.eco .gnode.sel rect.bg{stroke:#0b3d91;stroke-width:2}
 .eco .gnode:focus{outline:none}.eco .gnode:focus-visible rect.bg{stroke:#d71f26;stroke-width:3}
-.eco .nn line{stroke:#7aa7ff;stroke-opacity:.35;stroke-width:1}
-.eco .nn circle{fill:#9cc0ff;animation:pulse 2.4s ease-in-out infinite}
-.eco .ring{transform-origin:600px 250px;animation:spin 30s linear infinite}
-.eco .ring2{transform-origin:600px 250px;animation:spin 18s linear infinite reverse}
+.eco .core *{transform-box:view-box}
+.eco .ticks line{stroke:#0b3d91;stroke-opacity:.22;stroke-width:1}.eco .ticks line.mj{stroke-opacity:.55;stroke-width:1.4}
+.eco .ticks{transform-origin:600px 250px;animation:spin 120s linear infinite}
+.eco .orb1{transform-origin:600px 250px;animation:spin 14s linear infinite}
+.eco .orb2{transform-origin:600px 250px;animation:spin 9s linear infinite reverse}
+.eco .sweep{transform-origin:600px 250px;animation:spin 7s linear infinite}
+.eco .halo{transform-origin:600px 250px;animation:breathe 4.8s ease-in-out infinite}
+.eco .beat{transform-origin:600px 250px;animation:beat 4.8s ease-out infinite}
+.eco .pk{filter:drop-shadow(0 0 4px rgb(11 61 145/.55))}
+@keyframes breathe{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+@keyframes beat{0%{transform:scale(1);stroke-opacity:.55}70%,100%{transform:scale(1.22);stroke-opacity:0}}
+@media (prefers-reduced-motion:reduce){.eco .ticks,.eco .orb1,.eco .orb2,.eco .sweep,.eco .halo,.eco .beat{animation:none}}
 .eco .bstep{transition:opacity .4s}
 .ecoDet{margin-top:14px;background:var(--soft);border-radius:24px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start}
 .ecoDet h4{margin:0 0 6px;font-size:19px}.ecoDet p{margin:0;color:var(--mute);font-size:15px}
@@ -601,7 +610,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
       <a class="opt" href="https://www.cii.in" target="_blank" rel="noopener">About CII</a>
       <a class="opt" href="/app/#login">Log in</a>
       <a class="pill" href="/app/#signup">Sign up</a>
-      <button class="pill ghost" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+      <a class="pill ghost" href="#contact">Contact us</a>
     </nav>
   </div>
 </header>
@@ -841,6 +850,19 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
   <div class="band"></div>
 </section>
 
+<!-- CONTACT -->
+<section class="view" id="v-contact">
+  <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / Contact us</div>
+    <h1>Talk to CII.</h1>
+    <p>Questions about CII AI, membership or your account. Most answers are one question away.</p></div>
+  <div class="wrap"><div class="grid g3 ctc">
+    <div class="card"><div class="glyph">${'spark'}</div><h3>CII AI support</h3><p>Help with your account, plans, WhatsApp or an answer that looks wrong.</p><button class="pill" type="button" data-cbq="I need help with CII AI">Ask CII AI now</button></div>
+    <div class="card"><div class="glyph">${'people'}</div><h3>Membership</h3><p>Join CII, renew, or find out what your membership includes.</p><a class="pill ghost" href="https://www.cii.in" target="_blank" rel="noopener">Membership on cii.in</a></div>
+    <div class="card"><div class="glyph">${'gov'}</div><h3>CII head office</h3><p>The Mantosh Sondhi Centre, 23 Institutional Area, Lodi Road, New Delhi 110003</p><a class="pill ghost" href="tel:+911145771000">+91 11 4577 1000</a></div>
+  </div><p class="mute" style="margin-top:18px;font-size:14px">Regional and state offices are listed on <a href="https://www.cii.in" target="_blank" rel="noopener">www.cii.in</a>.</p></div>
+  <div class="band"></div>
+</section>
+
 <!-- ABOUT CII -->
 <section class="view" id="v-about-cii">
   <div class="wrap phead"><div class="crumb"><a href="#home">Home</a> / About CII</div>
@@ -1062,6 +1084,8 @@ const UC=[
  ['Energy','Cut energy costs with rooftop solar','solar','What support is there for rooftop solar for MSMEs?','units with high power bills','Subsidies and loans for solar, and the payback'],
  ['Your morning','Start every day knowing what matters','owner','What should I know about my business today?','every business owner','A two-minute brief on what changed for you']];
 const UGO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+document.querySelectorAll('.ctc .glyph').forEach(g=>{g.innerHTML=ico(g.textContent.replace(/[${}']/g,''))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cbq]');if(b)cbAsk(b.dataset.cbq)});
 $('#ucRail').innerHTML=UC.map(([k,t,im,q,who,get])=>`<a class="uc" href="#ask" data-q="${esc(q)}"><img src="img/uc-${im}.jpg" onerror="this.onerror=null;this.src='img/p-${im==='network'?'summit':im}.jpg'" alt="" loading="lazy"><span class="k">${esc(k)}</span><div class="bd"><span class="who">For ${esc(who)}</span><h3>${esc(t)}</h3><p class="get"><b>You get</b>${esc(get)}</p><div class="pr"><span>${esc(q)}</span><i>${UGO}</i></div></div></a>`).join('');
 {const r=$('#ucRail'),st=()=>r.querySelector('.uc').offsetWidth+16;$('#ucPrev').onclick=()=>r.scrollBy({left:-st(),behavior:'smooth'});$('#ucNext').onclick=()=>r.scrollBy({left:st(),behavior:'smooth'});}
 /* plans */
@@ -1151,7 +1175,7 @@ show(0);
 $('#prev').onclick=()=>show(si-1);$('#next').onclick=()=>show(si+1);
 
 /* rotating example questions */
-const EX=['Which schemes can a forging unit in Faridabad apply for?','How will CBAM affect my steel exports to the EU?','What changed in BIS quality control orders this quarter?','Find buyers in Pune for precision machined components','Summarise West Bengal\'s 2026 investment policy','Is a weaving unit in Surat eligible for the textiles PLI?','Which tenders closing this month fit a 50-person EPC firm?','What are GCCs and how can my business supply them?','I am an MSME member. How is CII AI relevant to me?','Where does CII AI get its answers from?'];
+const EX=['What is CII AI?','What does CII do?','What are CII Insights?','Which schemes can a forging unit in Faridabad apply for?','How will CBAM affect my steel exports to the EU?','What changed in BIS quality control orders this quarter?','Find buyers in Pune for precision machined components','Summarise West Bengal\'s 2026 investment policy','Is a weaving unit in Surat eligible for the textiles PLI?','Which tenders closing this month fit a 50-person EPC firm?','What are GCCs and how can my business supply them?','I am an MSME member. How is CII AI relevant to me?','Where does CII AI get its answers from?'];
 let ei=0;
 function exShow(){const q=$('#heroQ');if(document.activeElement!==q&&!q.value)q.placeholder='Try "'+EX[ei]+'"';$('#exCount').textContent='Example '+(ei+1)+' of '+EX.length}
 exShow();
@@ -1213,7 +1237,7 @@ let who='msme';
 const GROUPS=[
  {k:'cii',i:'book',t:'CII knowledge',s:'Reports, sessions, policy notes',why:'What CII has researched, said and asked government for.',its:[['Knowledge Management','Reports, sector studies, newsletters'],['Intelscribe','Transcripts of CII sessions and summits'],['Policy Advocacy','CII notes and representations'],['CII Insights','Two-minute explainer videos'],['Centres of Excellence','Green business, quality, logistics']],w:[0,1,2,5,7]},
  {k:'gov',i:'gov',t:'Government and ministries',s:'Gazette, orders, schemes',why:'Rules and schemes that apply to you, the day they change.',its:[['Gazette notifications','Central and state'],['Ministry orders','Commerce, MSME, Steel, Textiles'],['BIS quality control orders','Which products need a licence'],['Scheme guidelines','Eligibility, amounts, deadlines']],w:[4]},
- {k:'ext',i:'globe',t:'External sources',s:'Global regulators, trade data',why:'Numbers and rules from outside India that affect your exports.',its:[['EU CBAM and customs','Carbon rules for exporters'],['Trade statistics','Exports and imports by product'],['Market reports','Demand and prices by sector'],['Controlled web search','Checked, recent and cited']],w:[9]},
+ {k:'ext',i:'chart',t:'Indian public data',s:'RBI, DGFT, trade statistics',why:'Official Indian numbers behind every answer on trade, credit and prices.',its:[['RBI data and circulars','Credit, rates and forex rules'],['DGFT and trade statistics','Exports and imports by product'],['State industrial policies','Incentives by state'],['Controlled web search','Indian official sites only, cited']],w:[9]},
  {k:'mem',i:'people',t:'CII members',s:'~9,700 direct members',why:'Buyers, suppliers and peers who have solved your problem.',its:[['Member profiles','What they make and buy'],['Buyer needs','Who is looking for suppliers'],['Peers in your cluster','Same sector, same state']],w:[6]},
  {k:'ven',i:'handshake',t:'Vendors and partners',s:'Tenders, lenders, verifiers',why:'Work to bid for, and people who help you deliver it.',its:[['Tenders on MyCII','50,000+ tenders a day, scored for you'],['Banks and lenders','Credit guarantee and term loans'],['Verifiers and advisers','CBAM, BIS and audit support']],w:[3]},
  {k:'com',i:'mic',t:'Community',s:'Councils, events, discussions',why:'Where to show up, and who you will meet there.',its:[['State and sector councils','Your local CII network'],['Events and summits','Matched to your sector'],['Member questions','What peers are asking this week'],['Mentors','Experienced members who help']],w:[8]}
@@ -1223,27 +1247,38 @@ function gw(p,g){return Math.max(...g.w.map(i=>p.w[i]))}
 function wrapT(t,n){const w=t.split(' ');const L=[''];w.forEach(x=>{if((L.at(-1)+' '+x).trim().length>n)L.push(x);else L[L.length-1]=(L.at(-1)+' '+x).trim()});return L}
 function ecoSvg(px){
  const cx=600,cy=250;
- const wires=GPOS.map(([x,y],i)=>{const sx=x<600?x+280:x,sy=y+62;return `<path id="${px}w${i}" class="wire" d="M${sx} ${sy} C${x<600?sx+110:sx-110} ${sy} ${x<600?cx-190:cx+190} ${cy} ${x<600?cx-128:cx+128} ${cy}"/>`}).join('');
- const out=`<path id="${px}o0" class="wire out" d="M${cx} ${cy+130} C${cx} ${cy+170} ${cx} ${cy+175} ${cx} ${cy+205}"/>`;
- const pk=(id,n,dur,c)=>Array.from({length:n},(_,k)=>`<circle r="4" fill="${c}" class="pk" data-w="${id}"><animateMotion dur="${dur}s" begin="${(k*dur/n).toFixed(2)}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></circle>`).join('');
+ const wires=GPOS.map(([x,y],i)=>{const sx=x<600?x+280:x,sy=y+62;return `<path id="${px}w${i}" class="wire" d="M${sx} ${sy} C${x<600?sx+110:sx-110} ${sy} ${x<600?cx-190:cx+190} ${cy} ${x<600?cx-176:cx+176} ${cy}"/>`}).join('');
+ const out=`<path id="${px}o0" class="wire out" d="M${cx} ${cy+178} L${cx} ${cy+205}"/>`;
+ const pk=(id,n,dur,c)=>Array.from({length:n},(_,k)=>`<circle r="3.2" fill="${c}" class="pk" data-w="${id}"><animateMotion dur="${dur}s" begin="${(k*dur/n).toFixed(2)}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></circle>`).join('');
  const packets=reduce?'':GPOS.map((_,i)=>pk(px+'w'+i,3,2.6+(i%3)*.5,'#0b3d91')).join('')+pk(px+'o0',3,1.6,'#d71f26');
  const nodes=GROUPS.map((g,i)=>{const[x,y]=GPOS[i];return `<g class="gnode" data-g="${i}" tabindex="0" role="button" aria-label="${esc(g.t)}: show details">
-  <rect class="bg" x="${x}" y="${y}" width="280" height="124" rx="22" fill="#fff" stroke="#dde1e8"/>
+  <rect class="bg" x="${x}" y="${y}" width="280" height="124" rx="20" fill="#fff" stroke="#e3e6ec"/>
   <circle cx="${x+40}" cy="${y+42}" r="22" fill="#eef3fc"/><g transform="translate(${x+28} ${y+30})" style="color:#0b3d91">${ico(g.i).replace('<svg','<svg width="24" height="24"')}</g>
   <text x="${x+74}" y="${y+38}" font-size="17" font-weight="600" fill="#0a1224">${esc(g.t)}</text>
   <text x="${x+74}" y="${y+58}" font-size="12.5" fill="#5a6375">${esc(g.s)}</text>
   <rect class="lvb" x="${x+20}" y="${y+84}" width="96" height="24" rx="12" fill="#eef3fc"/><text class="lv" x="${x+68}" y="${y+100}" font-size="11.5" font-weight="600" text-anchor="middle" fill="#0b3d91"></text>
   <text x="${x+258}" y="${y+101}" font-size="12.5" font-weight="600" text-anchor="end" fill="#0b3d91">Details ›</text></g>`}).join('');
- const pts=Array.from({length:22},(_,i)=>{const a=i*2.39996,r=18+Math.sqrt(i/22)*86;return[cx+Math.cos(a)*r,cy-6+Math.sin(a)*r*.78]});
- const lines=pts.flatMap((p,i)=>pts.slice(i+1).filter(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<44).map(q=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`)).join('');
- const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i%4?2.4:3.6}" style="animation-delay:${(i*.17%2.4).toFixed(2)}s"/>`).join('');
- const brain=`<g><circle cx="${cx}" cy="${cy}" r="128" fill="#0a1224"/>
-  <circle class="ring" cx="${cx}" cy="${cy}" r="142" fill="none" stroke="#0b3d91" stroke-width="2" stroke-dasharray="3 9"/>
-  <circle class="ring2" cx="${cx}" cy="${cy}" r="154" fill="none" stroke="#d71f26" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="40 260"/>
-  <g class="nn">${lines}${dots}</g>
-  <text x="${cx}" y="${cy+6}" text-anchor="middle" font-family="'Google Sans',sans-serif" font-size="34" font-weight="600" fill="#fff">CII AI</text>
-  <text class="bstep" x="${cx}" y="${cy+34}" text-anchor="middle" font-size="13" fill="#c9d5ee">Reading in your context</text>
-  <text class="tuned" x="${cx}" y="${cy+90}" text-anchor="middle" font-size="11.5" fill="#8fa0c0"></text></g>`;
+ const tick=Array.from({length:120},(_,i)=>{const an=i*3*Math.PI/180,r1=i%10?171:166,r2=176;return `<line x1="${(cx+Math.cos(an)*r1).toFixed(1)}" y1="${(cy+Math.sin(an)*r1).toFixed(1)}" x2="${(cx+Math.cos(an)*r2).toFixed(1)}" y2="${(cy+Math.sin(an)*r2).toFixed(1)}"${i%10?'':' class="mj"'}/>`}).join('');
+ const brain=`<defs>
+  <radialGradient id="${px}cg" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#2a5bc4"/><stop offset=".45" stop-color="#0d2a6b"/><stop offset="1" stop-color="#050b1c"/></radialGradient>
+  <radialGradient id="${px}hg"><stop offset=".55" stop-color="#0b3d91" stop-opacity=".22"/><stop offset="1" stop-color="#0b3d91" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${px}sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ </defs>
+ <g class="core">
+  <circle class="halo" cx="${cx}" cy="${cy}" r="215" fill="url(#${px}hg)"/>
+  <g class="ticks">${tick}</g>
+  <circle cx="${cx}" cy="${cy}" r="152" fill="none" stroke="#0b3d91" stroke-opacity=".18"/>
+  <g class="orb1"><circle cx="${cx}" cy="${cy}" r="152" fill="none" stroke="#0b3d91" stroke-width="2" stroke-linecap="round" stroke-dasharray="60 896" stroke-opacity=".75"/><circle cx="${cx+152}" cy="${cy}" r="4.5" fill="#0b3d91"/></g>
+  <g class="orb2"><circle cx="${cx}" cy="${cy}" r="138" fill="none" stroke="#d71f26" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="26 841" stroke-opacity=".8"/><circle cx="${cx}" cy="${cy-138}" r="3.5" fill="#d71f26"/></g>
+  <circle cx="${cx}" cy="${cy}" r="124" fill="url(#${px}cg)"/>
+  <circle cx="${cx}" cy="${cy}" r="124" fill="none" stroke="#fff" stroke-opacity=".14"/>
+  <g class="sweep"><path d="M${cx} ${cy-124} A124 124 0 0 1 ${cx+124} ${cy} L${cx} ${cy} Z" fill="url(#${px}sw)"/></g>
+  <circle class="beat" cx="${cx}" cy="${cy}" r="124" fill="none" stroke="#7fa6ff" stroke-opacity=".5"/>
+  <text x="${cx}" y="${cy-28}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing="1.6" fill="#9fb6e6">CONFEDERATION OF INDIAN INDUSTRY</text>
+  <text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="'Google Sans',sans-serif" font-size="46" font-weight="600" letter-spacing="-1" fill="#fff">CII AI</text>
+  <line x1="${cx-26}" y1="${cy+30}" x2="${cx+26}" y2="${cy+30}" stroke="#d71f26" stroke-width="2"/>
+  <text class="bstep" x="${cx}" y="${cy+54}" text-anchor="middle" font-size="13" fill="#dbe4f7">Reading in your context</text>
+  <text class="tuned" x="${cx}" y="${cy+84}" text-anchor="middle" font-size="11" fill="#8fa3cc"></text></g>`;
  const res=`<g><rect x="${cx-210}" y="${cy+205}" width="420" height="92" rx="22" fill="#fff" stroke="#d71f26" stroke-width="1.5"/>
   <circle cx="${cx-178}" cy="${cy+251}" r="16" fill="#d71f26"/><path d="m${cx-185} ${cy+251} 5 5 9-10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="${cx-150}" y="${cy+236}" font-size="12" font-weight="600" fill="#d71f26">PERSONAL TO YOU</text>
@@ -1257,9 +1292,9 @@ function ecoDet(px){const g=GROUPS[gsel[px]],p=P[who],w=gw(p,g);
 }
 function ecoPaint(root,px){
  const p=P[who];
- GROUPS.forEach((g,i)=>{const w=gw(p,g),el=root.querySelector('#'+px+'w'+i);el.style.strokeWidth=(1.5+w*6).toFixed(1);el.style.strokeOpacity=(.12+w*.7).toFixed(2);
+ GROUPS.forEach((g,i)=>{const w=gw(p,g),el=root.querySelector('#'+px+'w'+i);el.style.strokeWidth=(1+w*2.6).toFixed(1);el.style.strokeOpacity=(.14+w*.6).toFixed(2);
   const n=root.querySelector(`.gnode[data-g="${i}"]`),hi=w>=.85;n.querySelector('rect.bg').setAttribute('fill',hi?'#f4f7fd':'#fff');n.querySelector('.lv').textContent=hi?'High relevance':w>=.6?'Medium':'Lower';n.querySelector('.lvb').setAttribute('fill',hi?'#0b3d91':'#eef3fc');n.querySelector('.lv').setAttribute('fill',hi?'#fff':'#0b3d91')});
- const o=root.querySelector('#'+px+'o0');o.style.strokeWidth=5;o.style.strokeOpacity=.8;
+ const o=root.querySelector('#'+px+'o0');o.style.strokeWidth=2.4;o.style.strokeOpacity=.85;
  root.querySelectorAll('.pk').forEach(c=>{const id=c.dataset.w;if(id.includes(px+'o')){c.style.opacity=1;return}const i=+id.slice(px.length+1);c.style.opacity=gw(p,GROUPS[i])>=.7?1:0});
  root.querySelector('.tuned').textContent='Tuned for: '+p.l;
  const L=wrapT(p.b[0][0],46).slice(0,2);root.querySelector('.otext').innerHTML=L.map((l,k)=>`<tspan x="${600-150}" dy="${k?18:0}">${esc(l)}</tspan>`).join('')+`<tspan x="${600-150}" dy="18" font-size="11.5" fill="#5a6375">From ${esc(p.b[0][1])}</tspan>`;
@@ -1308,31 +1343,38 @@ const SQ=[
  [/upload|pdf|word|document|excel|file/,['plat','priv'],['On Plus and above you can upload PDF and Word files, such as a tender document, a policy circular or a buyer\'s requirements, and ask questions about them.[1]','Your documents stay private to you and are not used to train public AI models.[2]'],'Try it with',['A tender document','A government circular','A buyer\'s specification'],[['privacy','How documents are protected']],['Is my data safe?','What plans are there?']],
  [/morning brief|daily brief|brief\b|today page|alerts?\b|notif/,['plat'],['The morning brief is a short page each morning with what changed for your business: new schemes, tenders, policy updates and events that match your profile.[1]','It is on the web and on WhatsApp, and each item says why it was picked and which source it came from.[1]'],'Your brief includes',['New schemes and orders for your sector','Tenders matched to you','CII events near you'],[['/app/#today','See a sample brief']],['How is CII AI relevant to me?','Can I use it on WhatsApp?']],
  [/introduc|network|buyers?|suppliers?|meet (other|members)|connect me|b2b/,['plat','web'],['Ask for buyers or suppliers in plain words. CII AI suggests members who fit, drafts an introduction, and sends it through CII only after you approve it. The other side has to accept too.[1]','Introductions are part of the Connect plan and above.[1]'],'How introductions work',['Ask who you want to meet','Review the matches','Approve the draft before it is sent'],[['/app/#connect','See introductions']],['What does Connect add?','Is my data safe?']],
- [/tender|gem\b|bid/,['plat','gov'],['CII AI watches tenders on MyCII and government portals such as GeM and matches them to your products and location.[1][2]','On Intelligence, agents can pre-fill bid documents for you to review.[1]'],'Tender help',['Matches in your morning brief','Deadlines and eligibility at a glance','Pre-filled bids on Intelligence'],[['/app/#today','See matched tenders']],['What plans are there?','What is the morning brief?']],
+ [/tender|gem\b|bid/,['plat','gov'],['CII AI watches tender portals and matches them to your products and location.[1][2]','On Intelligence, agents can pre-fill bid documents for you to review.[1]'],'Tender help',['Matches in your morning brief','Deadlines and eligibility at a glance','Pre-filled bids on Intelligence'],[['/app/#today','See matched tenders']],['What plans are there?','What is the morning brief?']],
  [/skills?\b|advisors?|mentor|agents?\b|what can it do|features?/,['plat'],['CII AI is one assistant with a few skills: Answers, Network, Mentor, Policy, Tenders and Business. It picks the right one for your question, so you never have to choose.[1]','On Connect and above you can add your own reminders and triggers, such as an alert when a new quality control order covers your product.[1]'],'Skills',['Answers','Network','Mentor','Policy','Tenders','Business'],[['/app/#advisors','See the skills']],['What does Connect add?','How do introductions work?']],
  [/accura|wrong|hallucinat|trust|reliable|verify|check(ed)? (the )?answer/,['plat','web'],['Every line of an answer links to the document it came from, so you can check it yourself. CII sources come first, then official central and state government sources.[1][2]','If an answer is wrong, use the feedback button under it. CII teams review answer quality in the control room.[1]'],'How answers are checked',['Sources shown for every line','CII and government sources only','Reviewed by CII teams'],[['sources','See all source types']],['Where does the data come from?','Is my data safe?']],
- [/mobile|app\b|android|iphone|ios|widget|phone/,['plat'],['CII AI works in any browser on your phone today, and on WhatsApp. A mobile app with home screen widgets is on the plan.[1]'],'On your phone',['Open this site in your browser','Use the WhatsApp companion'],[['/app/#whatsapp','WhatsApp companion']],['Can I use it on WhatsApp?','What is the morning brief?']],
+ [/mobile|app\b|android|iphone|ios|widget|on (my|a) phone/,['plat'],['CII AI works in any browser on your phone today, and on WhatsApp. A mobile app with home screen widgets is on the plan.[1]'],'On your phone',['Open this site in your browser','Use the WhatsApp companion'],[['/app/#whatsapp','WhatsApp companion']],['Can I use it on WhatsApp?','What is the morning brief?']],
  [/insights?\b|videos?|watch/,['res'],['CII Insights are short videos, about two minutes each, on policy and markets, such as CBAM, US tariffs, BIS quality control orders and the India-EU trade deal.[1]','Anyone can watch them, with or without an account.[1]'],'Popular now',['US tariffs: what you pay today','CBAM and your export price','India-EU trade deal and zero duty'],[['insights','Open CII Insights']],['What is CII AI?','How do I sign up?']],
  [/events?\b|council|summit|session|webinar/,['evt'],['CII AI knows CII\'s events and councils. Ask for events in your city or sector and it lists what is coming up, with who is likely to be there.[1]','Members can register from the answer.[1]'],'Try asking',['CII events in Delhi NCR this month','Which council should I join?'],[['ecosystem','See the CII ecosystem']],['How is CII AI relevant to me?','How do introductions work?']],
  [/roadmap|coming (soon|next)|what.?s next|future|2027/,['plat'],['Coming next: more Indian languages, a mobile app with widgets, and connectors for Tally, Google Drive and email so answers can use your own business data, with your permission.[1]'],'On the plan',['More Indian languages','Mobile app and widgets','Tally, Drive and email connectors'],[['platform','How it works']],['Which languages does it support?','What plans are there?']],
- [/contact|support|help ?desk|talk to (someone|cii|a person)|email (cii|us)|phone number/,['about'],['For help with CII AI or your membership, contact CII through www.cii.in. Members can also reach their regional CII office.[1]'],'Get help',['Visit cii.in','Contact your regional CII office'],[['https://www.cii.in','CII website']],['Do I need to be a CII member?','How do I sign up?']],
+ [/contact|support|help ?desk|helpline|customer care|talk to (someone|cii|a person|a human)|reach (cii|you|someone)|phone|call (cii|you)|e-?mail|address|office|complain|grievance|feedback|need help|help with/,['about'],['You can reach CII in three ways. For help with CII AI, ask here or use Contact us at the top of the page. For membership, go to www.cii.in. CII\'s head office is at The Mantosh Sondhi Centre, 23 Institutional Area, Lodi Road, New Delhi 110003, phone +91 11 4577 1000.','Regional and state offices are listed on www.cii.in. If an answer looks wrong, use the feedback button under it and the CII AI team will review it.'],'Get help',['CII AI support: Contact us page','Membership: www.cii.in','Head office: +91 11 4577 1000'],[['contact','Contact us'],['https://www.cii.in','CII website']],['How do I become a CII member?','What plans are there?','Is my data safe?']],
  [/delete|remove my|account deletion|export my data|download my data/,['priv'],['You can delete any conversation or document at any time, and export or delete your whole account from settings.[1]'],'Your controls',['Delete a conversation','Export your data','Delete your account'],[['privacy','Read the privacy page']],['Is my data safe?']],
  [/guest|without (an )?account|without login|try (it )?free|free trial/,['plat'],['Yes. Anyone can use CII AI as a guest, with 5 questions a day, CII\'s public reports and Insights, and sources on every answer. No login needed.[1]'],'As a guest you get',['5 questions a day','Public CII reports and Insights','Sources on every answer'],[['ask','Ask a question now']],['What plans are there?','How do I sign up?']],
  [/compan(y|ies)|team|seats?|enterprise|organi[sz]ation|sso/,['plat'],['Companies can buy Team seats with a shared workspace and private company documents. Large enterprises and associations get Enterprise, with single sign-on, audit logs, data hosted in India and their own sources added to CII AI.[1]'],'For organisations',['Team: per seat','Enterprise: custom','CII councils and teams: included'],[['home','See plans']],['What plans are there?','Is my data safe?']],
- [/navigate|pages?|menu|where (can|do) i find|site map/,['plat','web'],['The website has five main pages: Home, Platform (how it works), Ecosystem (where answers come from), Insights (short videos) and Privacy. The Ask bar at the bottom of every page answers questions in place.[1]'],'Pages',['Platform','Ecosystem','Insights','Privacy'],[['platform','Platform'],['ecosystem','Ecosystem'],['insights','Insights'],['privacy','Privacy']],['What is CII AI?','How do I sign up?']]
+ [/navigate|pages?|menu|where (can|do) i find|site map/,['plat','web'],['The website has five main pages: Home, Platform (how it works), Ecosystem (where answers come from), Insights (short videos), Privacy and Contact us. The Ask bar at the bottom of every page answers questions in place.[1]'],'Pages',['Platform','Ecosystem','Insights','Privacy'],[['platform','Platform'],['ecosystem','Ecosystem'],['insights','Insights'],['privacy','Privacy']],['What is CII AI?','How do I sign up?']]
 ];
+SQ.push(
+ [/differen|chatgpt|gemini|google|vs\b|compared/,['plat'],['General AI tools answer from the open internet. CII AI answers from CII\'s own knowledge and official Indian sources, and it knows the CII network, events and councils.','It also understands Indian business context, such as schemes, quality control orders and state policies, and it can introduce you to other members.'],'What makes it different',['CII knowledge first','Official Indian sources','Introductions in the CII network'],[['platform','How it works']],['What is CII AI?','Is my data safe?']],
+ [/what does cii do|cii (do|work)|cii.?s (role|work|mission)/,['about'],['CII works with government, industry and civil society to support India\'s development. It runs policy advocacy, research, councils, events, trade missions and Centres of Excellence for its members.'],'Explore',['Councils and events','Policy work','Centres of Excellence'],[['https://www.cii.in','CII website']],['How do I become a CII member?','What is CII AI?']],
+ [/how many members|cii members|member count|size of cii/,['about'],['CII has about 9,700 direct members, from large companies to MSMEs, and reaches over 365,000 enterprises through its industry associations.'],'Explore',['Who CII members are','Ways to join'],[['https://www.cii.in','CII website']],['How do I become a CII member?','What does CII do?']],
+ [/become a (cii )?member|join cii|cii membership/,['about'],['You can apply for CII membership through www.cii.in or your regional CII office. Members get CII AI Plus included.'],'Membership',['Apply on cii.in','Contact your regional office','Get CII AI Plus included'],[['https://www.cii.in','CII website']],['What plans are there?','What does CII do?']],
+ [/sectors?|industr(y|ies) (do you|does it) cover|which industries/,['plat'],['CII AI covers the sectors CII works in, including manufacturing, engineering, textiles, chemicals, energy, services and exports, for both MSMEs and large companies.'],'Popular topics',['Exports and trade','Schemes and incentives','Quality and compliance'],[['insights','Browse CII Insights']],['What is CII AI?','What are CII Insights?']],
+ [/how (often|frequently)|updated|fresh|latest|new (insights|videos)/,['res'],['New CII Insights are added as policy and markets change, and the answers draw on CII\'s latest research and official notices.'],'Latest Insights',['US tariffs: what you pay today','CBAM and your export price','Delhi Industrial Policy 2026'],[['insights','Open CII Insights']],['What are CII Insights?','What is CII AI?']]);
 function siteQ(t){const r=SQ.find(x=>x[0].test(t));if(!r)return null;const [,src,p,th,todo,links,next]=r;return {src,p,th,todo,links,next}}
 function meta(q){
  const t=q.toLowerCase();
  {const sq=siteQ(t);if(sq&&!ANS.some(x=>x.m.test(q))&&!/scheme|cbam|qco|bis |tariff|export to|forging|steel/.test(t))return sq;}
- if(/relevant|for me\b|help me|what do i get|i am an?|i'm an?|my business/.test(t)&&!/scheme|cbam|qco|bis |tender[s]? (in|for)/.test(t)){
+ if(/relevant|what do i get|i am an?|i'm an?/.test(t)&&!/scheme|cbam|qco|bis |tender[s]? (in|for)/.test(t)){
   const k=/council|state office|chapter/.test(t)?'council':/cii (team|staff)|work at cii|policy team/.test(t)?'staff':/not yet|non.?member|join/.test(t)?'open':/large|enterprise|corporate|company/.test(t)?'large':'msme';
   const p=P[k];who=k;relPaint();
   return {src:['web','plat','res','gov'],p:[p.say+'[1]','For you, the most useful sources are '+ECO.map((e,i)=>({e,w:p.w[i]})).sort((a,b)=>b.w-a.w).slice(0,3).map(o=>o.e.t).join(', ')+'. Each item in your morning brief says which one it came from.[1]','You can change your profile at any time, and CII AI will re-rank what it shows you.[2]'],
    th:'What you get',todo:OUTS.filter((_,i)=>p.o[i]>=.85),links:[['ecosystem','See your sources on the map'],['platform','How it works']],next:['Where does the data come from?','Is my data safe?','Do I need to be a CII member?']};
  }
  if(/where.*(data|answer|information|knowledge).*(come|from)|which sources|data sources|ecosystem/.test(t))
-  return {src:['web','res','pol','evt'],p:['CII AI answers from ten CII sources: Knowledge Management reports, Intelscribe session transcripts, Policy Advocacy notes, tenders on MyCII, government notifications tracked by CII, CII Insights videos, the member network, the Centres of Excellence, councils and events, and official external data.[1]','CII sources are searched first. Official external data is used to back up numbers, and every line of an answer shows its source.[1]'],
+  return {src:['web','res','pol','evt'],p:['CII AI answers from CII\'s own knowledge first: its research, event sessions, policy work, Insights videos and member network. Official central and state government sources back up the numbers.','Once you sign in, every line of an answer links to the document it came from, so you can check it yourself.'],
    th:'Try this',todo:['Pick who you are on the ecosystem map','See which sources rank highest for you'],links:[['ecosystem','Open the ecosystem map'],['sources','All source types']],next:['How is CII AI relevant to me?','Is my data safe?']};
  if(/safe|privacy|private|secure|my data|confidential/.test(t))
   return {src:['priv'],p:['Personal details are masked before any model reads your question, and your documents are not used to train public AI models.[1]','You can delete a conversation or a document at any time, and introductions to other members are sent only after you approve them.[1]'],
@@ -1429,13 +1471,14 @@ const GEN={src:['res','mkt','gov','news'],
  p:['Here is what CII\'s collections and official sources say on this. The answer depends on your sector, size and location, so it is tailored to a typical MSME manufacturer.[1]','If you share your sector and state, CII AI can narrow this to schemes, buyers and deadlines that fit you.[2]'],
  blocks:[{type:'check',title:'Your next steps',items:['Tell CII AI your sector and state','Save this answer','Set an alert for updates on this topic']}],
  next:['Narrow this to my sector','Who in the CII network can help?']};
+const GATE=q=>({gate:true,src:[],p:['Good question. The answer depends on your business: what you make, where you are and who you sell to.','Sign up free to continue. It takes a minute with Google or LinkedIn, and CII AI will answer this for your company.'],blocks:[{type:'signup',q}],next:['What is CII AI?','What plans are there?','Is my data safe?']});
 function resolve(q){
  const m=meta(q);
  if(m)return {src:m.src,p:m.p,blocks:[...(m.links?[{type:'links',items:m.links}]:[]),{type:'check',title:m.th||'Your next steps',items:m.todo}],next:m.next};
  const v=Object.values(VID).find(v=>q.toLowerCase().includes(v.t.toLowerCase().slice(0,22)));
  const a=ANS.find(x=>x.m.test(q));
- if(v&&!a)return {src:['res','gov'],p:['Here is the two-minute CII Insights video on this, with the key points below.[1]'],blocks:[{type:'video',id:Object.keys(VID).find(k=>VID[k]===v)}],next:['What does this mean for my business?']};
- return a||GEN;
+ if(v&&/insight|video|watch|summar/i.test(q))return {src:['res','gov'],p:['Here is the two-minute CII Insights video on this, with the key points below.[1]'],blocks:[{type:'video',id:Object.keys(VID).find(k=>VID[k]===v)}],next:['What does this mean for my business?']};
+ return GATE(q);
 }
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></svg>';
 function blockH(b){
@@ -1449,6 +1492,7 @@ function blockH(b){
  if(b.type==='status')return `<div class="blk"><h4>${esc(b.title)}</h4>${b.items.map(([t,s,l,c])=>`<div class="mrow"><div>${esc(t)}<small>${esc(s)}</small></div><span class="st ${c}">${esc(l)}</span></div>`).join('')}</div>`;
  if(b.type==='bars'){const mx=Math.max(...b.rows.map(r=>r[1]));return `<div class="blk"><h4>${esc(b.title)}</h4><div class="hbars">${b.rows.map(([l,v,d])=>`<div class="r"><span>${esc(l)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><em>${esc(d)}</em></div>`).join('')}</div>${n}</div>`}
  if(b.type==='stats')return `<div class="blk kpis">${b.items.map(([v,l],i)=>`<div style="--d:${i*90}ms"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+ if(b.type==='signup')return `<div class="blk gate"><h4>Continue with your business</h4><ul><li>Answers for your products, size and location</li><li>The source behind every line</li><li>This question saved to your account</li></ul><div class="gb"><a class="pill" href="/app/#welcome" data-pend="${esc(b.q)}">Sign up free</a><a class="pill ghost" href="/app/" data-pend="${esc(b.q)}">Log in</a></div></div>`;
  if(b.type==='links')return `<div class="links" style="margin:0">${b.items.map(([h,t])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(t)}</a>`).join('')}</div>`;
  return '';
 }
@@ -1457,6 +1501,7 @@ const ic2=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 /* answer actions: copy, save, WhatsApp share */
 function turnText(el){const q=el.querySelector('.ub')?.innerText||'';const p=[...el.querySelectorAll('.prose p')].map(x=>{const c=x.cloneNode(true);c.querySelectorAll('sup').forEach(n=>n.remove());return c.textContent.trim()}).join('\n\n');const st=[...el.querySelectorAll('.blk .mrow > span:first-child')].map(x=>'• '+x.innerText).join('\n');return {q,p,st}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-pend]');if(g){try{localStorage.setItem('ciiPendingQ',g.dataset.pend)}catch(_){}}});
 document.addEventListener('click',e=>{const b=e.target.closest('.acts2 [data-act]');if(!b)return;const t=b.closest('.turn');if(!t)return;const {q,p,st}=turnText(t);const a=b.dataset.act;
  const flash=m=>{const o=b.innerHTML;b.innerHTML=ic2(a==='wa'?'wa':a==='save'?'save':'copy')+m;setTimeout(()=>b.innerHTML=o,1800)};
  if(a==='wa'){const txt=`*${q}*\n\n${p}${st?'\n\n'+st:''}\n\nAnswered by CII AI: ${location.origin}/`;window.open('https://wa.me/?text='+encodeURIComponent(txt.slice(0,3500)),'_blank','noopener')}
@@ -1464,14 +1509,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.acts2 [data-act
  else if(a==='save'){b.classList.toggle('on');flash(b.classList.contains('on')?'Saved':'Removed')}
  else if(a==='up'){b.classList.toggle('on');b.style.color=b.classList.contains('on')?'#0b3d91':''}});
 function turnH(q,a,live){
- const steps=['Understood the question','Searched '+a.src.length+' CII sources','Checked official data','Ranked for your profile'];
+ const site=a.src.length&&a.src.every(k=>['web','priv','about','plat'].includes(k));const steps=a.gate?['Understood the question','Needs your business details']:site?['Understood the question','Checked the CII AI website']:['Understood the question','Searched trusted CII sources','Checked official data'];
  return `<div class="turn${live?' busy':''}"><div class="ub">${esc(q)}</div><div class="ab">
-  <div class="ahead"><svg class="mark" viewBox="0 0 100 100">${markSvg}</svg><span>CII AI</span><button class="trace" type="button">${live?'Working':'Searched '+a.src.length+' CII sources · 2.4 s'}</button></div>
+  <div class="ahead"><svg class="mark" viewBox="0 0 100 100">${markSvg}</svg><span>CII AI</span><button class="trace" type="button">${live?'Working':a.gate?'Sign up to continue':site?'From the CII AI website':'Checked trusted CII and government sources'}</button></div>
   <div class="tsteps">${steps.map(s=>`<div>${ico('check')}<span>${s}</span></div>`).join('')}</div>
-  <div class="prose">${a.p.map(p=>`<p class="fade">${esc(p).replace(/\[(\d+)\]/g,'<sup class="cite">$1</sup>')}</p>`).join('')}</div>
+  <div class="prose">${a.p.map(p=>`<p class="fade">${esc(p).replace(/\[(\d+)\]/g,'')}</p>`).join('')}</div>
   ${a.blocks.map(b=>`<div class="fade">${blockH(b)}</div>`).join('')}
   ${a.live?`<p class="livetag fade"><span></span>${esc(a.live===true?'From the current CII AI platform, asked on 15 December 2026. Condensed.':a.live)}</p>`:''}
-  <div class="srow fade">${a.src.map((k,i)=>`<span><i>${i+1}</i><b>${esc(S[k].t)}</b>${esc(S[k].k)}</span>`).join('')}</div>
+  ${a.gate?'':`<div class="srow fade"><span><i>${ico('check')}</i>${site?'From the CII AI website':'Checked against trusted CII and official Indian sources'}</span></div>`}
   <div class="acts2 fade"><button type="button" data-act="copy">${ic2('copy')}Copy</button><button type="button" data-act="save">${ic2('save')}Save</button><button type="button" data-act="wa">${ic2('wa')}Send to WhatsApp</button><button type="button" data-act="up" aria-label="Helpful">${ic2('up')}</button></div>
   <div class="chips fade" style="justify-content:flex-start;margin:0">${a.next.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
  </div></div>`;
@@ -1494,14 +1539,14 @@ function renderChat(){
 document.addEventListener('click',e=>{const t=e.target.closest('.trace');if(t)t.closest('.ab').querySelector('.tsteps').classList.toggle('open')});
 $('#newChat').onclick=()=>{TURNS.length=0;renderChat();window.scrollTo({top:0})};
 const GAL=[
- ['doc','Explain a policy','Timeline and checklist','What changed in BIS quality control orders this quarter?'],
- ['check','Check eligibility','Schemes with your status','Which schemes can a forging unit in Faridabad apply for?'],
- ['chart','Estimate a cost','Table with the numbers','How will CBAM affect my steel exports to the EU?'],
- ['people','Find buyers','Contacts and a drafted intro','Find buyers in Pune for precision machined components'],
- ['doc','Match tenders','Ranked by how well you fit','Which tenders closing this month fit a 50-person engineering firm?'],
- ['eye','Watch the short version','A two-minute CII video','Summarise the India-EU trade deal for exporters'],
- ['trend','Check a scheme','Numbers and thresholds','Is a weaving unit in Surat eligible for the textiles PLI?'],
- ['shield','Ask about CII AI','Answers about this site','Is my data safe with CII AI?']
+ ['spark','About CII AI','What it is and what it does','What is CII AI?'],
+ ['book','About CII','Who CII is and what it does','What does CII do?'],
+ ['eye','CII Insights','Two-minute videos on policy','What are CII Insights?'],
+ ['shield','Your data','How it is protected','Is my data safe with CII AI?'],
+ ['check','Check eligibility','Sign up to answer for your unit','Which schemes can a forging unit in Faridabad apply for?'],
+ ['chart','Estimate a cost','Sign up to answer for your exports','How will CBAM affect my steel exports to the EU?'],
+ ['people','Find buyers','Sign up to get introductions','Find buyers in Pune for precision machined components'],
+ ['trend','Plans and pricing','Free to start','What plans are there?']
 ];
 $('#galGrid').innerHTML=GAL.map(([i,t,s,q])=>`<button class="card lift gcard" data-q="${esc(q)}"><div class="glyph">${ico(i)}</div><h3>${t}</h3><p>${s}</p><span class="q">${esc(q)}</span></button>`).join('');
 /* video player */
@@ -1516,7 +1561,7 @@ $('#homeChat').innerHTML=turnH('How will CBAM affect my steel exports to the EU?
 $('#homeChat').querySelectorAll('.fade').forEach(f=>f.classList.add('in'));
 
 /* routing */
-const VIEWS=['home','ecosystem','platform','sources','insights','roadmap','privacy','about-cii','ask'];
+const VIEWS=['home','ecosystem','platform','sources','insights','roadmap','privacy','about-cii','contact','ask'];
 let lastQ=EX[1];
 function route(){
  let h=location.hash.slice(1);if(!VIEWS.includes(h))h='home';
@@ -1535,7 +1580,7 @@ $('#heroForm').addEventListener('submit',e=>{e.preventDefault();ask($('#heroQ').
 const cb=$('#cbot'),cbB=$('#cbBody');
 function cbOpen(){cb.classList.add('open')}
 function cbClose(){cb.classList.remove('open')}
-function cbHello(){cbB.innerHTML=`<p class="hi">Hi, I'm CII AI.</p><p>Ask about your business, or about this website: plans, sign up, WhatsApp, privacy. Every answer shows its sources.</p><div class="sg">${['Which schemes can a forging unit in Faridabad apply for?','How will CBAM affect my steel exports to the EU?','What plans are there?','Can I use it on WhatsApp?','Is my data safe?','How do I sign up?'].map(q=>`<button type="button" data-cb="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+function cbHello(){cbB.innerHTML=`<p class="hi">Hi, I'm CII AI.</p><p>Ask about your business, or about this website: plans, sign up, WhatsApp, privacy. Every answer shows its sources.</p><div class="sg">${['What is CII AI?','What does CII do?','What are CII Insights?','How is CII AI different from ChatGPT?','What plans are there?','Can I use it on WhatsApp?','Is my data safe?','How do I become a CII member?'].map(q=>`<button type="button" data-cb="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
 function cbAsk(q){q=(q||'').trim();if(!q)return;if($('#v-ask').classList.contains('on')){ask(q);return}
  TURNS.push({q,a:resolve(q)});$('#dockQ').value='';
  if(TURNS.length===1||!cbB.querySelector('.turn'))cbB.innerHTML='';
@@ -1563,8 +1608,8 @@ addEventListener('scroll',()=>$('#top').classList.toggle('lined',scrollY>8),{pas
 /* menu */
 const MENU=[['home','Home','Start with a question'],['platform','Platform','What CII AI does and how it works'],['ecosystem','Ecosystem','Every CII source, and why it matters to you'],['sources','Sources','Where answers come from'],['insights','Insights','Videos and briefs'],['roadmap','What\'s ahead','New in 2027'],['privacy','Privacy','How your data is handled'],['https://www.cii.in','About CII','Opens cii.in']];
 $('#menuList').innerHTML=MENU.map(([h,t,d])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${t}</b><span>${d}</span></a>`).join('')+`<a href="/app/#login"><b>Log in or sign up</b><span>Open the CII AI platform</span></a>`;
-function closeMenu(){$('#menu').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
-$('#menuBtn').onclick=()=>{$('#menu').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuClose').focus()};
+function closeMenu(){$('#menu').classList.remove('open');$('#menuBtn')?.setAttribute('aria-expanded','false')}
+if($('#menuBtn'))$('#menuBtn').onclick=()=>{$('#menu').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuClose').focus()};
 $('#menuClose').onclick=closeMenu;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();const t=$('#dock').classList.contains('away')?$('#heroQ'):$('#dockQ');t.focus()}});
 $('#whyBtn').onclick=()=>{const o=$('#why').classList.toggle('on');$('#whyBtn').setAttribute('aria-expanded',o)};
