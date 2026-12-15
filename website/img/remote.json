@@ -1,0 +1,10 @@
+{
+  "_note": "Photos generated with Higgsfield (2K). scripts/assemble.mjs downloads any that are missing from website/img at build time.",
+  "uc-port.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184915_4cbab41a-4d68-415d-97b9-33a284110824.jpeg",
+  "uc-forge.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184914_2fef82f7-7e96-4e7a-8981-fb8204cca680.jpeg",
+  "uc-network.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184915_d474372c-47f0-4e1e-b924-1cb3833c41e9.jpeg",
+  "uc-qc.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184915_f9c52ad0-8ef5-42d1-b679-a5fa7636a794.jpeg",
+  "uc-textile.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184916_9a16e56a-da24-410d-a50d-b2f7010e4a09.jpeg",
+  "uc-solar.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184916_f9963426-2955-4abd-9a05-4d80c6f6da08.jpeg",
+  "uc-owner.jpg": "https://d8j0ntlcm91z4.cloudfront.net/user_3KAzwBq8VGzsQ87LGiEHkQ0Xw6g/hf_20261215_184916_6fe73339-3ad6-453f-825a-940aa9b732a6.jpeg"
+}
