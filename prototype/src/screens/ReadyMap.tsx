@@ -5,7 +5,7 @@ import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
 import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
 
 /* fictional members (generated photos, not real people) */
-const MEMBERS = [
+export const MEMBERS = [
   { at: 'Hosur', name: 'Kavita Sharma', role: 'Buyer · gear blanks' },
   { at: 'Ahmedabad', name: 'Rohit Mehta', role: 'Supplier · steel billets' },
   { at: 'Chennai', name: 'Lakshmi Iyer', role: 'Buyer · flanges' },
@@ -23,7 +23,7 @@ const SOURCES = [
   'Buyer RFQs from members', 'Export promotion councils', 'Industry news', 'Trade fair listings', 'Certification bodies',
 ]
 
-const TENDERS = [
+export const TENDERS = [
   { org: 'Railway workshop, North', what: 'Forged coupler parts · HS 7326', val: '₹2.4 Cr', due: 'closes 12 Jan' },
   { org: 'State transport PSU', what: 'Steel flanges, 6 sizes · HS 7307', val: '₹86 L', due: 'closes 19 Jan' },
   { org: 'Defence vehicle depot', what: 'Axle forgings · HS 8708', val: '₹1.1 Cr', due: 'closes 2 Feb' },

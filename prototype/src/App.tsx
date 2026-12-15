@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Settings } from 'lucide-react'
+import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Settings, Blocks } from 'lucide-react'
 import { ADVISORS, AdvisorIcon } from './ui/advisors'
 import { CHATS } from './ui/chats'
 import Chats from './screens/Chats'
 import Profile from './screens/Profile'
+import Library from './screens/Library'
 import { HorizonCtx, HORIZONS, spring, ease, type Horizon } from './ui/kit'
 import Today from './screens/Today'
 import Ask from './screens/Ask'
@@ -17,13 +18,14 @@ import Control from './screens/Control'
 import CommandMenu from './ui/CommandMenu'
 import Auth, { readAuth } from './screens/Auth'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
   { id: 'today', label: 'Home', icon: Sun, key: '1', group: 'member' },
   { id: 'ask', label: 'Ask CII AI', icon: Sparkles, key: '2', group: 'member' },
   { id: 'advisors', label: 'Advisors', icon: LayoutGrid, key: '3', group: 'member' },
+  { id: 'library', label: 'Library', icon: Gem, key: 'l', group: 'member' },
   { id: 'chats', label: 'Recent chats', icon: MessageCircle, key: '8', group: 'member' },
   { id: 'profile', label: 'Profile', icon: Fingerprint, key: '9', group: 'member' },
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
@@ -84,7 +86,7 @@ export default function App() {
           <button className="newchat" onClick={() => go('ask')}><Plus size={18} color="#1a73e8" /> New chat</button>
 
           <div className="nav">
-            {([['today', Home, 'Home'], ['advisors', LayoutGrid, 'Advisors'], ['chats', History, 'Recent chats']] as const).map(([id, I, l]) => (
+            {([['today', Home, 'Home'], ['advisors', LayoutGrid, 'Advisors'], ['library', Blocks, 'Library'], ['chats', History, 'Recent chats']] as const).map(([id, I, l]) => (
               <button key={id} className={'s-item' + (route === id ? ' on' : '')} onClick={() => go(id)}><I size={18} strokeWidth={1.8} /><span className="t">{l}</span></button>
             ))}
           </div>
@@ -156,6 +158,7 @@ export default function App() {
                 {route === 'whatsapp' && <WhatsApp />}
                 {route === 'control' && <Control />}
                 {route === 'chats' && <Chats go={go} />}
+                {route === 'library' && <Library go={go} />}
                 {route === 'profile' && <Profile go={go} />}
               </motion.div>
             </AnimatePresence>

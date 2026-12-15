@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, FileText, ShieldAlert, Play, Check, Bot, Me
 import { NumberRoll, rise, stagger, Since, useHorizon, Magnetic, spring } from '../ui/kit'
 import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
+import { WIDGETS, readBoard, saveBoard, WidgetCard } from '../ui/widgets'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
 import { X, Plus, Settings2, Wallet, Truck, Target, Receipt } from 'lucide-react'
@@ -104,6 +105,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
   const { h } = useHorizon()
   const [approved, setApproved] = useState<string[]>([])
   const [edit, setEdit] = useState(false)
+  const [interview, setInterview] = useState(false)
   const [hidden, setHidden] = useState<string[]>([])
   const hour = 9
   return (
@@ -115,6 +117,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             <div className="meta" style={{ marginBottom: 10 }}>Monday, 14 December · Faridabad · {hour}:12 AM</div>
             <h1 className="h1"><span className="gtext">Good morning, Rakesh.</span><br /><span style={{ color: 'var(--mute)' }}>Three things need you today.</span></h1>
           </div>
+          <button className="btn sm primary" onClick={() => setInterview(true)} style={{ borderRadius: 999, background: 'linear-gradient(90deg,#4285f4,#9b72cb,#d96570)', border: 'none' }}><Mic size={13} /> Interview me to personalise</button>
           <button className={'btn sm ' + (edit ? 'primary' : 'ghost')} onClick={() => setEdit(v => !v)}><Settings2 size={13} /> {edit ? 'Done' : 'Customise'}</button>
           <AnimatePresence>
             {h >= 1 && (
@@ -246,6 +249,8 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           </motion.div>
         </motion.div>
 
+        <Board go={go} edit={edit} />
+
         <BrainCard />
 
         <AnimatePresence>
@@ -260,6 +265,8 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} />}</AnimatePresence>
 
         {/* Ask bar */}
         <motion.div variants={rise} style={{ marginTop: 24 }}>
@@ -298,5 +305,72 @@ function OrbMoment({ go }: { go: (r: Route) => void }) {
         </motion.div>
       </AnimatePresence>
     </div>
+  )
+}
+
+/* the Home board: widgets from onboarding and the Library */
+function Board({ go, edit }: { go: (r: Route) => void; edit: boolean }) {
+  const [board, setBoard] = useState<string[]>(readBoard)
+  const remove = (id: string) => setBoard(b => { const n = b.filter(x => x !== id); saveBoard(n); return n })
+  return (
+    <motion.div variants={rise} style={{ marginTop: 28 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 12 }}>
+        <span className="h2" style={{ fontSize: 22 }}>Your board</span>
+        <span className="meta">Picked during onboarding · {board.length} widgets</span>
+        <button className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={() => go('library')}><Plus size={13} /> Add from Library</button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
+        <AnimatePresence>
+          {board.map(id => WIDGETS.find(w => w.id === id)).filter(Boolean).map(w => <WidgetCard key={w!.id} w={w!} edit={edit} onRemove={() => remove(w!.id)} />)}
+        </AnimatePresence>
+        <motion.button layout whileHover={{ y: -3 }} onClick={() => go('library')} className="card"
+          style={{ padding: 18, minHeight: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, borderStyle: 'dashed', boxShadow: 'none', background: 'transparent' }}>
+          <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--sunk)', display: 'grid', placeItems: 'center' }}><Plus size={18} /></span>
+          <span style={{ fontWeight: 500 }}>Add a widget</span>
+          <span className="muted" style={{ fontSize: 12.5 }}>GST, cash flow, CBAM, shipments and more</span>
+        </motion.button>
+      </div>
+    </motion.div>
+  )
+}
+
+/* "Interview me": CII AI asks a few quick questions and learns */
+const QS = [
+  { q: 'What would make this week a good week for you?', a: ['A new export order', 'Clearing BIS certification', 'Getting paid on time', 'Hiring 2 machinists'] },
+  { q: 'When do you like to hear from me?', a: ['8 AM brief only', 'Only when something is urgent', 'Morning and evening'] },
+  { q: 'How do you like answers?', a: ['Short, with next steps', 'Detailed, with sources', 'Voice note in Hindi'] },
+]
+function Interview({ onClose }: { onClose: () => void }) {
+  const [i, setI] = useState(0)
+  const [ans, setAns] = useState<string[]>([])
+  const done = i >= QS.length
+  const pick = (a: string) => { setAns(x => [...x, a]); setI(n => n + 1) }
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(255,255,255,.75)', backdropFilter: 'blur(10px)', display: 'grid', placeItems: 'center', zIndex: 40 }}>
+      <motion.div initial={{ y: 16, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, opacity: 0 }} transition={spring} onClick={e => e.stopPropagation()}
+        className="card" style={{ width: 560, padding: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
+        <Orb size={110} mood={done ? 'happy' : 'curious'} particles={1100} />
+        <div className="meta">{done ? 'Interview done' : `Question ${i + 1} of ${QS.length} · about a minute`}</div>
+        <AnimatePresence mode="wait">
+          <motion.div key={i} initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center', width: '100%' }}>
+            <div style={{ fontSize: 24, lineHeight: 1.25, fontWeight: 500, letterSpacing: '-0.01em' }}>{done ? 'Thanks, Rakesh. I updated your Home.' : QS[i].q}</div>
+            {done ? (
+              <>
+                <div className="muted" style={{ fontSize: 14 }}>{ans.join(' · ')}</div>
+                <div style={{ display: 'flex', gap: 8 }}><span className="chip green"><Check size={12} /> 3 new signals in your brain</span><span className="chip">Brief moved to 8 AM</span></div>
+                <button className="btn primary" onClick={onClose}>See my Home</button>
+              </>
+            ) : (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                {QS[i].a.map(a => <button key={a} className="chip line" style={{ height: 38, padding: '0 16px', fontSize: 14 }} onClick={() => pick(a)}>{a}</button>)}
+                <button className="chip line" style={{ height: 38, padding: '0 16px', fontSize: 14 }}><Mic size={13} /> Say it</button>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
   )
 }
