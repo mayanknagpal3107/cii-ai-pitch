@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, ArrowLeft, Check, Mail, Pencil, CircleDashed, UserX, RotateCcw, SearchX, Phone, ShieldCheck, Lock, Globe, Building2, BadgeCheck, Loader2, Sparkles, MessageSquareText } from 'lucide-react'
 import { ease, spring } from '../ui/kit'
+import FlowBar from '../ui/FlowBar'
+import Orb from '../ui/Orb'
 import type { Route } from '../App'
 
 /* Pitch prototype: OAuth, OTP and enrichment are simulated with a fictional member.
@@ -398,17 +400,15 @@ function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mod
     { t: 'Your place in CII', s: mode === 'login' ? 'Matched to MyCII membership' : 'Checked against MyCII', icon: <Sparkles size={14} /> },
   ]
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', padding: '28px 40px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Brand />
-        <button className="meta" onClick={onBack} style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><ArrowLeft size={13} /> Use another account</button>
-      </div>
-      <div className="enrich-grid">
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <FlowBar step={0} right={<button className="btn ghost sm" onClick={onBack}><ArrowLeft size={13} /> Use another account</button>} />
+      <div className="enrich-grid" style={{ padding: '32px 40px' }}>
         {/* left: the pipeline */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
           <div>
-            <div className="meta" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><span className="dot live" /> {step < 4 ? 'Setting up your account' : 'Done'}</div>
-            <h1 className="h1" style={{ fontSize: 36, marginTop: 10 }}>{step < 4 ? <>Getting to know you, Rakesh</> : <>Is this you?</>}</h1>
+            <Orb size={64} mood={step < 4 ? 'thinking' : 'listening'} particles={700} />
+            <div className="meta" style={{ marginTop: 14 }}>{step < 4 ? 'CII AI is setting up your account' : 'Done'}</div>
+            <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 38, letterSpacing: '-0.02em', lineHeight: 1.1, margin: '8px 0 0' }}>{step < 4 ? <>Getting to know you, Rakesh</> : <>Is this you?</>}</h1>
             <p className="sub">{step < 4 ? 'Pulling what is already public, so you never fill a form.' : 'Tick what is right, edit what is not. Nothing is saved until you continue.'}</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>

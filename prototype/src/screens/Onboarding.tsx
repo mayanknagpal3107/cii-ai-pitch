@@ -7,6 +7,7 @@ import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
 import KnowledgeGraph from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood } from '../ui/Orb'
+import FlowBar from '../ui/FlowBar'
 import { readAuth, type AuthSession } from './Auth'
 
 type Node = { id: string; label: string; group: 'Company' | 'Products' | 'Markets' | 'Challenges' | 'Goals' | 'Interests' | 'Working style' }
@@ -171,13 +172,11 @@ function Chip({ on, children, onClick }: { on?: boolean; children: React.ReactNo
 
 export default function Onboarding({ go }: { go: (r: Route) => void }) {
   KNOWN = withAuth(readAuth())
-  const mode = readAuth()?.mode === 'signup' ? 'new' : 'existing'
-  return <Flow go={go} mode={mode} />
+  return <Flow go={go} />
 }
 
-function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }) {
+function Flow({ go }: { go: (r: Route) => void }) {
   const [view, setView] = useState<'chat' | 'form'>(location.hash.includes('form') ? 'form' : 'chat')
-  const isNew = mode === 'new'
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [queue, setQueue] = useState<Msg[]>([])
   const [streaming, setStreaming] = useState<number | null>(null)
@@ -408,30 +407,27 @@ function Flow({ go, mode }: { go: (r: Route) => void; mode: 'existing' | 'new' }
     <div style={{ position: 'relative', height: '100%', minHeight: 640, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       {/* left: the conversation */}
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100vh' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 28px', borderBottom: '1px solid var(--line-2)' }}>
-          <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }}><Orb size={36} mood={mood} particles={520} /></motion.div>
-          <div>
-            <div style={{ fontWeight: 600 }}>CII AI</div>
-            <div className="meta"><TextSwap text={streaming !== null ? 'speaking…' : busy ? 'thinking…' : view === 'form' ? 'Form · edit anything · about 1 min' : isNew ? 'Setting up your profile · about 2 min' : 'Getting to know you · about 2 min'} /></div>
-          </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center' }}>
+        <FlowBar step={2}
+          left={<span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 6, paddingLeft: 14, borderLeft: '1px solid var(--line)' }}>
+            <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }}><Orb size={28} mood={mood} particles={420} /></motion.div>
+            <span className="meta"><TextSwap text={streaming !== null ? 'speaking…' : busy ? 'thinking…' : view === 'form' ? 'form · about 1 min' : 'about 2 min'} /></span>
+          </span>}
+          right={<>
             <motion.button onClick={() => setBrainOpen(true)} whileHover={{ y: -1 }} title="See everything CII AI knows about you"
               style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px 0 4px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--panel)', marginRight: 6 }}>
-              <span style={{ width: 72, height: 30, display: 'block' }}><KnowledgeGraph nodes={nodes} width={168} height={70} nodeScale={1.3} labels="none" thinking={busy} newest={nodes[nodes.length - 1]?.id} /></span>
-              <span style={{ fontSize: 12, fontWeight: 500 }}><TextSwap text={nodes.length ? `${nodes.length} things learned` : 'Your CII brain'} /></span>
-              <span className="meta" style={{ fontSize: 11 }}><TextSwap text={strength + '%'} /></span>
+              <span style={{ width: 56, height: 30, display: 'block' }}><KnowledgeGraph nodes={nodes} width={120} height={64} nodeScale={1.1} labels="none" thinking={busy} newest={nodes[nodes.length - 1]?.id} /></span>
+              <span style={{ fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}><TextSwap text={`${strength}%`} /></span>
             </motion.button>
             <div role="tablist" aria-label="How to share your details" style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 10, padding: 3 }}>
               {(['chat', 'form'] as const).map(m => (
-                <button key={m} role="tab" aria-selected={view === m} onClick={() => setView(m)} style={{ position: 'relative', height: 26, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 12.5, fontWeight: 500, color: view === m ? 'var(--ink)' : 'var(--mute)', cursor: 'pointer' }}>
+                <button key={m} role="tab" aria-selected={view === m} onClick={() => setView(m)} style={{ position: 'relative', height: 26, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 12.5, fontWeight: 500, whiteSpace: 'nowrap', color: view === m ? 'var(--ink)' : 'var(--mute)', cursor: 'pointer' }}>
                   {view === m && <motion.span layoutId="ob-view" transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 8, boxShadow: 'var(--shadow)' }} />}
                   <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6 }}>{m === 'chat' ? <><Sparkles size={13} /> AI guided</> : <><ListChecks size={13} /> Form</>}</span>
                 </button>
               ))}
             </div>
-            <button className="btn ghost sm" onClick={() => go('today')}>Skip for now</button>
-          </div>
-        </div>
+            <button className="btn ghost sm" style={{ whiteSpace: 'nowrap' }} onClick={() => go('today')}>Skip</button>
+          </>} />
 
         {view === 'form' ? (
           <FormView picked={picked} setPicked={setPicked} onSeen={() => setConfirmed(KNOWN.map(k => k.k))} onFinish={() => setMap(true)} />
@@ -621,10 +617,8 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
   const words = TAG.split(' ')
   return (
     <div style={{ height: '100%', overflowY: 'auto', background: 'var(--bg)' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '18px 28px' }}>
-        <button className="btn ghost sm" onClick={onSkip}>Skip for now</button>
-      </div>
-      <div style={{ maxWidth: 980, margin: '0 auto', padding: '0 28px 64px', textAlign: 'center' }}>
+      <FlowBar step={1} right={<button className="btn ghost sm" onClick={onSkip}>Skip for now</button>} />
+      <div style={{ maxWidth: 980, margin: '0 auto', padding: '40px 28px 64px', textAlign: 'center' }}>
         <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }} style={{ width: 132, margin: '0 auto' }}>
           <Orb mood={phase === 0 ? 'responding' : phase < 3 ? 'listening' : 'idle'} particles={1600} label="CII AI" />
         </motion.div>
@@ -667,7 +661,7 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 48 }}>
               <div className="meta" style={{ letterSpacing: '0.14em', fontSize: 10.5, marginBottom: 14 }}>WHAT I DO FOR YOU</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
-                {CAN.map((c, i) => (
+                {CAN.slice(0, 3).map((c, i) => (
                   <motion.div key={c.t} initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * 0.07, duration: 0.5, ease }}
                     className="card" style={{ position: 'relative', padding: '22px 18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, boxShadow: 'none' }}>
                     <span className="meta" style={{ position: 'absolute', left: 12, top: 10, fontSize: 10 }}>{String(i + 1).padStart(2, '0')}</span>
