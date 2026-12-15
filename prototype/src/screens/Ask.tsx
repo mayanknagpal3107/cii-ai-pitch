@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, Mic, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, Keyboard } from 'lucide-react'
+import { ArrowUp, ArrowDown, Mic, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, ChevronRight, Volume2, RotateCcw, Pencil, Square, AudioLines } from 'lucide-react'
 import Orb, { type OrbMood } from '../ui/Orb'
 import { ABOUT, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
-import { ease, spring, TextSwap, Typewriter, NumberRoll } from '../ui/kit'
+import { ease, spring, TextSwap, NumberRoll } from '../ui/kit'
 import type { Route } from '../App'
 import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
 
@@ -219,48 +219,257 @@ const ASK_VOICE: VoiceLine[] = [
 ]
 
 /* ---------- screen ---------- */
+/* ---------- chat engine ---------- */
+type Part = { t: 'p' | 'h' | 'li'; s: string } | { t: 'block'; id: 'tariff' | 'cbam' | 'report' | 'slides' | 'people' | 'hindi' }
+type Answer = { steps: string[]; src: number[]; parts: Part[]; follow?: string[] }
+type Msg = { id: number; role: 'user' | 'ai'; text?: string; files?: string[]; ans?: Answer; status?: 'thinking' | 'streaming' | 'done' | 'stopped'; shown?: number; step?: number; ms?: number; fb?: 'up' | 'down'; ver?: number; vers?: number }
+
+const BLOCKS = { tariff: TariffBlock, cbam: CbamBlock, report: ReportBlock, slides: SlidesBlock, people: PeopleBlock, hindi: HindiBlock }
+const BLOCK_COST = 60
+const ANSWERS: Record<string, Answer> = {
+  main: { steps: STEPS, src: [1, 2, 3, 4, 5], parts: [
+    { t: 'p', s: '**Short answer: you pay 27.5% in the US, not 50%, and only your forgings need CBAM work.**' },
+    { t: 'p', s: "Your auto parts are covered by the Section 232 duty [1], and goods under 232 don't get the reciprocal tariff on top [2]. In the EU, chapter 87 auto parts are outside CBAM, but your 7326 forgings are in scope [3]." },
+    { t: 'h', s: 'US tariffs on your shipments' }, { t: 'block', id: 'tariff' },
+    { t: 'h', s: 'CBAM: what applies to you' },
+    { t: 'p', s: 'German buyers are already asking for plant-level data [4], so start tracking emissions now [5].' }, { t: 'block', id: 'cbam' },
+    { t: 'h', s: 'This week' },
+    { t: 'li', s: 'Tell Bremen Autoteile that only your **7326 forgings** are in CBAM scope.' },
+    { t: 'li', s: 'Start plant-level emissions tracking. It takes **6 to 8 weeks**.' },
+    { t: 'li', s: 'Keep quoting US buyers at **27.5%** effective duty.' },
+  ], follow: ['report', 'slides', 'people', 'hindi'] },
+  report: { steps: ['Pulling your CBAM facts', 'Drafting in English and German', 'Formatting one page'], src: [3, 5], parts: [{ t: 'p', s: 'Here is a one-page brief you can send to **Bremen Autoteile GmbH**. It covers scope, method and timeline [3][5].' }, { t: 'block', id: 'report' }], follow: ['slides', 'people'] },
+  slides: { steps: ['Picking the 3 decisions for your board', 'Building slides'], src: [1, 3], parts: [{ t: 'p', s: 'Three slides for your board: the tariff picture, CBAM exposure, and the ask.' }, { t: 'block', id: 'slides' }], follow: ['report', 'hindi'] },
+  people: { steps: ['Searching the CII network', 'Checking who verifies emissions'], src: [5], parts: [{ t: 'p', s: 'These members and CII centres can verify plant-level emissions. I can draft an intro to any of them.' }, { t: 'block', id: 'people' }], follow: ['report'] },
+  hindi: { steps: ['Translating to Hindi'], src: [1, 2], parts: [{ t: 'p', s: 'हिंदी में सारांश:' }, { t: 'block', id: 'hindi' }], follow: ['report'] },
+}
+const FOLLOW_Q: Record<string, string> = Object.fromEntries(FOLLOWUPS.map(f => [f.id, f.t]))
+const generic = (q: string, who: AdvisorId): Answer => {
+  const a = advisor(who)
+  return { steps: ['Reading your question', 'Checking your profile: forgings, HS 7307 and 7326, Faridabad', 'Searching CII sources'], src: [2, 5], parts: [
+    { t: 'p', s: `Here is what I found for **"${q.length > 70 ? q.slice(0, 70) + '…' : q}"**, based on your profile [2].` },
+    { t: 'li', s: who === 'niti' ? 'Two schemes fit you today: **PLI for auto components** (partly) and **Haryana MSME capital subsidy**.' : who === 'setu' ? '**3 members** in NCR match: two buyers and one forging-simulation specialist.' : 'The most relevant CII material is the **CBAM MRV Toolkit** and last month\'s policy note.' },
+    { t: 'li', s: 'Your biggest lever this quarter is **BIS certification** for flanges, before 1 March 2027.' },
+    { t: 'li', s: `I can turn this into a plan with dates${who !== 'cii' ? ', as your ' + a.name + ' advisor' : ''}.` },
+  ], follow: ['report', 'people'] }
+}
+const plen = (p: Part) => (p.t === 'block' ? BLOCK_COST : p.s.length + 1)
+const total = (a: Answer) => a.parts.reduce((n, p) => n + plen(p), 0)
+
+function Rich({ s }: { s: string }) {
+  const out: React.ReactNode[] = []
+  s.split(/(\*\*[^*]+\*\*|\[\d\])/g).forEach((x, i) => {
+    if (/^\*\*/.test(x)) out.push(<b key={i} style={{ fontWeight: 600 }}>{x.slice(2, -2)}</b>)
+    else if (/^\[\d\]$/.test(x)) out.push(<Cite key={i} n={+x[1]} />)
+    else out.push(x)
+  })
+  return <>{out}</>
+}
+function partial(s: string, n: number) {
+  // don't cut inside **bold** or a [n] citation while streaming
+  let t = s.slice(0, n)
+  const opens = (t.match(/\*\*/g) || []).length
+  if (opens % 2) t += '**'
+  return t.replace(/\[\d?$/, '')
+}
+
+function AiMessage({ m, last, onStop, onContinue, onRegen, onFollow, onFb, who }: { m: Msg; last: boolean; onStop: () => void; onContinue: () => void; onRegen: () => void; onFollow: (id: string) => void; onFb: (v: 'up' | 'down') => void; who: AdvisorId }) {
+  const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [reading, setReading] = useState(false)
+  const [fbOpen, setFbOpen] = useState(false)
+  const [fbSent, setFbSent] = useState(false)
+  const a = m.ans!
+  let budget = m.shown ?? 0
+  const streaming = m.status === 'streaming'
+  const mood: OrbMood = m.status === 'thinking' ? 'thinking' : streaming ? 'responding' : m.fb === 'up' ? 'happy' : 'idle'
+  return (
+    <div className="msg-ai" style={{ display: 'flex', gap: 14 }}>
+      <span style={{ position: 'relative', width: 34, height: 34, flex: 'none', marginTop: 2 }}>
+        <Orb size={34} mood={mood} particles={520} />
+        {who !== 'cii' && <span style={{ position: 'absolute', right: -5, bottom: -5 }}><AdvisorIcon id={who} size={16} /></span>}
+      </span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {/* thinking line / collapsed reasoning */}
+        {m.status === 'thinking' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 6 }}>
+            <span className="shimmer" style={{ fontWeight: 500, fontSize: 14.5 }}><TextSwap text={a.steps[Math.min(m.step ?? 0, a.steps.length - 1)] + '…'} /></span>
+            {[92, 78, 60].map((w, i) => <div key={i} className="sk" style={{ height: 12, borderRadius: 6, width: w + '%', animationDelay: i * 0.15 + 's' }} />)}
+          </div>
+        ) : (
+          <button onClick={() => setOpen(o => !o)} className="muted" style={{ alignSelf: 'flex-start', fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, paddingTop: 8 }}>
+            <ChevronRight size={13} style={{ transform: open ? 'rotate(90deg)' : 'none', transition: 'transform .2s' }} /> Thought for {((m.ms ?? 3200) / 1000).toFixed(1)}s · {a.src.length} sources
+          </button>
+        )}
+        <AnimatePresence>{open && m.status !== 'thinking' && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden', borderLeft: '2px solid var(--line)', paddingLeft: 12 }}>
+            {a.steps.map(s => <div key={s} className="muted" style={{ fontSize: 13, padding: '3px 0', display: 'flex', gap: 6, alignItems: 'center' }}><Check size={12} /> {s}</div>)}
+          </motion.div>
+        )}</AnimatePresence>
+        {m.status !== 'thinking' && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {a.src.map((n, i) => { const S = SOURCES[n - 1]; return (
+              <motion.span key={n} className="chip line" initial={{ opacity: 0, scale: 0.7, y: 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ ...spring, delay: i * 0.06 }} style={{ height: 26 }}>
+                <span className="meta" style={{ fontSize: 10 }}>{n}</span><S.icon size={12} />{S.label}
+              </motion.span>
+            ) })}
+          </div>
+        )}
+        {/* streamed body */}
+        {m.status !== 'thinking' && (
+          <div className="md" style={{ fontSize: 15.5, lineHeight: 1.65 }}>
+            {a.parts.map((p, i) => {
+              if (budget <= 0) return null
+              const cost = plen(p); const n = Math.min(budget, cost); budget -= cost
+              const cur = budget < 0 && streaming
+              if (p.t === 'block') { const B = BLOCKS[p.id]; return n >= cost ? <div key={i} style={{ margin: '12px 0' }}><B /></div> : <div key={i} className="sk" style={{ height: 120, borderRadius: 16, margin: '12px 0' }} /> }
+              const txt = partial(p.s, n)
+              const caret = cur ? <span className="caret" /> : null
+              if (p.t === 'h') return <h3 key={i} className="h3" style={{ fontSize: 17, margin: '18px 0 6px' }}>{txt}{caret}</h3>
+              if (p.t === 'li') return <div key={i} style={{ display: 'flex', gap: 10, margin: '4px 0' }}><span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--ink)', marginTop: 11, flex: 'none' }} /><span><Rich s={txt} />{caret}</span></div>
+              return <p key={i} style={{ margin: '0 0 10px' }}><Rich s={txt} />{caret}</p>
+            })}
+          </div>
+        )}
+        {m.status === 'stopped' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="muted" style={{ fontSize: 13 }}>You stopped this response.</span><button className="btn ghost sm" onClick={onContinue}>Continue</button></div>
+        )}
+        {/* actions */}
+        {(m.status === 'done' || m.status === 'stopped') && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="msg-actions" style={{ display: 'flex', alignItems: 'center', gap: 2, position: 'relative' }}>
+            <button className="act" title="Copy" onClick={() => { setCopied(true); setTimeout(() => setCopied(false), 1400) }}>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
+            <button className={'act' + (m.fb === 'up' ? ' on' : '')} title="Good response" onClick={() => onFb('up')}><ThumbsUp size={15} fill={m.fb === 'up' ? 'currentColor' : 'none'} /></button>
+            <button className={'act' + (m.fb === 'down' ? ' on' : '')} title="Bad response" onClick={() => { onFb('down'); setFbOpen(true) }}><ThumbsDown size={15} fill={m.fb === 'down' ? 'currentColor' : 'none'} /></button>
+            <button className={'act' + (reading ? ' on' : '')} title="Read aloud" onClick={() => setReading(r => !r)}>{reading ? <span className="eq"><i /><i /><i /></span> : <Volume2 size={15} />}</button>
+            <button className="act" title="Regenerate" onClick={onRegen}><RotateCcw size={15} /></button>
+            <button className="act" title="Send to WhatsApp"><MessageCircle size={15} /></button>
+            {(m.vers ?? 1) > 1 && <span className="meta" style={{ fontSize: 11, marginLeft: 6 }}>‹ {m.ver}/{m.vers} ›</span>}
+            <AnimatePresence>{fbOpen && (
+              <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card" style={{ position: 'absolute', top: 36, left: 0, width: 380, padding: 14, zIndex: 10, boxShadow: 'var(--shadow-lg)' }}>
+                {fbSent ? <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><Check size={15} color="var(--green)" /> Thanks. CII's content team reviews this feedback.</div> : <>
+                  <div style={{ fontWeight: 500, marginBottom: 8 }}>What went wrong?</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>{['Not accurate', 'Out of date', 'Not relevant to me', 'Too long', 'Missing sources', 'Other'].map(r => <button key={r} className="chip line fbr" style={{ height: 30 }} onClick={e => (e.currentTarget.classList.toggle('on'))}>{r}</button>)}</div>
+                  <textarea rows={2} placeholder="Tell us more (optional)" className="bb-in" style={{ fontSize: 13 }} />
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}><button className="btn ghost sm" onClick={() => setFbOpen(false)}>Cancel</button><button className="btn primary sm" onClick={() => { setFbSent(true); setTimeout(() => setFbOpen(false), 1600) }}>Submit</button></div>
+                </>}
+              </motion.div>
+            )}</AnimatePresence>
+          </motion.div>
+        )}
+        {last && m.status === 'done' && a.follow && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
+            {a.follow.map((id, i) => { const f = FOLLOWUPS.find(x => x.id === id)!; return (
+              <motion.button key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.06 }} whileHover={{ y: -2 }} onClick={() => onFollow(id)} className="chip line" style={{ height: 34, padding: '0 12px', fontSize: 13 }}>
+                <f.icon size={13} /> {f.t}
+              </motion.button>
+            ) })}
+          </div>
+        )}
+        {streaming && <span style={{ display: 'none' }} onClick={onStop} />}
+      </div>
+    </div>
+  )
+}
+
+function UserMessage({ m, onEdit }: { m: Msg; onEdit: (t: string) => void }) {
+  const [ed, setEd] = useState(false)
+  const [v, setV] = useState(m.text || '')
+  return (
+    <motion.div initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring} className="msg-user" style={{ alignSelf: 'flex-end', maxWidth: '78%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+      {m.files && <div style={{ display: 'flex', gap: 6 }}>{m.files.map(f => <span key={f} className="chip line" style={{ height: 30 }}><FileText size={13} /> {f}</span>)}</div>}
+      {ed ? (
+        <div className="card" style={{ padding: 10, width: 520, maxWidth: '100%', boxShadow: 'none' }}>
+          <textarea value={v} onChange={e => setV(e.target.value)} rows={3} className="bb-in" />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}><button className="btn ghost sm" onClick={() => setEd(false)}>Cancel</button><button className="btn primary sm" onClick={() => { setEd(false); onEdit(v) }}>Send</button></div>
+        </div>
+      ) : (
+        <div style={{ background: 'var(--sunk)', padding: '10px 16px', borderRadius: '20px 20px 6px 20px', fontSize: 15, lineHeight: 1.5 }}>{m.text}</div>
+      )}
+      {!ed && <div className="msg-actions hover-only" style={{ display: 'flex', gap: 2 }}>
+        <button className="act" title="Copy"><Copy size={14} /></button>
+        <button className="act" title="Edit" onClick={() => setEd(true)}><Pencil size={14} /></button>
+      </div>}
+    </motion.div>
+  )
+}
+
+let mid = 0
 export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?: AdvisorId }) {
   const [mode, setMode] = useState<'text' | 'voice'>(() => (sessionStorage.getItem('cii-voice') ? (sessionStorage.removeItem('cii-voice'), 'voice') : 'text'))
   const att = useAttachments()
-  const [phase, setPhase] = useState<'idle' | 'thinking' | 'answer'>('idle')
-  const [step, setStep] = useState(0)
-  const [srcN, setSrcN] = useState(0)
-  const [typed, setTyped] = useState(false)
-  const [extra, setExtra] = useState<string[]>([])
-  const [gen, setGen] = useState<string | null>(null)
-  const [glad, setGlad] = useState(false)
-  useEffect(() => { if (phase !== 'answer') return; setGlad(true); const t = setTimeout(() => setGlad(false), 2600); return () => clearTimeout(t) }, [phase])
-  const orbMood: OrbMood = phase === 'thinking' ? 'thinking' : gen ? 'responding' : glad ? 'happy' : 'idle'
-  const endRef = useRef<HTMLDivElement>(null)
-
-  const run = () => {
-    if (phase !== 'idle') return
-    setPhase('thinking'); setStep(0); setSrcN(0)
-    STEPS.forEach((_, i) => setTimeout(() => setStep(i), i * 850))
-    SOURCES.forEach((_, i) => setTimeout(() => setSrcN(i + 1), 1500 + i * 280))
-    setTimeout(() => setPhase('answer'), STEPS.length * 850 + 200)
-  }
-  const follow = (id: string) => {
-    if (extra.includes(id) || gen) return
-    setGen(id)
-    setTimeout(() => { setExtra(e => [...e, id]); setGen(null) }, 1400)
-  }
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [phase, typed, step, extra, gen])
-
   const a = advisor(who)
-  const genLabel: Record<string, string> = { report: 'Drafting a report…', slides: 'Building slides…', people: 'Searching the CII network…', hindi: 'Translating…' }
+  const [msgs, setMsgs] = useState<Msg[]>([])
+  const [draft, setDraft] = useState('')
+  const [dictating, setDictating] = useState(false)
+  const timers = useRef<number[]>([])
+  const scroller = useRef<HTMLDivElement>(null)
+  const [atBottom, setAtBottom] = useState(true)
+  const ta = useRef<HTMLTextAreaElement>(null)
+  const busy = msgs.some(m => m.status === 'thinking' || m.status === 'streaming')
+
+  useEffect(() => { dispatchEvent(new CustomEvent('cii-chat', { detail: { who, busy } })) }, [busy, who])
+  useEffect(() => () => { timers.current.forEach(clearTimeout); dispatchEvent(new CustomEvent('cii-chat', { detail: { who, busy: false } })) }, [who])
+  const endRef = useRef<HTMLDivElement>(null)
+  const pane = () => scroller.current?.closest('.view') as HTMLElement | null
+  const stick = useRef(true)
+  useEffect(() => {
+    const el = pane(); if (!el) return
+    const near = () => el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    const onScroll = () => { if (near()) stick.current = true; setAtBottom(stick.current || near()) }
+    const onWheel = (e: WheelEvent) => { if (e.deltaY < 0) { stick.current = false; setAtBottom(false) } }
+    el.addEventListener('scroll', onScroll); el.addEventListener('wheel', onWheel)
+    return () => { el.removeEventListener('scroll', onScroll); el.removeEventListener('wheel', onWheel) }
+  }, [])
+  useEffect(() => { if (stick.current && msgs.length) { const el = pane(); if (el) el.scrollTop = el.scrollHeight } }, [msgs])
+  useEffect(() => { const el = ta.current; if (el) { el.style.height = 'auto'; el.style.height = Math.min(200, el.scrollHeight) + 'px' } }, [draft])
+
+  const patch = (id: number, f: (m: Msg) => Partial<Msg>) => setMsgs(ms => ms.map(m => (m.id === id ? { ...m, ...f(m) } : m)))
+  const stream = (id: number, ans: Answer, from = 0) => {
+    const T = total(ans)
+    const tick = (n: number) => {
+      const t = window.setTimeout(() => {
+        const nn = Math.min(T, n + 3 + Math.floor(Math.random() * 5))
+        patch(id, () => ({ shown: nn, status: nn >= T ? 'done' : 'streaming' }))
+        if (nn < T) tick(nn)
+      }, 22)
+      timers.current.push(t)
+    }
+    patch(id, () => ({ status: 'streaming', shown: from }))
+    tick(from)
+  }
+  const respond = (ans: Answer, ver = 1, vers = 1) => {
+    const id = ++mid
+    setMsgs(ms => [...ms, { id, role: 'ai', ans, status: 'thinking', step: 0, shown: 0, ms: 2400 + ans.steps.length * 450, ver, vers }])
+    ans.steps.forEach((_, i) => timers.current.push(window.setTimeout(() => patch(id, () => ({ step: i })), i * 650)))
+    timers.current.push(window.setTimeout(() => stream(id, ans), ans.steps.length * 650 + 350))
+  }
+  const send = (text: string, ans?: Answer) => {
+    const t = text.trim()
+    if ((!t && !att.items.length) || busy) return
+    setMsgs(ms => [...ms, { id: ++mid, role: 'user', text: t || 'Please read this', files: att.items.map(x => x.name) }])
+    att.clear(); setDraft(''); stick.current = true; setAtBottom(true)
+    respond(ans || (t === Q || /tariff|cbam/i.test(t) ? ANSWERS.main : generic(t, who)))
+  }
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setMsgs(ms => ms.map(m => (m.status === 'thinking' || m.status === 'streaming' ? { ...m, status: 'stopped', shown: m.shown || 0 } : m))) }
+  const dictate = () => {
+    if (dictating) return
+    setDictating(true)
+    const text = who === 'niti' ? 'Which schemes am I eligible for as a forging unit in Haryana?' : Q
+    let n = 0
+    const id = window.setInterval(() => { n += 2; setDraft(text.slice(0, n)); if (n >= text.length) { clearInterval(id); setDictating(false) } }, 35)
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 56px)' }}>
-      <div style={{ borderBottom: '1px solid var(--line-2)', padding: '10px 28px', display: 'flex', gap: 12, alignItems: 'center' }}>
-        <AdvisorIcon id={who} size={30} live={phase === 'thinking'} />
-        <div style={{ lineHeight: 1.25 }}><div style={{ fontWeight: 500 }}>{a.name}</div><div className="muted" style={{ fontSize: 12 }}>{a.role} · one continuous chat</div></div>
+      <div style={{ borderBottom: '1px solid var(--line-2)', padding: '10px 28px', display: 'flex', gap: 12, alignItems: 'center', position: 'sticky', top: 0, background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(8px)', zIndex: 5 }}>
+        <AdvisorIcon id={who} size={30} live={busy} />
+        <div style={{ lineHeight: 1.25 }}><div style={{ fontWeight: 500 }}>{msgs.length ? (msgs[0].text || '').slice(0, 60) : a.name}</div><div className="muted" style={{ fontSize: 12 }}>{a.name} · {busy ? <span className="shimmer">working…</span> : 'one continuous chat'}</div></div>
         <span style={{ flex: 1 }} />
         <button className="btn ghost sm" onClick={() => go('advisors')}>Other bots</button>
       </div>
 
-      <div style={{ flex: 1, maxWidth: 860, width: '100%', margin: '0 auto', padding: '28px 28px 24px' }}>
-        {phase === 'idle' && (
+      <div ref={scroller} style={{ flex: 1, maxWidth: 820, width: '100%', margin: '0 auto', padding: '28px 28px 24px' }}>
+        {msgs.length === 0 && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ padding: '28px 0 20px' }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>{who === 'cii' ? <Orb size={120} mood="curious" particles={1200} label="CII AI" /> : <AdvisorIcon id={who} size={88} />}</div>
@@ -278,116 +487,65 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
               <div style={{ marginTop: 22 }}>
                 <div className="meta" style={{ textAlign: 'center', marginBottom: 10 }}>Earlier in this chat · {ABOUT[who].last!.when}</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, opacity: 0.75 }}>
-                  <div style={{ alignSelf: 'flex-end', background: 'var(--sunk)', padding: '8px 12px', borderRadius: '14px 14px 4px 14px', fontSize: 14 }}>{ABOUT[who].last!.me}</div>
+                  <div style={{ alignSelf: 'flex-end', background: 'var(--sunk)', padding: '8px 14px', borderRadius: '18px 18px 6px 18px', fontSize: 14 }}>{ABOUT[who].last!.me}</div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}><AdvisorIcon id={who} size={22} /> {ABOUT[who].last!.ai}</div>
                 </div>
               </div>
             )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', marginTop: 24 }}>
               <div className="meta">Try asking</div>
-              {(who === 'cii' ? [Q, ...ABOUT.cii.starters.slice(1)] : ABOUT[who].starters).map((s, i) => (
-                <motion.button key={s} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.08 }} whileHover={{ x: 3 }}
-                  className="chip line" style={{ height: 'auto', minHeight: 34, padding: '6px 14px', fontSize: 13, whiteSpace: 'normal', textAlign: 'left' }} onClick={who === 'setu' ? () => go('connect') : run}>
-                  <CornerDownRight size={12} /> {s}
+              {(who === 'cii' ? [Q, ...ABOUT.cii.starters.slice(1)] : ABOUT[who].starters).map((q, i) => (
+                <motion.button key={q} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.08 }} whileHover={{ x: 3 }}
+                  className="chip line" style={{ height: 'auto', minHeight: 34, padding: '6px 14px', fontSize: 13, whiteSpace: 'normal', textAlign: 'left' }} onClick={() => send(q)}>
+                  <CornerDownRight size={12} /> {q}
                 </motion.button>
               ))}
             </div>
           </motion.div>
         )}
 
-        {phase !== 'idle' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{ alignSelf: 'flex-end', background: 'var(--sunk)', padding: '10px 14px', borderRadius: '16px 16px 4px 16px', maxWidth: '80%' }}>{Q}</motion.div>
-
-            <div style={{ display: 'flex', gap: 12 }}>
-              <span style={{ position: 'relative', width: 36, height: 36, flex: 'none' }}><Orb size={36} mood={orbMood} particles={520} />{who !== 'cii' && <span style={{ position: 'absolute', right: -4, bottom: -4 }}><AdvisorIcon id={who} size={16} ring={false} /></span>}</span>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 32 }}>
-                  {phase === 'thinking'
-                    ? <span className="shimmer" style={{ fontWeight: 500 }}><TextSwap text={STEPS[step] + '…'} /></span>
-                    : <span className="muted" style={{ fontSize: 13 }}><Check size={13} style={{ verticalAlign: -2 }} /> Thought for 4.2 s · {SOURCES.length} sources, 3 from CII · grounded in your profile</span>}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {SOURCES.slice(0, srcN).map((s, i) => (
-                    <motion.span key={s.label} className="chip line" initial={{ opacity: 0, scale: 0.6, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={spring} style={{ height: 26 }}>
-                      <span className="meta" style={{ fontSize: 10 }}>{i + 1}</span><s.icon size={12} />{s.label}
-                    </motion.span>
-                  ))}
-                </div>
-
-                {phase === 'answer' && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 4 }}>
-                    <div style={{ fontSize: 15.5, lineHeight: 1.65 }}>
-                      <b style={{ fontWeight: 600 }}>
-                        <Typewriter text="Short answer: you pay 27.5% in the US, not 50%, and only your forgings need CBAM work." onDone={() => setTyped(true)} />
-                      </b>
-                      {typed && (
-                        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                          {' '}Your auto parts are covered by the Section 232 duty<Cite n={1} />, and goods under 232 don't get the reciprocal tariff on top<Cite n={2} />. In the EU, chapter 87 auto parts are outside CBAM, but your 7326 forgings are in scope<Cite n={3} />. German buyers are already asking for plant-level data<Cite n={4} />, so start tracking emissions now<Cite n={5} />.
-                        </motion.span>
-                      )}
-                    </div>
-
-                    {typed && <TariffBlock />}
-                    {typed && <CbamBlock />}
-
-                    {extra.map(id => (
-                      <div key={id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div style={{ alignSelf: 'flex-end', background: 'var(--sunk)', padding: '8px 12px', borderRadius: '14px 14px 4px 14px', fontSize: 14 }}>{FOLLOWUPS.find(f => f.id === id)!.t}</div>
-                        {id === 'report' && <ReportBlock />}
-                        {id === 'slides' && <SlidesBlock />}
-                        {id === 'people' && <PeopleBlock />}
-                        {id === 'hindi' && <HindiBlock />}
-                      </div>
-                    ))}
-                    {gen && <div className="card beam on" style={{ padding: 16, display: 'flex', gap: 10, alignItems: 'center' }}><span className="shimmer" style={{ fontWeight: 500 }}>{genLabel[gen]}</span></div>}
-
-                    {typed && (
-                      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                          {[Copy, ThumbsUp, ThumbsDown].map((I, k) => <button key={k} className="btn sm" style={{ width: 30, padding: 0, color: 'var(--mute)' }}><I size={14} /></button>)}
-                          <button className="btn ghost sm" style={{ marginLeft: 8 }}><MessageCircle size={13} /> Send to WhatsApp</button>
-                          <span className="meta" style={{ marginLeft: 'auto' }}>Rates as modelled for this prototype</span>
-                        </div>
-                        <div className="meta" style={{ marginTop: 6 }}>Ask next</div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                          {FOLLOWUPS.filter(f => !extra.includes(f.id)).map((f, i) => (
-                            <motion.button key={f.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} whileHover={{ y: -2 }}
-                              onClick={() => follow(f.id)} className="chip line" style={{ height: 34, padding: '0 12px', fontSize: 13 }}>
-                              <f.icon size={13} /> {f.t}
-                            </motion.button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-            </div>
-            <div ref={endRef} />
-          </div>
-        )}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+          {msgs.map((m, i) => m.role === 'user'
+            ? <UserMessage key={m.id} m={m} onEdit={t => { if (!busy) { setMsgs(ms => ms.slice(0, i)); setTimeout(() => send(t), 0) } }} />
+            : <AiMessage key={m.id} m={m} who={who} last={i === msgs.length - 1}
+                onStop={stop}
+                onContinue={() => stream(m.id, m.ans!, m.shown || 0)}
+                onRegen={() => { if (busy) return; const vers = (m.vers ?? 1) + 1; setMsgs(ms => ms.filter(x => x.id !== m.id)); respond(m.ans!, vers, vers) }}
+                onFollow={id => send(FOLLOW_Q[id], ANSWERS[id])}
+                onFb={v => patch(m.id, x => ({ fb: x.fb === v ? undefined : v }))} />)}
+          <div ref={endRef} style={{ height: 1 }} />
+        </div>
       </div>
 
-      <div style={{ position: 'sticky', bottom: 0, padding: '12px 28px 22px', background: 'linear-gradient(to top, var(--bg) 70%, transparent)' }}>
-        <div className={'card beam' + (phase === 'thinking' || gen ? ' on' : '')} style={{ maxWidth: 860, margin: '0 auto', borderRadius: 20, padding: 8 }}>
-          <div style={{ padding: '4px 6px 0' }}><AttachmentChips items={att.items} remove={att.remove} /></div>
-          <div style={{ padding: '8px 10px 12px', color: 'var(--mute)' }}>{phase === 'idle' ? `Ask ${a.name} anything, or attach a PDF, Word file, image or YouTube link…` : 'Ask a follow-up…'}</div>
+      <div style={{ position: 'sticky', bottom: 0, padding: '10px 28px 18px', background: 'linear-gradient(to top, var(--bg) 75%, transparent)' }}>
+        <AnimatePresence>{!atBottom && <motion.button initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onClick={() => { stick.current = true; setAtBottom(true); pane()?.scrollTo({ top: 1e7, behavior: 'smooth' }) }} className="icon-btn" style={{ position: 'absolute', top: -40, left: '50%', marginLeft: -16, background: '#fff', border: '1px solid var(--line)' }}><ArrowDown size={15} /></motion.button>}</AnimatePresence>
+        <div className={'card composer' + (busy ? ' beam on' : '')} style={{ maxWidth: 820, margin: '0 auto', borderRadius: 24, padding: 10 }}>
+          {att.items.length > 0 && <div style={{ padding: '2px 4px 8px' }}><AttachmentChips items={att.items} remove={att.remove} /></div>}
+          <AnimatePresence>{dictating && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 8px 8px', overflow: 'hidden' }}>
+              <span className="rec-dot" /><span className="meta">Transcribing · Hindi and English</span>
+              <span className="wave">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ animationDelay: (i % 7) * 0.08 + 's' }} />)}</span>
+            </motion.div>
+          )}</AnimatePresence>
+          <textarea ref={ta} value={draft} rows={1} onChange={e => setDraft(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(draft) } }}
+            placeholder={dictating ? 'Listening…' : `Message ${a.name}…`}
+            style={{ width: '100%', border: 'none', outline: 'none', resize: 'none', font: 'inherit', fontSize: 15.5, lineHeight: 1.5, padding: '6px 8px', background: 'transparent', minHeight: 30 }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <AttachButton onAdd={att.add} label />
-            <span className="chip" style={{ height: 30 }}><AdvisorIcon id={who} size={18} ring={false} /> {a.name}</span>
+            <AttachButton onAdd={att.add} />
+            <span className="chip" style={{ height: 30 }}><AdvisorIcon id={who} size={18} /> {a.name}</span>
             <span style={{ marginLeft: 'auto' }} />
-            <div className="seg">
-              {(['text', 'voice'] as const).map(m => (
-                <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
-                  {mode === m && <motion.span layoutId="mode-pill" className="seg-pill" transition={spring} />}
-                  {m === 'text' ? <><Keyboard size={12} style={{ verticalAlign: -2 }} /> Text</> : <><Mic size={12} style={{ verticalAlign: -2 }} /> Voice</>}
-                </button>
-              ))}
-            </div>
-            <motion.button whileTap={{ scale: 0.9 }} className="btn primary sm" style={{ width: 34, padding: 0, borderRadius: 10 }} onClick={run} aria-label="Send"><ArrowUp size={15} /></motion.button>
+            <button className={'act' + (dictating ? ' on' : '')} title="Dictate" onClick={dictate}><Mic size={17} /></button>
+            {busy ? (
+              <motion.button key="stop" initial={{ scale: 0.6 }} animate={{ scale: 1 }} whileTap={{ scale: 0.9 }} onClick={stop} aria-label="Stop" className="send-btn" style={{ background: 'var(--ink)' }}><Square size={12} fill="#fff" color="#fff" /></motion.button>
+            ) : draft.trim() || att.items.length ? (
+              <motion.button key="send" initial={{ scale: 0.6 }} animate={{ scale: 1 }} whileTap={{ scale: 0.9 }} onClick={() => send(draft)} aria-label="Send" className="send-btn" style={{ background: 'var(--cii)' }}><ArrowUp size={17} color="#fff" /></motion.button>
+            ) : (
+              <motion.button key="voice" initial={{ scale: 0.6 }} animate={{ scale: 1 }} whileTap={{ scale: 0.9 }} onClick={() => setMode('voice')} aria-label="Voice mode" title="Voice mode" className="send-btn" style={{ background: 'var(--ink)' }}><AudioLines size={17} color="#fff" /></motion.button>
+            )}
           </div>
         </div>
+        <div className="meta" style={{ textAlign: 'center', marginTop: 8, fontSize: 10.5 }}>CII AI can make mistakes. Check important facts with the sources.</div>
       </div>
       <AnimatePresence>{mode === 'voice' && <VoiceSheet title={'Voice with ' + a.name} script={ASK_VOICE} onClose={() => setMode('text')} />}</AnimatePresence>
     </div>

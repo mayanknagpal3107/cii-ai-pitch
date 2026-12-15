@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail } from 'lucide-react'
+import { Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass } from 'lucide-react'
 import { advisor, readMine, AdvisorIcon, type AdvisorId } from './ui/advisors'
-import { CHATS } from './ui/chats'
+import { CHATS, STATUS_LABEL } from './ui/chats'
 import Chats from './screens/Chats'
 import Profile from './screens/Profile'
 import Library from './screens/Library'
@@ -54,6 +54,8 @@ export default function App() {
   useEffect(() => { const on = () => setMine(readMine()); addEventListener('cii-mine', on); return () => removeEventListener('cii-mine', on) }, [])
   useEffect(() => { const on = () => setBuilder(true); addEventListener('cii-new-bot', on); return () => removeEventListener('cii-new-bot', on) }, [])
   const openBot = (id: AdvisorId) => { setBot(id); go('ask') }
+  const [live, setLive] = useState<AdvisorId | null>(null)
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent).detail; setLive(d.busy ? d.who : null) }; addEventListener('cii-chat', on); return () => removeEventListener('cii-chat', on) }, [])
 
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -118,7 +120,7 @@ export default function App() {
             <div className="s-label" data-tour="bots">Your advisors<button onClick={() => go('advisors')}>Explore</button></div>
             {(['cii', ...mine] as AdvisorId[]).map(id => advisor(id)).map(a => (
               <button key={a.id} data-tour={'bot-' + a.id} className={'s-item' + (route === 'ask' && bot === a.id ? ' on' : '')} onClick={() => openBot(a.id)}>
-                <AdvisorIcon id={a.id} size={24} /><span className="t">{a.name}</span>{a.id === 'niti' && <span className="u" />}
+                <AdvisorIcon id={a.id} size={24} live={live === a.id} /><span className="t">{a.name}{live === a.id && <span className="s-sub shimmer">Answering…</span>}</span>{live === a.id ? <span className="s-status"><span className="spin-arc" /></span> : a.id === 'niti' && <span className="u" />}
               </button>
             ))}
           </div>
@@ -126,7 +128,11 @@ export default function App() {
           <div className="nav">
             <div className="s-label"><Pin size={12} style={{ marginRight: 6 }} />Pinned</div>
             {CHATS.filter(c => c.pinned).map(c => (
-              <button key={c.id} className="s-item" onClick={() => go('ask')}><AdvisorIcon id={c.who} size={18} /><span className="t">{c.title}</span>{c.unread && <span className="u" />}</button>
+              <button key={c.id} className="s-item" title={c.status ? STATUS_LABEL[c.status] + ': ' + c.sub : c.title} onClick={() => openBot(c.who)} style={{ height: c.status ? 46 : undefined }}>
+                <AdvisorIcon id={c.who} size={18} live={c.status === 'running'} />
+                <span className="t">{c.title}{c.sub && <span className={'s-sub' + (c.status === 'running' ? ' shimmer' : '')}>{c.sub}</span>}</span>
+                <span className="s-status">{c.status === 'running' ? <span className="spin-arc" /> : c.status === 'needs-you' ? <span className="pulse-dot" /> : c.status === 'waiting' ? <Hourglass size={12} color="var(--mute)" /> : c.unread ? <span className="u" /> : null}</span>
+              </button>
             ))}
           </div>
 

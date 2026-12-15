@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Search, Pin, PinOff, Plus } from 'lucide-react'
 import { AdvisorIcon, advisor } from '../ui/advisors'
-import { CHATS, type Chat } from '../ui/chats'
+import { CHATS, type Chat, STATUS_LABEL } from '../ui/chats'
 import { ease } from '../ui/kit'
 import type { Route } from '../App'
 
@@ -16,14 +16,17 @@ export default function Chats({ go }: { go: (r: Route) => void }) {
     <motion.div layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: i * 0.03, duration: 0.35, ease }}
       onClick={() => go('ask')} className="chat-row"
       style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px', borderRadius: 16, cursor: 'pointer' }}>
-      <AdvisorIcon id={c.who} size={40} />
+      <AdvisorIcon id={c.who} size={40} live={c.status === 'running'} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
           <span style={{ fontWeight: 500, fontSize: 15, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</span>
+          {c.status && <span className={'chip ' + (c.status === 'needs-you' ? 'amber' : c.status === 'running' ? '' : 'line')} style={{ height: 22, fontSize: 11 }}>
+            {c.status === 'running' ? <span className="spin-arc" style={{ width: 10, height: 10 }} /> : c.status === 'needs-you' ? <span className="pulse-dot" style={{ width: 6, height: 6 }} /> : null} {STATUS_LABEL[c.status]}
+          </span>}
           <span className="meta" style={{ fontSize: 11 }}>{c.when}</span>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span className="muted" style={{ fontSize: 13, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b style={{ fontWeight: 500, color: 'var(--ink-2)' }}>{advisor(c.who).name}:</b> {c.last}</span>
+          <span className="muted" style={{ fontSize: 13, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b style={{ fontWeight: 500, color: 'var(--ink-2)' }}>{advisor(c.who).name}:</b> {c.sub ? <span className={c.status === 'running' ? 'shimmer' : undefined}>{c.sub}</span> : c.last}</span>
           {c.unread && <span style={{ width: 8, height: 8, borderRadius: 4, background: '#0b3d91' }} />}
         </div>
       </div>
