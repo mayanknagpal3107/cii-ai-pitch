@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How CII AI works: system architecture</title>
+<meta name="description" content="An interactive system architecture diagram for the CII AI app, running in CII's own AWS account in Mumbai. Click any component to read what it does, the tech picked and why; play animated flows for asking a question, ingesting content, long-chat summaries and sign-in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1214);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#4c5560,#9fb0b6);--rule:light-dark(#dfe3e8,#26343a);--card:light-dark(#f6f8fa,#121d21);
+--hero:light-dark(#0b5d63,#083f44);--hl:light-dark(#e8590c,#ff8a3d);--line:light-dark(#8a939c,#6e7f86);
+--blue-f:light-dark(#c2e5ff,#123248);--blue-s:light-dark(#3dadff,#4fb4ff);
+--vio-f:light-dark(#dcccff,#2a2148);--vio-s:light-dark(#9747ff,#b085ff);
+--teal-f:light-dark(#c6faf6,#0f3634);--teal-s:light-dark(#2ec7bb,#3fd6ca);
+--yel-f:light-dark(#ffecbd,#3a2f12);--yel-s:light-dark(#ffc943,#f0b92e);
+--grn-f:light-dark(#cdf4d3,#123a1c);--grn-s:light-dark(#66d575,#5ccb6b);
+--pink-f:light-dark(#ffc2ec,#3e1631);--pink-s:light-dark(#ff24bd,#ff5cce);
+--org-f:light-dark(#ffd9b3,#3d2614);--org-s:light-dark(#ff9e42,#ffa553);
+--gray-f:light-dark(#e6e6e6,#262b2e);--gray-s:light-dark(#b3b3b3,#7d878c);
+--wht-f:light-dark(#ffffff,#162024);--wht-s:light-dark(#b3b3b3,#5f6d73);
+--zone:light-dark(#f4f8fb,#0f191c);--zone-s:light-dark(#cfd8df,#2b3b41)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 22px;font-size:15px}
+.topnav a{color:#d6f1ef;text-decoration:none}.topnav a:hover{color:#fff;text-decoration:underline}
+header.hero{background:var(--hero);color:#fff;padding:22px 0 32px}
+.hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.hero .lede{margin:0 0 26px;font-size:17px;color:#d6f1ef;max-width:70ch}
+.pts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pt{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:18px 18px 16px}
+.pt svg{width:34px;height:34px;display:block;margin-bottom:10px}
+.pt b{display:block;font-size:21px;line-height:1.15;font-weight:800;margin-bottom:6px}
+.pt p{margin:0;font-size:15px;line-height:1.45;color:#e3f5f3}
+.pt a{color:#fff}
+.hero .foot{margin:16px 0 0;font-size:14px;color:#c4e6e3}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:18px 0 10px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp>span{font-size:13px;color:var(--mut);margin-right:2px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,.node:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flowbtn{font-weight:700}
+#cap{display:none;position:sticky;top:0;z-index:7;box-shadow:0 6px 18px rgba(0,0,0,.12);border:1.5px solid var(--rule);border-radius:16px;padding:12px 14px;margin:6px 0 12px;background:var(--card);gap:10px 16px;align-items:center;grid-template-columns:auto minmax(0,1fr) auto}
+#cap.on{display:grid}
+#cap .n{font-weight:800;font-size:15px;color:var(--hl);white-space:nowrap}
+#cap .t{font-size:18px;line-height:1.4}
+#cap .ctl{display:flex;gap:6px}
+#cap .ctl button{min-width:44px;padding:8px 10px}
+#stream{grid-column:1/-1;display:none;border-left:4px solid var(--blue-s);padding:8px 12px;background:var(--bg);border-radius:8px;font-size:15px}
+#stream.on{display:block}
+#stream .q{color:var(--mut);font-size:13px;margin-bottom:4px}
+#stream .cur{display:inline-block;width:8px;height:16px;background:var(--hl);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.main{padding-bottom:28px}
+.wide{max-width:1840px}
+.stage{position:relative}
+.dia{border:1.5px solid var(--rule);border-radius:16px;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch}
+.dia svg{display:block;width:100%;height:auto}
+.dia.z1 svg{width:1600px}.dia.z2 svg{width:2000px}
+.hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
+aside#panel{display:none;position:absolute;z-index:6;width:400px;border:1.5px solid var(--rule);border-radius:16px;padding:18px 18px 10px;background:var(--card);max-height:min(70vh,640px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.28)}
+aside#panel.open{display:block}
+#panel h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:800}
+#panel .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;border:1.5px solid;margin:0 6px 10px 0}
+#panel h3{font-size:14px;margin:14px 0 4px;color:var(--mut);font-weight:700}
+#panel ul{margin:0;padding-left:18px}#panel li{margin:3px 0;font-size:15px}
+#panel p{margin:0;font-size:15px}
+#panel .chk{background:light-dark(#fff3cd,#3a2f12);border-radius:6px;padding:0 4px}
+#panel .x{position:sticky;float:right;top:0;margin:-6px -6px 0 8px;min-height:40px;background:var(--bg)}
+#panel .empty{color:var(--mut)}
+#panel .plain{font-size:16.5px;line-height:1.5;margin:4px 0 6px}
+#panel details{margin-top:12px;border-top:1.5px solid var(--rule);padding-top:8px}#panel summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px}
+.list{padding:8px 0 40px}
+.list h2{font-size:28px;line-height:1.1;margin:10px 0 14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.cols h3{font-size:14px;color:var(--mut);margin:0 0 6px}
+.cols ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cols button{width:100%;text-align:left;border-radius:10px;font-size:15px;display:flex;gap:8px;align-items:center}
+.cols i{width:12px;height:12px;border-radius:3px;flex:none;border:1.5px solid}
+.src{font-size:13px;color:var(--mut);padding:0 0 30px}
+/* svg */
+svg text{fill:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.zone rect{fill:var(--zone);stroke:var(--zone-s);stroke-width:1.5}
+.zone.sub rect{fill:none;stroke-dasharray:5 4}
+.zone text{font-size:14px;font-weight:700;fill:var(--mut);paint-order:stroke;stroke:var(--zone);stroke-width:5px;stroke-linejoin:round}
+.node{cursor:pointer;transition:opacity .25s}
+.node rect{stroke-width:1.8;transition:stroke-width .2s}
+.node .t{font-size:14px;font-weight:700}
+.node .s{font-size:12px;fill:var(--mut)}
+.node:hover rect{stroke-width:3}
+.node.sel rect{stroke:var(--hl)!important;stroke-width:3.5}
+.edge{transition:opacity .25s}
+.edge path{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#ar)}
+.edge.d path{stroke-dasharray:5 4}
+.edge text{font-size:12px;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.edge.on path{stroke:var(--hl);stroke-width:3;stroke-dasharray:8 6;animation:flow .7s linear infinite;marker-end:url(#arh)}
+.edge.on.rev path{animation-direction:reverse}
+.edge.on text{fill:var(--hl);font-weight:700}
+@keyframes flow{to{stroke-dashoffset:-14}}
+svg.dim .node:not(.on){opacity:.22}
+svg.dim .edge:not(.on){opacity:.12}
+svg.dim .node.on rect{stroke:var(--hl);stroke-width:3}
+svg.zdim .node:not(.zon){opacity:.22}
+svg.zdim .edge{opacity:.25}
+svg.zdim .zone:not(.zon) rect{opacity:.4}
+svg.zdim .zone.zon rect{stroke:var(--hl);stroke-width:3}
+.dia #ov{display:block;width:100%;height:auto}.dia.z1 #ov{width:1600px}.dia.z2 #ov{width:2000px}
+.dia.det #ov,.dia:not(.det) #svg{display:none}
+#ov .node rect{stroke-width:2.4}
+#ov .node .t{font-size:24px;font-weight:800}
+#ov .node .s{font-size:16px;fill:var(--mut)}
+#ov .node.chip .t{font-size:17px}#ov .node.chip .s{font-size:14px}
+#ov .edge path{stroke-width:2.2;marker-end:url(#ar2)}#ov .edge.on path{marker-end:url(#arh2)}
+#ov .edge text{font-size:15px;font-weight:600}
+#ov .bound rect{fill:var(--zone);stroke:var(--zone-s);stroke-width:2}
+#ov .bound text{font-size:18px;font-weight:800;fill:var(--mut)}
+#ov .strip{fill:var(--card);stroke:var(--zone-s);stroke-width:1.5;stroke-dasharray:6 5}
+#ov .stripl{font-size:15px;font-weight:800;fill:var(--mut)}
+#ov .priv rect{fill:var(--hero);stroke:none}
+#ov .priv text{fill:#fff}#ov .priv .pb{font-size:23px;font-weight:800}#ov .priv .ps{font-size:15px;fill:#d6f1ef}
+#ov .lock circle{fill:var(--bg);stroke:var(--grn-s);stroke-width:2}#ov .lock rect{fill:var(--grn-s)}#ov .lock path{fill:none;stroke:var(--grn-s);stroke-width:2}
+#ov .foot{font-size:14px;fill:var(--mut)}
+#ov .apps rect{fill:none;stroke:var(--blue-s);stroke-width:2;stroke-dasharray:7 5}#ov .apps text{font-size:17px;font-weight:800;fill:var(--mut)}
+#ov .node .s{font-size:15px}
+#gsel{display:none;align-items:center;gap:8px;font-size:15px}#gsel.on{display:flex}#gsel b{color:var(--hl)}
+@media(max-width:860px){.pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pts{grid-template-columns:minmax(0,1fr)}.pt b{font-size:19px}#cap{grid-template-columns:minmax(0,1fr)}#cap .ctl{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.edge.on path{animation:none}#stream .cur{animation:none}.node,.edge{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <nav class="topnav" aria-label="Site"><a href="/">← CII AI</a><span><a href="/app/">Open the app</a></span></nav>
+  <h1>How CII AI works</h1>
+  <p class="lede">What happens behind the screen when a member asks CII AI a question. Everything runs on CII's own servers in Mumbai. Press <b>Ask a question</b> below to watch it happen step by step, or tap any box to learn what it does.</p>
+  <div class="pts">
+   <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M17 31s10-9.3 10-17a10 10 0 1 0-20 0c0 7.7 10 17 10 17z"/><circle cx="17" cy="14" r="3.6"/></svg><b>Your data stays in India</b><p>CII's reports, member details, chats and backups are kept on CII's own servers in Mumbai. Questions are answered by computers in Mumbai and Hyderabad.</p></div>
+   <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="7" y="15" width="20" height="15" rx="3"/><path d="M11.5 15v-4a5.5 5.5 0 0 1 11 0v4"/><path d="M17 21v4"/></svg><b>Locked at every step</b><p>Everything sent between your phone or laptop and CII is scrambled so no one else can read it. Stored data is locked too, and only CII holds the keys.</p></div>
+   <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M3 17s5-9 14-9 14 9 14 9-5 9-14 9S3 17 3 17z"/><circle cx="17" cy="17" r="4"/><path d="M5 29L29 5"/></svg><b>No outside company reads your questions</b><p>The software that writes answers runs inside CII's own cloud account. The companies that built it cannot see questions or answers, and nothing is used to train their products (<a href="https://aws.amazon.com/bedrock/faqs/">AWS FAQs</a>).</p></div>
+   <div class="pt"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M17 3l11 4v9c0 7-5 12.5-11 15-6-2.5-11-8-11-15V7z"/><path d="M12 17l3.5 3.5L22 14"/></svg><b>Private by design</b><p>Sensitive names in CII documents are hidden before they are stored. Members only see what their plan includes, and every change made by CII staff is recorded.</p></div>
+  </div>
+  <p class="foot">One exception: if CII picks Sarvam, an Indian company, to turn event recordings into text, the recordings are sent to Sarvam. Tap Sarvam in the diagram for details.</p>
+ </div>
+</header>
+
+<div class="wrap wide">
+ <div class="bar">
+  <div class="grp" id="lang"><span>Explain it</span><button data-l="simple" aria-pressed="true">Simply</button><button data-l="tech" aria-pressed="false">Technically</button></div>
+  <div class="grp" id="mode"><span>View</span><button data-m="ov" aria-pressed="true">Overview</button><button data-m="det" aria-pressed="false">Detailed</button></div>
+  <div class="grp" id="flows"><span>Play a flow</span></div>
+  <div class="grp" id="zones"><span>Highlight</span></div>
+  <div class="grp" id="zoom"><span>Size</span></div>
+  <div id="gsel"><span>Showing <b id="gselt"></b> in detail</span><button id="gclr">Clear</button></div>
+ </div>
+ <div id="cap" aria-live="polite">
+  <div class="n" id="capn"></div>
+  <div class="t" id="capt"></div>
+  <div class="ctl"><button id="prev" aria-label="Previous step">‹</button><button id="play" aria-label="Pause">❚❚</button><button id="next" aria-label="Next step">›</button><button id="stop">Stop</button></div>
+  <div id="stream"><div class="q">Sample question: Which government notifications affect my sector this month?</div><span id="stxt"></span><span class="cur"></span></div>
+ </div>
+ <div class="main">
+  <div>
+   <div class="stage" id="stage"><div class="dia" id="dia"><svg id="ov" viewBox="0 0 1400 680" role="img" aria-label="Overview of the CII AI app. Users, members and CII staff, use the CII AI web app or mobile app, which reach CII's AWS account in Mumbai through Cloudflare. Inside it, the CII AI backend API runs the answer pipeline, calls AI models on Amazon Bedrock in India, and searches the CII database, Postgres with a vector index. Files are kept in CII file storage on Amazon S3. Ingestion pulls and receives CII content, masks names, embeds it and stores it. Every connection is encrypted. Model providers never see CII data. Payments, sign-in email and monitoring are supporting services."><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker><marker id="arh2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--hl)"/></marker></defs><g id="oz"></g><g id="oe"></g><g id="on"></g></svg><svg id="svg" viewBox="0 0 1400 1050" role="img" aria-label="Architecture of the CII AI app. Members and staff reach a Next.js web app or a React Native mobile app through Cloudflare. In CII's AWS account in Mumbai, the CII AI backend API (Hono) holds accounts and billing, a nine-step answer module and a model gateway that calls Bedrock models, a self-hosted reranker and speech-to-text. The CII database (Postgres with pgvector), CII file storage (Amazon S3) and a cache hold the data. An ingestion service fed by a queue pulls and receives CII content, masks, embeds and stores it. Razorpay and Sarvam sit outside the account."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker><marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--hl)"/></marker></defs><g id="gz"></g><g id="ge"></g><g id="gn"></g></svg></div>
+   <aside id="panel" aria-live="polite" aria-label="Component details"><button class="x" id="px" aria-label="Close details">Close ✕</button><div id="pbody"></div></aside></div>
+   <p class="hint" id="hint"></p>
+  </div>
+ </div>
+
+ <section class="list">
+  <h2>Every component</h2>
+  <div class="cols" id="cols"></div>
+ </section>
+ <p class="src">Based on the proposed architecture and tech stack for the first release, as of 15 Dec 2026. Items marked "to check" are not yet confirmed.</p>
+</div>
+
+<script>
+{
+const C={blue:'blue',vio:'vio',teal:'teal',yel:'yel',grn:'grn',pink:'pink',org:'org',gray:'gray',wht:'wht'};
+const ZN={aws:"CII's AWS · Mumbai",edge:'Edge',ext:'Outside providers',out:'Users and CII sources'};
+const zones=[
+ {id:'ext',x:348,y:16,w:1040,h:112,t:"Outside CII's AWS account",g:'ext'},
+ {id:'people',x:10,y:150,w:196,h:494,t:'People and devices',g:'out'},
+ {id:'sources',x:10,y:700,w:196,h:330,t:'CII sources',g:'out'},
+ {id:'edge',x:222,y:150,w:110,h:494,t:'Edge',g:'edge'},
+ {id:'aws',x:348,y:150,w:1040,h:890,t:"CII's AWS account · Mumbai (ap-south-1)",g:'aws'},
+ {id:'api',x:584,y:186,w:408,h:398,t:'CII AI backend API (Hono)',g:'aws',sub:1},
+ {id:'bed',x:1016,y:186,w:180,h:296,t:'Bedrock · India',g:'aws',sub:1},
+ {id:'self',x:1212,y:186,w:172,h:124,t:'Self-hosted · GPU',g:'aws',sub:1},
+ {id:'obs',x:1212,y:484,w:172,h:206,t:'Observability',g:'aws',sub:1},
+ {id:'ing',x:724,y:736,w:660,h:168,t:'Ingestion service · scales with the queue',g:'aws',sub:1},
+ {id:'self2',x:870,y:916,w:320,h:104,t:'Self-hosted',g:'aws',sub:1}
+];
+const ING=['Fetch the item, pulled by a connector or pushed to the ingestion endpoint','Extract text: PDF, Office and HTML parsed; audio and video transcribed','Mask sensitive names, such as politicians and speakers','Split the text into chunks','Embed each chunk','Store chunks, embeddings and access labels in Postgres + pgvector, originals in S3','Mark ready, so the item can be found in answers'];
+const ingNotes=['Pulled and pushed items go through the same steps, so masking and access labels always apply','Removing a document deletes its chunks in the same transaction','Re-embedding runs in the background while the old index keeps serving'];
+const N=[
+ {id:'users',x:22,y:196,w:172,h:120,c:'wht',z:'out',t:'People',s:['Visitors, members,','company admins,','CII staff'],
+  what:['Visitors: public site with product, plans, FAQ, policies','Members: Ask CII, uploads, Insights, B2B Connect, as far as their plan allows','Company admins: seats, invites, billing','CII staff and admins: Admin console, page access by role'],
+  tech:'A web browser or the mobile app',notes:['Everyone signs in with a one-time code sent by email; no passwords']},
+ {id:'mobile',x:22,y:340,w:172,h:120,c:'blue',z:'out',t:'Mobile app',s:['React Native, Expo','iOS and Android,','push notifications'],
+  what:['Member features: Ask CII, uploads, Insights, B2B Connect','Voice questions, sent to speech-to-text, then answered as text','Push notifications','Calls the same CII AI backend API (Hono) as the web app; answers stream from the same endpoint'],
+  tech:'React Native with Expo, TypeScript, one codebase for both stores',
+  why:['Same TypeScript as Next.js and Hono, so the API client, types and validation are shared','Flutter or native Swift and Kotlin remain options'],
+  notes:['Session token pair kept in secure storage (iOS Keychain, Android Keystore)','The Admin console stays on the web','Push notifications, such as when a new government notification affecting the member is published, sent through Expo\'s push service or Amazon SNS in Mumbai and delivered by Apple and Google','Pushes pass through servers outside India, so they carry only a short alert and an id, never CII content','Open decision: whether plans can be bought inside the app, given Apple and Google store rules']},
+ {id:'stores',x:22,y:540,w:172,h:90,c:'wht',z:'out',t:'App stores',s:['App Store, Google Play;','builds and updates','through Expo EAS'],
+  what:['Store builds go through App Store and Google Play review','JavaScript-only fixes ship as over-the-air updates (EAS Update) with no store review','Native code changes need a new store release']},
+ {id:'cf',x:234,y:196,w:86,h:434,c:'org',z:'edge',t:'Cloudflare',s:['DNS, CDN,','firewall,','bot','protection'],
+  what:['DNS, CDN for static files, web application firewall, bot protection','First line of rate limiting and bot blocking','Carries only traffic, never stored CII data'],
+  tech:'Cloudflare at the edge, in front of AWS Mumbai',
+  why:['Keeps every component that touches CII data in AWS Mumbai, with only the edge in front','Alternative: AWS CloudFront and WAF'],
+  notes:['Cloudflare Workers placed in the Mumbai region is an alternative host for the web app and API (open decision 2)']},
+ {id:'web',x:364,y:196,w:156,h:110,c:'blue',z:'aws',t:'Web app',s:['Next.js','public site,','member app'],
+  what:['Public site, member app and the Admin console','Sends questions to the API and shows the streamed answer'],
+  tech:'Next.js, TypeScript',
+  why:['Hosting pick: AWS ap-south-1, on Amplify or containers on ECS Fargate','Alternative: Cloudflare Workers placed in the Mumbai region']},
+ {id:'admin',x:364,y:322,w:156,h:84,c:'wht',z:'aws',t:'Admin console',s:['inside the web app'],
+  what:['Switch the answer and guard models with no downtime, and roll back','View, edit, version and roll back prompts; try drafts on sample questions','Set off-limits topics; review blocked questions','Add, pause or remove sources; set priority; see item status','Upload Insights videos and event audio','Add companies one at a time; set plan, seats, credits','Create plans linked to Razorpay; manage staff page access; analytics'],
+  notes:['Staff sign in with a one-time code; every page checks their role','Every change is versioned and written to the audit log','Settings are read through the cache, so a change takes effect within seconds','No spreadsheet or bulk company upload in this release']},
+ {id:'acct',x:600,y:216,w:172,h:84,c:'vio',z:'aws',t:'Accounts and billing',s:['email code sign-in,','roles, plans, credits'],
+  what:['One-time code by email for everyone, sent through Amazon SES in Mumbai, with no passwords, no SMS and no second factor','Session token carries user, company, plan and role','Roles open modules; plans set which content a member reads and their credits','Credits tracked in tokens inside, shown to members as credits','Consent notices and acceptance records','Rate limits on every API call, per member, company and IP address, not only on sign-in','Deletes a member\'s data on request, across chats, uploads, traces and backups, in line with India\'s DPDP Act 2023'],
+  tech:'A module inside the Hono API; Razorpay for payments',
+  why:['Every question passes through it before retrieval, so access is enforced in one place'],
+  notes:['Razorpay subscriptions and webhooks drive plan state','MyCII single sign-on can be added later (open decision 3)','Long-chat summaries are not charged to members']},
+ {id:'ans',x:600,y:328,w:172,h:240,c:'blue',z:'aws',t:'Answer module',s:['1 Check access, credits','2 Load context','3 Understand and guard','4 Retrieve, filtered','5 Rerank (optional)','6 Guard fetched text','7 Generate, streamed','8 Cite, split sources','9 Record trace','','then: summarise long chats'],
+  what:['Turns a question into a cited answer in nine steps','Checks retrieved text, including crawled web pages, for hidden instructions before the answer model sees it','Retrieval filters by access level before ranking, never after','Answers only from retrieved chunks; says so when CII has nothing','Citations split into CII internal and external, each with a link','After the turn, summarises long chats in the background'],
+  tech:'Hono, TypeScript, on ECS Fargate in ap-south-1 (or Lambda with response streaming)',
+  why:['Only one or two steps call a large model, and a vector lookup takes tens of milliseconds','Target: first words on screen within a few seconds'],
+  notes:['Must stream answers and allow requests of a minute or more','B2B Connect uses the same steps over the Business Network index, opted-in people only','Public web facts come from approved sites crawled ahead of time, not live search']},
+ {id:'gw',x:804,y:216,w:172,h:352,c:'teal',z:'aws',t:'Model gateway',s:["EPYC's provider module",'','calls Bedrock models','and Sarvam speech','','Admin can switch:','answer, understand','and guard','','Set in code:','embed, mask,','transcribe, rerank,','summarise'],
+  what:['Every model call goes through it; it maps each job to a model','A small module inside the Hono API, not a separate product'],tech:'Bedrock through its Converse API; Sarvam through its own API',
+  why:['Model freedom: CII switches the answer and guard models with no code change or downtime','A new embedding model means re-indexing, and masking protects names, so neither is one click away'],
+  notes:['Prompts are stored per job and per model, so switching never loses a tuned prompt','Every model or prompt change is run against CII\'s test questions first']},
+ {id:'mAns',x:1028,y:216,w:156,h:76,c:'teal',z:'aws',t:'Answer model',s:['Claude Sonnet 5 or','GPT-5.6 Terra'],
+  what:['Writes the answer from retrieved chunks only, citing each claim','Runs once per question, streamed'],
+  tech:'Amazon Bedrock, India cross-region profile (Mumbai and Hyderabad)',
+  why:['Picked after a bake-off on CII\'s test questions; Sarvam\'s models can join it (open decision 4)'],
+  notes:['Requests may be processed in Hyderabad as well as Mumbai. Both are in India, and stored data stays in Mumbai','Bedrock never shares prompts or answers with model providers, and its retention mode is set to none in CII\'s account, so nothing is kept for review','OpenAI models are used only with OpenAI\'s zero data retention turned on','Claude Fable models are not used, because AWS keeps their traffic for 30 days','Kimi K3 also has an India profile and can join the bake-off','Newer Claude versions reach Mumbai only by global routing, so data would leave India; not used']},
+ {id:'mGuard',x:1028,y:304,w:156,h:76,c:'teal',z:'aws',t:'Understand, guard',s:['Claude Haiku 4.5 or','GPT-5.6 Luna'],
+  what:['Rewrites the question into a standalone search query and tags intent','Checks it against CII\'s off-limits topics, judging meaning, not keywords','Checks retrieved text, including crawled web pages and uploads, for hidden instructions before the answer model sees it','Also summarises long chats after a turn'],
+  tech:'Small, fast model on Bedrock\'s India profile',
+  notes:['Amazon Nova Micro and Lite reach Mumbai only by cross-region routing, so they are not used','Blocked questions are logged for review']},
+ {id:'mEmb',x:1028,y:392,w:156,h:76,c:'teal',z:'aws',t:'Embeddings',s:['Cohere Embed','Multilingual v3'],
+  what:['Embeds every chunk at ingestion, and the query once per question'],
+  tech:'Cohere Embed Multilingual v3 on Bedrock in Mumbai',
+  why:['Chosen for mixed English and Hindi content','Fallback: Titan Text Embeddings V2, in-region in Mumbai and Hyderabad'],
+  chk:['Ask the AWS team to confirm Cohere Embed Multilingual v3 runs fully in-region in Mumbai']},
+ {id:'tr',x:1028,y:496,w:156,h:72,c:'gray',z:'aws',t:'Amazon Transcribe',s:['speech-to-text'],
+  what:['Transcribes event audio and video at ingestion','Transcribes voice questions from the mobile app'],
+  tech:'Amazon Transcribe in ap-south-1',
+  why:['The fallback for speech-to-text; Sarvam Saaras V4 is the recommended pick','Both are tested on CII audio, including Hindi-English mixing, before one is picked'],
+  notes:['Hears the original audio, because masking runs on the transcript it produces'],
+  chk:['Indian-language and accent quality on CII recordings, and availability in ap-south-1','Voice questions need a fast mode for short clips: Sarvam\'s real-time API or Transcribe streaming (to test)']},
+ {id:'rr',x:1224,y:220,w:148,h:76,c:'vio',z:'aws',t:'Reranker',s:['optional;','BGE Reranker v2 M3'],
+  what:['Orders the top 30 to 50 chunks and keeps the best 8 to 12 (starting values)','Optional: if it is switched off or down, answers skip reranking and still work'],
+  tech:'Open-source reranker on SageMaker or a GPU EC2 instance in CII\'s account',
+  why:['Bedrock rerank is not offered in Mumbai or Hyderabad','Fargate has no GPUs','Alternative: CPU on Fargate at low load (to test)','Kept optional because it adds running cost; CII can turn it on if answer quality needs it'],
+  chk:['Ask the AWS team whether Amazon Rerank 1.0 or Cohere Rerank 3.5 is coming to Mumbai, and when']},
+ {id:'cw',x:1224,y:514,w:148,h:64,c:'pink',z:'aws',t:'CloudWatch',s:['metrics and alerts'],
+  what:['Infrastructure metrics and alerts','Alerts to EPYC and CII admins when speed, errors or spend cross a limit']},
+ {id:'lf',x:1224,y:604,w:148,h:76,c:'pink',z:'aws',t:'Langfuse',s:['+ ClickHouse,','self-hosted'],
+  what:['A full trace per question: rewrite, guard decision, chunks, model, prompt version, tokens, cost, time','Cost per model, question, user and company','Admins open any question and see why it was answered that way'],
+  tech:'Langfuse, free open-source edition, self-hosted in ap-south-1, with a ClickHouse cluster',
+  why:['Self-hosted so traces stay in India'],
+  notes:['Automatic deletion is Enterprise-only, so a daily job deletes traces past CII\'s retention period']},
+ {id:'ses',x:364,y:430,w:156,h:64,c:'gray',z:'aws',t:'Amazon SES',s:['sign-in codes by email'],
+  what:['Sends the one-time sign-in code to the member\'s email'],
+  tech:'Amazon Simple Email Service in ap-south-1 (Mumbai)',
+  why:['Runs in CII\'s own AWS account in Mumbai, like everything else','Sign-in is by email only, so no SMS provider is needed']},
+ {id:'cache',x:364,y:604,w:156,h:76,c:'yel',z:'aws',t:'Cache',s:['ElastiCache','(Valkey or Redis)'],
+  what:['Sessions, rate-limit counters for every API call, model and prompt settings, repeated question results'],tech:'ElastiCache in ap-south-1'},
+ {id:'pg',x:600,y:604,w:172,h:76,c:'yel',z:'aws',t:'CII database',s:['Postgres + pgvector,','Multi-AZ, backed up'],
+  what:['Users, companies, plans, chats, settings, prompts, audit log','Chunks with embeddings, keyword index and access labels','Chat summaries and pinned facts'],
+  tech:'Aurora PostgreSQL or RDS PostgreSQL in ap-south-1, Multi-AZ',
+  why:['One database keeps access filters, deletes and backups simple','Decided: pgvector is the default'],
+  notes:['The answer module calls one search interface, so the store can be swapped','Move to OpenSearch only if data shows it: roughly 10 to 20 million chunks, p95 search over about 200 ms, weak keyword search, or separate scaling','Starting size set once CII shares content volumes','Daily automated backups with point-in-time restore, kept 14 days (a starting value to agree with CII), encrypted, in Mumbai','A second region for disaster recovery (Hyderabad, also in India) is optional, set up if CII asks','When a member asks for erasure under the DPDP Act, their account, chats, uploads, embeddings and traces are deleted at once, and backups holding them expire within the 14-day backup window']},
+ {id:'s3',x:1028,y:604,w:156,h:76,c:'yel',z:'aws',t:'CII file storage',s:['Amazon S3: originals,','audio, video, uploads'],
+  what:['Original documents, audio, video, thumbnails, member uploads, exports'],tech:'S3 in ap-south-1, encrypted, private'},
+ {id:'ep',x:364,y:740,w:156,h:80,c:'grn',z:'aws',t:'Ingestion endpoint',s:['push, with an API key','per source'],
+  what:['Receives items pushed by CII\'s portal, such as government notifications, as they are published','Puts them on the Queue; never writes to the index directly'],tech:'Part of the Hono API'},
+ {id:'sched',x:364,y:880,w:156,h:80,c:'grn',z:'aws',t:'Scheduler (pull)',s:['daily cron, and on','demand for new sources'],
+  what:['Runs connectors on a schedule, such as a daily cron for reports and archives','Runs on demand when an admin adds a source']},
+ {id:'q',x:600,y:790,w:100,h:80,c:'grn',z:'aws',t:'Queue',s:['Amazon SQS'],
+  what:['Ingestion jobs, re-embedding, long-chat summaries, push notifications'],tech:'Amazon SQS in ap-south-1'},
+ ...ING.map((d,i)=>({id:'f'+(i+1),x:736+i*92,y:790,w:80,h:84,c:'grn',z:'aws',t:(i+1)+' '+['Fetch','Extract','Mask','Chunk','Embed','Store','Ready'][i],
+  s:[['pulled or','pushed'],['PDF, Office,','HTML, audio'],['sensitive','names'],['split text'],['each chunk'],['Postgres,','S3'],['status in','Admin']][i],
+  what:[d],tech:'Ingestion service: TypeScript or Python workers on ECS Fargate, scaled by queue depth',notes:ingNotes})),
+ {id:'mask',x:882,y:940,w:156,h:70,c:'vio',z:'aws',t:'Masking model',s:['Presidio + multilingual','entity model (to confirm)'],
+  what:['Masks sensitive names, such as politicians and speakers, once at ingestion','Member uploads are masked the same way'],
+  tech:'Microsoft Presidio with a multilingual entity model, inside CII\'s AWS account',
+  why:['Masks CII content before it is indexed, so the chunks sent to Bedrock are already masked','Mask once at ingestion, so stored chunks are already clean and no question waits on it'],
+  notes:['Runs on the Fargate worker, or on SageMaker if it needs a GPU','Speech-to-text hears the original audio, because masking runs on the transcript it produces','Member questions are sent to the models as typed, without masking'],chk:['Recall on Indian names needs testing on CII transcripts']},
+ {id:'portal',x:22,y:740,w:172,h:80,c:'wht',z:'out',t:'CII portal (push)',s:['government notifications','as published'],
+  what:['Sends new items, such as government notifications, to the ingestion endpoint as they are published','Each push source has its own API key']},
+ {id:'pulled',x:22,y:880,w:172,h:130,c:'wht',z:'out',t:'Pulled by connectors',s:['Knowledge Management','Intelscribe transcripts','Policy Advocacy','Tenders (MyCII)','Business Network','Approved websites'],
+  what:['Each source is a small plug-in: list what changed, fetch an item, report its access level','Adding a source is one new connector plus a row in the Admin console'],
+  notes:['Business Network: opted-in profiles only','Approved websites are crawled ahead of time; blocked sites are never crawled','Insights videos are uploaded in the Admin console'],
+  chk:['Access method for each internal source (API, export or file share) is still to check with CII']},
+ {id:'rzp',x:600,y:48,w:172,h:64,c:'org',z:'ext',t:'Razorpay',s:['plans, subscriptions,','webhooks'],
+  what:['Plans monthly or yearly, upgrades, downgrades, cancellation, receipts','Subscriptions and webhooks drive plan state; top-ups add credits'],
+  why:['Selected gateway, which the demo already uses']},
+ {id:'sar',x:804,y:48,w:172,h:64,c:'org',z:'ext',t:'Sarvam',s:['speech-to-text,','Saaras V4 (to confirm)'],
+  what:['Speech-to-text for event recordings and voice questions','Saaras V4 covers 22 Indian languages and Indian English; batch files up to 2 hours with speaker labels'],
+  tech:'Sarvam\'s API, called through the model gateway',
+  why:['Recommended pick for speech-to-text, with Amazon Transcribe as the fallback','Strong fit for Intelscribe event recordings'],
+  notes:['Sarvam is an outside processor: it receives the original audio sent to it, because masking runs on the transcript. Sarvam says all processing happens in India','Sarvam\'s language models could serve Indian-language questions later'],
+  chk:['Quality against Amazon Transcribe on CII audio, including Hindi-English mixing','Whether it can run inside CII\'s AWS account or only as Sarvam\'s hosted API','Pricing, and whether CII is comfortable with a second processor for internal audio']}
+];
+const E=[
+ ['uc',[[194,256],[234,256]]],
+ ['mc',[[194,400],[234,400]]],
+ ['sm',[[108,540],[108,460]],'installs, updates',114,504],
+ ['cw',[[320,250],[364,250]],'HTTPS',342,242,'m'],
+ ['ca',[[320,520],[600,520]],'mobile app: same API',460,512,'m'],
+ ['wa',[[520,240],[600,240]],'sign-in',560,232,'m'],
+ ['as',[[616,300],[616,314],[536,314],[536,462],[520,462]],'code',541,452],
+ ['wq',[[520,290],[548,290],[548,380],[600,380]],'question',574,372,'m'],
+ ['aa',[[686,328],[686,300]],'1. access, credits',694,318],
+ ['ag',[[772,440],[804,440]]],
+ ['g1',[[976,254],[1028,254]]],['g2',[[976,342],[1028,342]]],['g3',[[976,430],[1028,430]]],['g4',[[976,532],[1028,532]]],
+ ['gr',[[950,216],[950,172],[1298,172],[1298,220]],'5. rerank (optional)',1124,166,'m',1],
+ ['gs',[[890,216],[890,112]],'speech-to-text',896,140],
+ ['ar',[[686,216],[686,112]],'subscriptions, webhooks',692,140],
+ ['ac',[[600,548],[442,548],[442,604]],'settings, sessions',520,542,'m'],
+ ['ap',[[686,568],[686,604]],'4. search',680,592,'e'],
+ ['al',[[740,568],[740,588],[1206,588],[1206,642],[1224,642]],'9. trace',1110,582,'m',1],
+ ['ig',[[890,736],[890,568]],'transcribe, embed',896,712],
+ ['ip',[[750,736],[750,680]],'chunks, embeddings',756,712],
+ ['is',[[1106,736],[1106,680]],'originals',1112,712],
+ ['il',[[1298,736],[1298,680]],'traces',1304,712,0,1],
+ ['pe',[[194,780],[364,780]],'push (API key)',279,772,'m'],
+ ['ps',[[194,920],[364,920]],'pull',279,912,'m'],
+ ['eq',[[520,780],[560,780],[560,820],[600,820]],'enqueue',548,772,'m'],
+ ['sf',[[520,920],[776,920],[776,874]],'daily cron',640,912,'m'],
+ ['qf',[[700,830],[736,830]]],
+ ['aq',[[600,560],[580,560],[580,760],[650,760],[650,790]],'summary job',640,754,'m'],
+ ...[0,1,2,3,4,5].map(i=>['s'+(i+1),[[816+i*92,832],[828+i*92,832]]]),
+ ['mk',[[960,874],[960,940]],'mask',966,912]
+];
+
+let lang='simple';
+/* plain-language layer: title, box lines, one-paragraph explanation */
+const P={
+ users:['People',['Visitors, members,','company admins,','CII staff'],'Anyone who uses CII AI: visitors reading about it, members asking questions, company admins managing their team, and CII staff running the service. Everyone signs in with a one-time code sent to their email, so there are no passwords to remember.'],
+ mobile:['Mobile app',['for iPhone','and Android'],'The CII AI app on your phone. You can type or speak a question, read insights and get alerts, for example when a new government notice affects your sector. It talks to the same system as the website.'],
+ stores:['App stores',['App Store,','Google Play'],'Where members download the app. Small fixes can reach phones without a new download; bigger changes go through Apple and Google review.'],
+ cf:['Security',['gate that','blocks','attacks','and bots'],'Every visit passes through a security gate first. It blocks attacks and automated bots, and makes the site load faster. It only passes traffic along; it never stores CII data.'],
+ web:['Website',['public site and','member area'],'The CII AI website: the public pages, the member area where you ask questions, and the screens CII staff use to run the service.'],
+ admin:['Control room',['for CII staff'],'Where CII staff run the service without needing engineers: change which answer engine is used, edit instructions, block topics, add or pause sources, upload videos, and manage member companies and plans. Every change is recorded and can be undone.'],
+ acct:['Accounts and plans',['sign-in, plans,','credits'],'Checks who you are and what your plan includes before any question is answered. It sends sign-in codes, tracks credits, records consent, limits misuse, and deletes your data if you ask, as India\'s data protection law requires.'],
+ ans:['Answer engine',['1 Check your plan','2 Recall the chat','3 Understand, screen','4 Find CII content','5 Pick the best (opt.)','6 Screen the content','7 Write, live','8 Add sources','9 Keep a record','','later: shorten long chats'],'The heart of CII AI. It turns your question into an answer in nine steps: checks your plan, understands what you mean, finds only the CII content you are allowed to see, writes the answer from that content alone, and shows the source for every point. If CII has nothing on the topic, it says so instead of guessing.'],
+ gw:['Engine switch',['','one place that','connects to the','answer engines','','CII can switch','engines any time,','without downtime'],'Every request to an answer engine goes through this one switch. That lets CII change to a better or cheaper engine later without rebuilding anything, and keeps tuned instructions for each engine.'],
+ mAns:['Answer writer',['writes the reply','from CII content'],'Writes the final reply using only the CII content that was found, and marks where each point came from. Picked after testing several options on real CII questions. It runs in India and keeps nothing.'],
+ mGuard:['Question checker',['understands and','screens questions'],'A small, fast engine that works out what you are really asking, checks the question against topics CII does not answer, and screens fetched documents for hidden tricks. It also shortens very long chats.'],
+ mEmb:['Meaning finder',['matches by meaning,','English and Hindi'],'Turns text into a form that can be matched by meaning, not just exact words, so a question in Hindi can find an English report on the same topic.'],
+ tr:['Speech to text',['Amazon (backup)'],'Turns event recordings and spoken questions into text. This is the backup option if Sarvam is not picked.'],
+ rr:['Best-match sorter',['optional'],'Re-sorts the found passages and keeps only the most useful dozen. Optional: CII can switch it on if answers need to be sharper.'],
+ cw:['Health alerts',['speed, errors,','spending'],'Watches the system and alerts the team if it slows down, breaks or spends more than expected.'],
+ lf:['Answer records',['why each answer','was given'],'Keeps a record of every answer: what was asked, what was found, which engine wrote it, how long it took and what it cost. CII staff can open any answer and see why it was given. Records stay in India.'],
+ ses:['Sign-in email',['sends one-time','codes'],'Sends the one-time sign-in code to your email. Runs on CII\'s servers in Mumbai.'],
+ cache:['Quick memory',['speeds up','repeat requests'],'Short-term memory that makes things fast: who is signed in, current settings, and answers to questions asked many times.'],
+ pg:['CII database',['members, chats,','searchable content'],'The main store: members, companies, plans, chats and all CII content prepared for searching. Backed up every day in Mumbai, kept for 14 days.'],
+ s3:['File storage',['documents, audio,','video, uploads'],'Keeps the original files: reports, recordings, videos and anything members upload. Private and locked.'],
+ ep:['Inbox for updates',['CII systems send','new items here'],'Where CII\'s own systems drop new items, such as a government notification the moment it is published. Each sender has its own key.'],
+ sched:['Daily collector',['checks sources','every day'],'Visits each CII source every day to collect anything new, and right away when staff add a new source.'],
+ q:['Waiting line',['jobs wait their','turn here'],'New documents and background jobs wait here in line, so nothing is lost when many arrive at once.'],
+ mask:['Name hider',['hides sensitive','names'],'Hides sensitive names, such as politicians and speakers, before content is stored, so they never reach the answer engines. Member uploads get the same treatment.'],
+ portal:['CII portal',['sends notices as','they are published'],'CII\'s existing portal sends new items, such as government notifications, as soon as they are published.'],
+ pulled:['CII sources',['Reports','Event transcripts','Policy notes','Tenders','Member network','Approved websites'],'The CII sources CII AI reads: research reports, event transcripts, policy notes, tenders, the member network (only people who agreed) and a list of approved websites. Adding a new source is a small, separate piece of work.'],
+ rzp:['Payments',['Razorpay'],'Handles plan payments, upgrades, cancellations and receipts. CII already uses it.'],
+ sar:['Sarvam',['Indian speech-to-','text (proposed)'],'An Indian company that turns recordings into text, in 22 Indian languages and Indian English. Recommended for CII event recordings. Recordings sent to it leave CII\'s servers, though Sarvam says all processing stays in India.']
+};
+const FP=['Collect','Read','Hide names','Split','Index','Save','Ready'];
+const FPS=[['new items'],['documents,','recordings'],['sensitive','names'],['into short','passages'],['by meaning'],['database,','files'],['shown to','staff']];
+ING.forEach((d,i)=>{P['f'+(i+1)]=[(i+1)+' '+FP[i],FPS[i],['Collect each new item, whether CII sent it or the daily collector found it.','Pull the text out of PDFs, Word files and web pages. Recordings are turned into text.','Hide sensitive names before anything is stored.','Split the text into short passages, so the answer engine can find the exact part that matters.','Index each passage by meaning, so it can be found even with different words.','Save the passages in the database and the original file in file storage.','Mark the item ready. Staff can see its status in the control room.'][i]]});
+const ZP={ext:"Outside companies",people:'People and devices',sources:'CII sources',edge:'Security gate',aws:"CII's own servers · Mumbai",api:'CII AI core',bed:'Answer engines · India',self:'Run by CII',obs:'Monitoring',ing:'Content preparation · grows with demand',self2:'Run by CII'};
+const OP={users:['Users',['members and','CII staff']],web:['Website',['public site,','member area']],mobile:['Mobile app',['iPhone,','Android']],edge:['Security',['blocks','attacks','and bots']],
+ api:['CII AI core',['checks your plan','','answer engine:','understand, find,','write, add sources','','engine switch']],
+ models:['Answer engines',['write answers, check','questions, match meaning','','speech to text','(Amazon or Sarvam *)']],
+ db:['CII database',['members, chats,','searchable content']],files:['File storage',['documents, recordings, uploads']],
+ ing:['Content preparation',['collects daily from CII','receives new notices','hides names, indexes']],src:['CII sources',['portal, reports,','transcripts,','tenders']],
+ pay:['Payments',['Razorpay']],mail:['Sign-in codes by email',['sent from Mumbai']],mon:['Monitoring',['health and answer records']]};
+const FLP={
+ ovask:['Ask: you type or speak a question in the website or app. It travels to CII AI locked, so no one else can read it.','Find: CII AI checks your plan, then searches only the CII content your plan includes.','Write: the answer engine, running in India, writes a reply using only that CII content.','Reply: every point is checked against its source, and the answer appears on your screen as it is written, with links.'],
+ ask:['You ask on the website or app. The request passes the security gate.','The website hands your question to the answer engine.','Check your plan, credits and fair-use limit. If you are out of credits, you are offered a top-up.','Recall the recent chat and your business profile, so follow-up questions make sense.','A quick checker works out what you mean and makes sure it is a topic CII answers.','Search CII content by meaning, but only what your plan allows.','Optional: re-sort the results and keep the most useful dozen.','Screen the found documents for hidden tricks before using them.','Write the answer from those documents only. It appears on screen word by word.','Check each point against its source, and label sources as CII or outside.','Keep a record of the answer: what was used, how long it took and what it cost.'],
+ pull:['Every day, or when staff add a new source, the collector visits each CII source.','It collects anything new and passes it on for preparation.','Pull out the text. Recordings are turned into text.','Hide sensitive names.','Split into short passages and index them by meaning.','Save passages in the database and the original in file storage.','Mark it ready; staff see the status in the control room.'],
+ push:['CII\'s portal sends a new government notification as soon as it is published.','The inbox checks the sender\'s key and puts the item in the waiting line.','Content preparation picks it up from the line.','Pull out the text. Recordings are turned into text.','Hide sensitive names.','Split into short passages and index them by meaning.','Save passages in the database and the original in file storage.','Mark it ready; staff see the status in the control room.'],
+ sign:['You enter your email on the website or app. No password needed.','A one-time code is emailed to you from CII\'s servers in Mumbai. Type it in and you are signed in.','CII AI now knows your company, plan and role. On a phone, this is kept in the phone\'s secure storage.','Plans are paid for through Razorpay, which tells CII AI when a plan starts, changes or ends.','From then on, every question is checked against your plan, so you only see what it includes.'],
+ comp:['A chat gets very long.','After you get your answer, a background job is queued. You never wait for it.','A quick engine writes a short summary of the older messages. Recent messages and sources are kept word for word.','The summary is saved with the chat. It does not use your credits.','Later answers use the summary instead of the whole chat, so they stay fast and affordable.']
+};
+const EL={cw:'locked link',ca:'app: same core',as:'code',wq:'question','aa':'1. plan, credits',gr:'5. sort best (optional)',gs:'speech to text',ar:'payments',ac:'settings',ap:'4. search',al:'9. record',ig:'read, index',ip:'passages',is:'originals',il:'records',pe:'send (with key)',ps:'collect',eq:'line up',sf:'daily',aq:'summary job',mk:'hide names',sm:'installs, updates',wa:'sign-in'};
+const FBP={ask:'Ask a question',pull:'Collect daily',push:'Receive a notice',sign:'Sign in and pay',comp:'Long chats'};
+const sel=(id)=>document.getElementById(id);
+const svg=sel('svg'),gz=sel('gz'),ge=sel('ge'),gn=sel('gn');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawDet(){const T=n=>lang=='simple'&&P[n.id]?P[n.id]:[n.t,n.s];
+gz.innerHTML=zones.map(z=>`<g class="zone${z.sub?' sub':''}" data-g="${z.g}" data-id="${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="${z.sub?12:18}"/>${z.t?`<text x="${z.x+(z.id=='self2'?170:12)}" y="${z.y+(z.id=='self2'?22:20)}">${esc(lang=='simple'?ZP[z.id]:(z.id=='self2'?'Self-hosted · SageMaker,':z.t))}</text>`:''}${z.id=='self2'&&lang!='simple'?`<text x="${z.x+170}" y="${z.y+40}">GPU EC2 or the worker</text>`:''}</g>`).join('');
+function drawEdges(){ge.innerHTML=E.map(([id,p,l,lx,ly,a,d])=>{if(l&&lang=='simple'&&EL[id])l=EL[id];return `<g class="edge${d?' d':''}" id="e-${id}"><path d="M${p.map(q=>q.join(' ')).join('L')}"/>${l?`<text x="${lx}" y="${ly}" text-anchor="${a=='m'?'middle':a=='e'?'end':'start'}">${esc(l)}</text>`:''}</g>`}).join('')}
+drawEdges();
+gn.innerHTML=N.map(n=>{const [tt,ss]=T(n),L=ss.length+1,lh=n.id=='ans'||n.id=='gw'||n.id=='pulled'?16:14.5,y0=n.y+n.h/2-(L-1)*lh/2+4,cx=n.x+n.w/2;
+ return `<g class="node" id="n-${n.id}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(tt)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="14" style="fill:var(--${n.c}-f);stroke:var(--${n.c}-s)"/><text class="t" x="${cx}" y="${y0}" text-anchor="middle">${esc(tt)}</text>${ss.map((s,i)=>`<text class="s" x="${cx}" y="${y0+(i+1)*lh}" text-anchor="middle">${esc(s)}</text>`).join('')}</g>`}).join('');}
+drawDet();
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+
+/* overview */
+const ov=sel('ov');
+const OG=[
+ {id:'users',x:20,y:160,w:160,h:120,c:'wht',t:'Users',s:['members and','CII staff'],d:['users']},
+ {id:'web',x:214,y:140,w:142,h:90,c:'blue',t:'Web app',s:['Next.js'],d:['web','admin'],tf:21},
+ {id:'mobile',x:214,y:246,w:142,h:90,c:'blue',t:'Mobile app',s:['React Native,','Expo'],d:['mobile','stores'],tf:21},
+ {id:'edge',x:392,y:120,w:92,h:216,c:'org',t:'Edge',s:['Cloudflare:','firewall,','bot','protection'],d:['cf'],tf:21},
+ {id:'api',x:524,y:110,w:250,h:240,c:'vio',t:'CII AI backend API',s:['sign-in, plans, credits','','answer pipeline:','check, search, guard,','write, cite','','model gateway'],d:['acct','ans','gw'],tf:20},
+ {id:'models',x:842,y:110,w:258,h:170,c:'teal',t:'AI models',s:['Amazon Bedrock, India','(answers, guard, embeddings)','','Amazon Transcribe or Sarvam *','(speech to text)'],d:['mAns','mGuard','mEmb','tr','rr','sar'],sf:14},
+ {id:'db',x:842,y:296,w:258,h:110,c:'yel',t:'CII database',s:['Postgres + vector index','cache: ElastiCache'],d:['pg','cache'],tf:21},
+ {id:'files',x:842,y:422,w:258,h:72,c:'yel',t:'CII file storage',s:['Amazon S3: uploads, ingested files'],d:['s3'],tf:19,sf:14},
+ {id:'ing',x:524,y:380,w:250,h:140,c:'grn',t:'Ingestion',s:['pull: daily from CII','push: from CII\'s portal','mask, chunk, embed'],d:['portal','pulled','ep','sched','q','f1','f2','f3','f4','f5','f6','f7','mask']},
+ {id:'src',x:20,y:400,w:160,h:110,c:'wht',t:'CII sources',s:['portal, reports,','transcripts,','tenders'],d:['portal','pulled'],tf:21},
+ {id:'pay',x:600,y:598,w:240,h:58,c:'org',t:'Payments',s:['Razorpay, outside provider'],d:['rzp'],chip:1},
+ {id:'mail',x:860,y:598,w:240,h:58,c:'gray',t:'Sign-in codes by email',s:['Amazon SES, Mumbai'],d:['ses'],chip:1},
+ {id:'mon',x:1120,y:598,w:240,h:58,c:'pink',t:'Monitoring',s:['CloudWatch, Langfuse'],d:['cw','lf'],chip:1}
+];
+const OE=[
+ ['uw',[[180,200],[214,185]],null,0,0,0,null],
+ ['um',[[180,240],[214,291]],null,0,0,0,null],
+ ['we',[[356,185],[392,185]],null,0,0,0,[374,185]],
+ ['me',[[356,291],[392,291]],null,0,0,0,[374,291]],
+ ['ea',[[484,228],[524,228]],null,0,0,0,[506,228]],
+ ['am',[[774,170],[842,170]],'calls',808,150,'m',[808,170]],
+ ['ad',[[774,330],[842,330]],'search',808,312,'m',[808,330]],
+ ['id',[[774,400],[842,400]],'store',808,382,'m',[808,400]],
+ ['if',[[774,458],[842,458]],'files',808,440,'m',[808,458]],
+ ['im',[[774,506],[1116,506],[1116,200],[1100,200]],'embed, transcribe',960,528,'m',[1116,350]],
+ ['si',[[180,455],[524,455]],'pull, push',330,433,'m',[506,455]]
+];
+const LOCK=(x,y,r=12)=>`<g class="lock" transform="translate(${x} ${y})"><circle r="${r}"/><rect x="-5.5" y="-1.5" width="11" height="9" rx="1.8"/><path d="M-3.2 -1.5v-3.2a3.2 3.2 0 0 1 6.4 0v3.2"/></g>`;
+sel('oz').innerHTML=`<g class="bound"><rect x="500" y="56" width="880" height="506" rx="20"/><text x="518" y="86" id="ovbt">CII's own servers · Mumbai · data stored in India</text></g>`+
+ `<g class="apps"><rect x="200" y="96" width="170" height="254" rx="16"/><text x="285" y="124" text-anchor="middle">CII AI apps</text></g>`+
+ `<rect class="strip" x="380" y="584" width="1000" height="86" rx="16"/><text class="stripl" x="398" y="620">Supporting</text><text class="stripl" x="398" y="640">services</text>`+
+ `<g class="priv"><rect x="1132" y="110" width="236" height="420" rx="18"/>`+
+ `<g transform="translate(1150 136)" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 17s5-9 14-9 14 9 14 9-5 9-14 9S3 17 3 17z"/><circle cx="17" cy="17" r="4"/><path d="M5 29L29 5"/></g>`+
+ `<text class="pb" x="1150" y="204">No outside</text><text class="pb" x="1150" y="230">company</text><text class="pb" x="1150" y="256">reads your</text><text class="pb" x="1150" y="282">questions</text>`+
+ `<text class="ps" x="1150" y="316">The answer engines run</text><text class="ps" x="1150" y="336">inside CII's own cloud.</text><text class="ps" x="1150" y="356">Their makers cannot see</text><text class="ps" x="1150" y="376">questions or answers,</text><text class="ps" x="1150" y="396">and nothing trains them.</text>`+
+ `<text class="ps" x="1150" y="430">Sensitive names are</text><text class="ps" x="1150" y="450">hidden first.</text>`+
+ `<g transform="translate(1162 494)"><circle r="13" fill="#fff"/><rect x="-5.5" y="-1.5" width="11" height="9" rx="1.8" fill="var(--hero)"/><path d="M-3.2 -1.5v-3.2a3.2 3.2 0 0 1 6.4 0v3.2" fill="none" stroke="var(--hero)" stroke-width="2"/></g><text class="ps" x="1184" y="490">= encrypted</text><text class="ps" x="1184" y="510">connection</text>`+
+ `</g><text class="foot" x="524" y="552">* Sarvam, if picked, is an Indian company outside CII's own servers.</text>`;
+sel('oe').innerHTML=OE.map(([id,p,l,lx,ly,a,lk])=>`<g class="edge" id="e-o_${id}"><path d="M${p.map(q=>q.join(' ')).join('L')}"/>${l?`<text x="${lx}" y="${ly}" text-anchor="${a=='m'?'middle':'start'}">${esc(l)}</text>`:''}${lk?LOCK(lk[0],lk[1]):''}</g>`).join('');
+function drawOv(){sel('on').innerHTML=OG.map(g=>{const [gt,gs]=lang=='simple'&&OP[g.id]?OP[g.id]:[g.t,g.s],ch=g.chip,L=gs.length,tl=ch?20:30,lh=ch?18:21,tot=tl+L*lh,y0=g.y+(g.h-tot)/2+(ch?15:22),cx=g.x+g.w/2;
+ return `<g class="node${ch?' chip':''}" id="n-o_${g.id}" data-g="${g.id}" tabindex="0" role="button" aria-label="${esc(gt)}: show in the detailed view"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="${ch?12:16}" style="fill:var(--${g.c}-f);stroke:var(--${g.c}-s)"/><text class="t" x="${cx}" y="${y0}" text-anchor="middle"${g.tf?` style="font-size:${g.tf}px"`:''}>${esc(gt)}</text>${gs.map((x,i)=>`<text class="s" x="${cx}" y="${y0+tl+i*lh}" text-anchor="middle"${g.sf?` style="font-size:${g.sf}px"`:''}>${esc(x)}</text>`).join('')}</g>`}).join('');
+ sel('ovbt').textContent=lang=='simple'?"CII's own servers · Mumbai · data stored in India":"CII's AWS account · Mumbai (ap-south-1) · data stored in India"}
+drawOv();
+const ogById=Object.fromEntries(OG.map(g=>[g.id,g]));
+/* panel */
+const panel=sel('panel'),pb=sel('pbody');
+const li=a=>a&&a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+const stage=sel('stage');
+function closePanel(){panel.classList.remove('open');document.querySelectorAll('.node.sel').forEach(e=>e.classList.remove('sel'))}
+function place(id){const g=sel('n-'+id).getBoundingClientRect(),st=stage.getBoundingClientRect(),pw=Math.min(400,st.width-16);panel.style.width=pw+'px';
+ let left=g.right-st.left+12;if(left+pw>st.width-8)left=g.left-st.left-pw-12;if(left<8)left=Math.max(8,Math.min(st.width-pw-8,g.left-st.left));
+ const ph=panel.offsetHeight;let top=g.top-st.top;top=Math.max(8,Math.min(top,st.height-ph-8));
+ panel.style.left=left+'px';panel.style.top=top+'px';
+ const pr=panel.getBoundingClientRect();if(pr.top<0||pr.bottom>innerHeight)panel.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function show(id){const n=byId[id];if(!n)return;
+ document.querySelectorAll('.node.sel').forEach(e=>e.classList.remove('sel'));sel('n-'+id).classList.add('sel');
+ const pl=P[id],tech=`<h3>What it does</h3>${li(n.what)}`+(n.tech?`<h3>Tech chosen</h3><p>${esc(n.tech)}</p>`:'')+(n.why?`<h3>Why</h3>${li(n.why)}`:'')+(n.notes?`<h3>Notes</h3>${li(n.notes)}`:'')+
+ (n.chk?`<h3>To check</h3><ul>${n.chk.map(x=>`<li><span class="chk">${esc(x)}</span></li>`).join('')}</ul>`:'');
+ const zl=lang=='simple'?{aws:"CII's own servers · Mumbai",edge:'Security gate',ext:'Outside companies',out:'People and CII sources'}[n.z]:ZN[n.z];
+ pb.innerHTML=`<h2>${esc(lang=='simple'&&pl?pl[0].replace(/^\d+ /,''):n.t)}</h2><span class="tag" style="border-color:var(--${n.c}-s);background:var(--${n.c}-f)">${esc(zl)}</span>`+
+ (pl?`<p class="plain">${esc(pl[2])}</p>`:'')+(lang=='simple'?`<details><summary>Technical detail: ${esc(n.t.replace(/^\d+ /,''))}</summary>${tech}</details>`:tech);
+ panel.classList.add('open');panel.scrollTop=0;place(id);sel('px').focus({preventScroll:true});}
+sel('px').addEventListener('click',closePanel);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&panel.classList.contains('open'))closePanel()});
+document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target)&&!e.target.closest('.node')&&!e.target.closest('.cols button'))closePanel()});
+gn.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)show(g.dataset.id)});
+gn.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('.node')){e.preventDefault();show(e.target.closest('.node').dataset.id)}});
+/* component list */
+function drawCols(){const groups=lang=='simple'?[['out','People and CII sources'],['edge','Security gate'],['aws',"CII's own servers · Mumbai"],['ext','Outside companies']]:[['out','People, devices and CII sources'],['edge','Edge'],['aws',"CII's AWS account · Mumbai"],['ext','Outside providers']];
+sel('cols').innerHTML=groups.map(([z,t])=>`<div><h3>${esc(t)}</h3><ul>${N.filter(n=>n.z==z).map(n=>`<li><button data-id="${n.id}"><i style="background:var(--${n.c}-f);border-color:var(--${n.c}-s)"></i>${esc(lang=='simple'&&P[n.id]?P[n.id][0]:n.t)}</button></li>`).join('')}</ul></div>`).join('');}
+drawCols();
+sel('cols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(mode=='ov')setMode('det');sel('n-'+b.dataset.id).scrollIntoView({block:'center'});show(b.dataset.id)});
+/* flows */
+const ING_TAIL=[
+ {t:'Extract text from PDF, Office and HTML. Audio and video are transcribed through the gateway, by Sarvam or Amazon Transcribe.',n:['f2','gw','tr','sar'],e:['s1','ig','g4','gs']},
+ {t:'Mask sensitive names, such as politicians and speakers, with the self-hosted masking model.',n:['f3','mask'],e:['s2','mk']},
+ {t:'Split the text into chunks, then embed each chunk on Bedrock through the gateway.',n:['f4','f5','gw','mEmb'],e:['s3','s4','ig','g3']},
+ {t:'Store chunks, embeddings and access labels in Postgres + pgvector; originals go to S3.',n:['f6','pg','s3'],e:['s5','ip','is']},
+ {t:'Mark ready. The status shows in the Admin console, and the run is traced.',n:['f7','admin','lf'],e:['s6','il']}
+];
+const F={
+ ovask:{b:'Ask a question',s:[
+  {lab:'Step 1 of 4',t:'Ask: a user asks in the web app or the mobile app. The question reaches the CII AI backend API over an encrypted connection.',n:['o_users','o_web','o_mobile','o_edge','o_api'],e:['o_uw','o_um','o_we','o_me','o_ea']},
+  {lab:'Step 2 of 4',t:'Find CII content: the backend API checks the member\'s plan, then searches the CII database for only the content that plan allows.',n:['o_api','o_db'],e:['o_ad']},
+  {lab:'Step 3 of 4',t:'Write the answer: an AI model on Amazon Bedrock in India writes the answer from that CII content only.',n:['o_api','o_models'],e:['o_am']},
+  {lab:'Step 4 of 4',t:'Check and reply: citations are checked against the content used, and the answer streams back to the app with its sources.',n:['o_api','o_edge','o_web','o_mobile','o_users'],e:['-o_ea','-o_we','-o_me','-o_uw','-o_um'],stream:1,ms:7000}]},
+ ask:{b:'Ask a question',s:[
+  {lab:'Getting there, 1 of 2',t:'A member asks on the web or the mobile app. Traffic passes Cloudflare over HTTPS.',n:['users','mobile','cf','web'],e:['uc','mc','cw','ca']},
+  {lab:'Getting there, 2 of 2',t:'The web app sends the question to the answer module in the API.',n:['web','ans'],e:['wq']},
+  {lab:'Step 1 of 9',t:'Check the member\'s plan, company, credits and rate limit. Over the limit, they get a top-up prompt.',n:['ans','acct'],e:['aa']},
+  {lab:'Step 2 of 9',t:'Load recent turns, the chat summary and the member\'s profile. Settings come through the cache.',n:['ans','cache','pg'],e:['ac','ap']},
+  {lab:'Step 3 of 9',t:'A small model rewrites the question and checks it against CII\'s off-limits topics.',n:['ans','gw','mGuard'],e:['ag','g2']},
+  {lab:'Step 4 of 9',t:'Hybrid search in Postgres + pgvector, filtered by the member\'s access level before ranking.',n:['ans','gw','mEmb','pg'],e:['ag','g3','ap']},
+  {lab:'Step 5 of 9 (optional)',t:'The reranker orders the top 30 to 50 chunks and keeps the best 8 to 12. If it is off, answers skip this step.',n:['ans','gw','rr'],e:['ag','gr']},
+  {lab:'Step 6 of 9',t:'The guard model checks the retrieved text, including crawled web pages, for hidden instructions before the answer model sees it.',n:['ans','gw','mGuard'],e:['ag','g2']},
+  {lab:'Step 7 of 9',t:'The answer model writes from those chunks only and streams to the screen as it goes.',n:['ans','gw','mAns','web','mobile','cf','users'],e:['ag','g1','-wq','-cw','-ca','-uc','-mc'],stream:1,ms:7000},
+  {lab:'Step 8 of 9',t:'Citations are checked against the chunks used and split into CII internal and external sources.',n:['ans']},
+  {lab:'Step 9 of 9',t:'Tokens, cost, model, prompt version, chunks and timings go to the trace in Langfuse.',n:['ans','lf'],e:['al']}]},
+ pull:{b:'Ingest: pull',s:[
+  {t:'A daily cron, or an admin adding a source, runs the connectors.',n:['sched','pulled'],e:['ps']},
+  {t:'Each connector lists what changed and fetches new items into the ingestion service.',n:['sched','f1'],e:['sf']},...ING_TAIL]},
+ push:{b:'Ingest: push',s:[
+  {t:'CII\'s portal sends a new government notification as it is published.',n:['portal','ep'],e:['pe']},
+  {t:'The endpoint checks the source\'s API key and puts the item on the Queue. It never writes to the index.',n:['ep','q'],e:['eq']},
+  {t:'The ingestion service takes the job from the Queue.',n:['q','f1'],e:['qf']},...ING_TAIL]},
+ sign:{b:'Sign in and subscribe',s:[
+  {t:'A member enters their email address on the web or the mobile app. No passwords.',n:['users','cf','web','acct'],e:['uc','cw','wa']},
+  {t:'Accounts and billing sends a one-time code to that email through Amazon SES in Mumbai. The member types it in to sign in.',n:['acct','ses','users'],e:['as']},
+  {t:'The session token carries user, company, plan and role. On mobile it sits in the device\'s secure storage.',n:['acct','mobile']},
+  {t:'Plans are bought with Razorpay. Its subscriptions and webhooks drive plan state.',n:['acct','rzp'],e:['ar']},
+  {t:'Every question then passes Accounts and billing, so members only see content their plan allows.',n:['acct','ans'],e:['aa']}]},
+ comp:{b:'Long chats',s:[
+  {t:'A chat passes the token threshold, a starting value such as 8,000 tokens.',n:['ans','pg']},
+  {t:'After the turn ends, a summary job goes on the Queue. No answer waits on it.',n:['ans','q'],e:['aq']},
+  {t:'A small model folds older turns into a running summary. Recent turns and cited sources stay word for word.',n:['ans','gw','mGuard'],e:['ag','g2']},
+  {t:'The summary and pinned facts are saved with the chat in Postgres. It is not charged to members\' credits.',n:['ans','pg'],e:['ap']},
+  {t:'The next answer loads summary, pins and recent turns, so cost and time stop growing with chat length.',n:['ans','pg','mAns'],e:['ap','ag','g1']}]}
+};
+const flowsEl=sel('flows');
+function drawFlows(){flowsEl.querySelectorAll('button').forEach(b=>b.remove());flowsEl.insertAdjacentHTML('beforeend',Object.entries(F).filter(([k])=>k!='ovask').map(([k,f])=>`<button class="flowbtn" data-f="${k}" aria-pressed="false">${esc(lang=='simple'?FBP[k]:f.b)}</button>`).join(''))}
+drawFlows();
+let cur=null,idx=0,timer=null,playing=false,typer=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ANS='Here is what CII\'s sources say for your sector this month, with each point linked to its source. [CII internal 1] [External 2] I have also suggested two follow-up questions.';
+function clear(){svg.classList.remove('dim');ov.classList.remove('dim');document.querySelectorAll('.node.on,.edge.on').forEach(e=>e.classList.remove('on','rev'))}
+function render(){const s=F[cur].s[idx];clear();(cur=='ovask'?ov:svg).classList.add('dim');if(cur!='ovask')clearZones();
+ s.n.forEach(id=>sel('n-'+id).classList.add('on'));
+ (s.e||[]).forEach(id=>{const r=id[0]=='-',g=sel('e-'+(r?id.slice(1):id));g.classList.add('on');if(r)g.classList.add('rev')});
+ sel('capn').textContent=`${lang=='simple'?(FBP[cur]||FBP.ask):F[cur].b} · ${s.lab||`${idx+1} of ${F[cur].s.length}`}`;sel('capt').textContent=lang=='simple'&&FLP[cur]?FLP[cur][idx]:s.t;
+ const st=sel('stream'),tx=sel('stxt');clearInterval(typer);
+ if(s.stream){st.classList.add('on');tx.textContent='';const w=ANS.split(' ');let i=0;
+  if(reduce){tx.textContent=ANS}else typer=setInterval(()=>{if(i>=w.length){clearInterval(typer);return}tx.textContent+=(i?' ':'')+w[i++]},180)}
+ else st.classList.remove('on');
+ closePanel();keepInView(s.n);
+ schedule();}
+function keepInView(ids){requestAnimationFrame(()=>{const rs=ids.map(id=>sel('n-'+id).getBoundingClientRect()).filter(r=>r.width);if(!rs.length)return;
+ const top=Math.min(...rs.map(r=>r.top)),bot=Math.max(...rs.map(r=>r.bottom)),capH=sel('cap').getBoundingClientRect().height+12,vh=innerHeight;
+ if(top>=capH&&bot<=vh-8)return;
+ const h=bot-top,avail=vh-capH-8;let dy=h<=avail?top-capH-(avail-h)/2:top-capH;
+ window.scrollBy({top:dy,behavior:reduce?'auto':'smooth'})})}
+function schedule(){clearTimeout(timer);if(!playing)return;const s=F[cur].s[idx];
+ timer=setTimeout(()=>{if(idx<F[cur].s.length-1){idx++;render()}else{playing=false;syncPlay()}},s.ms||3600)}
+function syncPlay(){const b=sel('play');b.textContent=playing?'❚❚':'▶';b.setAttribute('aria-label',playing?'Pause':'Play')}
+function start(k){cur=k;idx=0;playing=!reduce;syncPlay();sel('cap').classList.add('on');
+ flowsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==(k=='ovask'?'ask':k)));render();
+ sel('cap').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+function stop(){clearTimeout(timer);clearInterval(typer);cur=null;playing=false;clear();sel('cap').classList.remove('on');sel('stream').classList.remove('on');
+ flowsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))}
+flowsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let k=b.dataset.f;
+ if(mode=='ov'){if(k=='ask')k='ovask';else setMode('det')}
+ if(cur==k)stop();else start(k)});
+sel('next').addEventListener('click',()=>{if(cur&&idx<F[cur].s.length-1){idx++;render()}});
+sel('prev').addEventListener('click',()=>{if(cur&&idx>0){idx--;render()}});
+sel('play').addEventListener('click',()=>{if(!cur)return;if(!playing&&idx==F[cur].s.length-1){idx=0;playing=true;syncPlay();render();return}playing=!playing;syncPlay();schedule()});
+sel('stop').addEventListener('click',stop);
+/* zones */
+const zEl=sel('zones');
+function drawZbtn(){zEl.querySelectorAll('button').forEach(b=>b.remove());zEl.insertAdjacentHTML('beforeend',(lang=='simple'?[['edge','Security gate'],['aws',"CII's own servers"],['ext','Outside companies'],['out','People and sources']]:[['edge','Edge (Cloudflare)'],['aws',"CII's AWS · Mumbai"],['ext','Outside providers'],['out','Users and sources']]).map(([z,t])=>`<button data-z="${z}" aria-pressed="false">${esc(t)}</button>`).join(''))}
+drawZbtn();
+function clearZones(){sel('gsel').classList.remove('on');svg.classList.remove('zdim');document.querySelectorAll('.zon').forEach(e=>e.classList.remove('zon'));zEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'))}
+zEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z,was=b.getAttribute('aria-pressed')=='true';
+ if(cur)stop();clearZones();if(was)return;
+ svg.classList.add('zdim');b.setAttribute('aria-pressed','true');
+ N.filter(n=>n.z==z).forEach(n=>sel('n-'+n.id).classList.add('zon'));
+ document.querySelectorAll(`.zone[data-g="${z}"]:not(.sub)`).forEach(g=>g.classList.add('zon'))});
+/* overview / detailed */
+let mode='ov';
+const diaEl=sel('dia'),modeEl=sel('mode');
+const HINTS={ov:'Tap a box to see the parts inside it. Switch to Detailed to see every part.',det:'Tap any box to read what it does and why it was chosen. Press Esc or Close to hide the details.'};
+sel('hint').textContent=HINTS.ov;
+function setMode(m){if(m==mode)return;if(cur)stop();closePanel();clearZones();mode=m;diaEl.classList.toggle('det',m=='det');
+ modeEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));sel('zones').hidden=m=='ov';sel('hint').textContent=HINTS[m]}
+sel('zones').hidden=true;
+modeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+function openGroup(id){const g=ogById[id];if(!g)return;setMode('det');if(cur)stop();clearZones();
+ svg.classList.add('zdim');g.d.forEach(n=>sel('n-'+n).classList.add('zon'));
+ sel('gselt').textContent=g.t;sel('gsel').classList.add('on');
+ requestAnimationFrame(()=>{const rs=g.d.map(n=>sel('n-'+n).getBoundingClientRect()).filter(r=>r.width);if(!rs.length)return;
+  const top=Math.min(...rs.map(r=>r.top)),bot=Math.max(...rs.map(r=>r.bottom)),vh=innerHeight;if(top>=8&&bot<=vh-8)return;
+  window.scrollBy({top:(bot-top<=vh-16)?top-(vh-(bot-top))/2:top-8,behavior:reduce?'auto':'smooth'})})}
+sel('on').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)openGroup(g.dataset.g)});
+sel('on').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();openGroup(g.dataset.g)}});
+sel('gclr').addEventListener('click',clearZones);
+const langEl=sel('lang');
+langEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l==lang)return;lang=b.dataset.l;
+ langEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l==lang));
+ const wasCur=cur,wasIdx=idx;if(cur)stop();closePanel();clearZones();drawDet();drawEdges();drawOv();drawCols();drawFlows();drawZbtn();
+ if(wasCur){start(wasCur);idx=wasIdx;render()}});
+/* zoom */
+const dia=sel('dia'),zm=sel('zoom');
+zm.insertAdjacentHTML('beforeend',[['z0','Fit'],['z1','Large'],['z2','Larger']].map(([k,t])=>`<button data-k="${k}" aria-pressed="false">${t}</button>`).join(''));
+function setZoom(k){dia.classList.remove('z1','z2');if(k!='z0')dia.classList.add(k);zm.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))}
+zm.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setZoom(b.dataset.k)});
+setZoom('z0');
+}
+</script>
+</body>
+</html>
