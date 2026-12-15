@@ -382,27 +382,6 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .view{display:none}.view.on{display:block;animation:fade .45s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .sample{font-size:13px;color:var(--mute);margin-top:14px}
-/* bold first fold */
-.hero{position:relative;overflow:hidden;isolation:isolate;color:#fff;text-align:left;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,4vw,64px);padding:clamp(40px,5vw,72px) clamp(24px,4vw,64px);background:#061430}
-.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.85;animation:heroBlob 16s ease-in-out infinite alternate}
-.hero::before{width:62%;aspect-ratio:1;left:-14%;top:-30%;background:radial-gradient(circle,#1d5bd8 0%,rgb(29 91 216/0) 70%)}
-.hero::after{width:52%;aspect-ratio:1;right:-10%;bottom:-36%;background:radial-gradient(circle,#e0262d 0%,rgb(224 38 45/0) 70%);animation-delay:-8s}
-@keyframes heroBlob{to{transform:translate(8%,10%) scale(1.15)}}
-.hero .wrap{margin:0;padding:0;max-width:none}
-.hero .kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgb(255 255 255/.78);border:1px solid rgb(255 255 255/.22);border-radius:999px;padding:6px 12px}
-.hero .kick::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3b41;box-shadow:0 0 0 4px rgb(255 59 65/.25)}
-.hero h1{font-family:"Google Sans",system-ui,sans-serif;font-weight:700;font-size:clamp(76px,11vw,168px);line-height:.88;letter-spacing:-.06em;margin-top:22px;color:#fff}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff4d52,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{font-size:clamp(19px,1.8vw,24px);font-weight:500;line-height:1.35;color:rgb(255 255 255/.8);margin-top:22px;max-width:24ch}
-.hero .stage{margin:0;max-width:none;padding:0}
-.hero .frame{box-shadow:0 40px 80px -30px rgb(0 0 0/.7),0 0 0 1px rgb(255 255 255/.12)}
-.hero .ctrls{justify-content:flex-start}
-.hero .ctrls button{background:rgb(255 255 255/.12);color:#fff}
-.hero .ex{color:rgb(255 255 255/.7);text-align:left}
-.hero .ctaRow{justify-content:flex-start}
-.hero .ctaRow .pill{background:#fff;color:#061430}
-.hero .ctaRow .pill.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgb(255 255 255/.35)}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero .sub{max-width:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ecosystem v3 */
@@ -576,8 +555,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 <section class="view" id="v-home">
   <div class="hero">
     <div class="wrap">
-      <span class="kick">From the Confederation of Indian Industry</span>
-      <h1>CII <em>AI</em></h1>
+      <h1>CII AI</h1>
       <p class="sub">Your AI business assistant, built on 130 years of CII research, policy work and member network.</p>
     </div>
     <div class="stage">
