@@ -1,3 +1,4 @@
+import Orb from './Orb'
 import { motion } from 'motion/react'
 
 export type AdvisorId = 'cii' | 'setu' | 'saathi' | 'niti' | 'nivida' | 'vyapar'
@@ -37,6 +38,7 @@ const GLYPH: Record<AdvisorId, [number, number][]> = (() => {
 })()
 
 export function AdvisorIcon({ id, size = 40, live = false, ring = true }: { id: AdvisorId; size?: number; live?: boolean; ring?: boolean }) {
+  if (id === 'cii') return <Orb size={size} mood={live ? 'thinking' : 'idle'} particles={Math.round(Math.min(900, Math.max(260, size * 9)))} label="CII AI" />
   const a = advisor(id)
   const pts = GLYPH[id]
   const s = 100 / 9

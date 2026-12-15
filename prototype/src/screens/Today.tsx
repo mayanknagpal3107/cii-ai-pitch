@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, CalendarDays, FileText, ShieldAlert, Play, Check, Bot, MessageCircle, ArrowRight, Sparkles, Mic } from 'lucide-react'
 import { NumberRoll, rise, stagger, Since, useHorizon, Magnetic, spring } from '../ui/kit'
 import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
+import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
 import { X, Plus, Settings2, Wallet, Truck, Target, Receipt } from 'lucide-react'
@@ -109,6 +110,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
     <div className="page">
       <motion.div variants={stagger} initial="hidden" animate="show">
         <motion.div variants={rise} style={{ display: 'flex', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap', marginBottom: 28 }}>
+          <OrbMoment go={go} />
           <div style={{ flex: 1, minWidth: 280 }}>
             <div className="meta" style={{ marginBottom: 10 }}>Monday, 14 December · Faridabad · {hour}:12 AM</div>
             <h1 className="h1">Good morning, Rakesh.<br /><span style={{ color: 'var(--mute)' }}>Three things need you today.</span></h1>
@@ -130,7 +132,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             <motion.div layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} style={{ overflow: 'hidden' }}>
               <div className="card beam on" style={{ padding: 20, marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                  <div className="orb" />
+                  <Orb size={30} mood="excited" particles={500} />
                   <div className="h3">Your agent worked overnight</div>
                   <Since h={2} />
                   <span className="meta" style={{ marginLeft: 'auto' }}>2 actions waiting for your approval</span>
@@ -262,7 +264,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
         {/* Ask bar */}
         <motion.div variants={rise} style={{ marginTop: 24 }}>
           <div className="card" style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 10, borderRadius: 16 }}>
-            <div className="orb idle" style={{ marginLeft: 8 }} />
+            <span style={{ marginLeft: 4 }}><Orb size={34} mood="listening" particles={520} /></span>
             <button style={{ flex: 1, textAlign: 'left', color: 'var(--mute)', padding: '10px 0' }} onClick={() => go('ask')}>Ask about anything on this page, in English or Hindi…</button>
             <button className="btn ghost sm" aria-label="Voice"><Mic size={14} /></button>
             <button className="btn primary sm" onClick={() => go('ask')}>Ask <ArrowRight size={13} /></button>
@@ -270,6 +272,31 @@ export default function Today({ go }: { go: (r: Route) => void }) {
           <div className="meta" style={{ marginTop: 14, textAlign: 'center' }}>Sample member and data, for illustration.</div>
         </motion.div>
       </motion.div>
+    </div>
+  )
+}
+
+/* the same orb as onboarding and chat, showing how it feels about your day */
+const FEELINGS: { mood: OrbMood; line: string }[] = [
+  { mood: 'happy', line: 'A buyer in Stuttgart opened your profile twice.' },
+  { mood: 'concerned', line: 'Your CBAM report is due in 9 days.' },
+  { mood: 'excited', line: '2 new tenders match HS 7326.' },
+  { mood: 'curious', line: 'Are you still planning crankshafts next year?' },
+]
+function OrbMoment({ go }: { go: (r: Route) => void }) {
+  const [i, setI] = useState(0)
+  const [hover, setHover] = useState(false)
+  useEffect(() => { if (hover) return; const id = setInterval(() => setI(x => (x + 1) % FEELINGS.length), 4200); return () => clearInterval(id) }, [hover])
+  const f = FEELINGS[i]
+  return (
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: 132 }}>
+      <Orb size={104} mood={hover ? 'listening' : f.mood} particles={1100} onClick={() => go('ask')} label={'CII AI, ' + MOOD_LABEL[f.mood]} />
+      <AnimatePresence mode="wait">
+        <motion.div key={i + String(hover)} initial={{ opacity: 0, y: 4, filter: 'blur(3px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.35 }}
+          style={{ textAlign: 'center', fontSize: 11.5, lineHeight: 1.35, color: 'var(--mute)', minHeight: 46 }}>
+          {hover ? <>Tap to ask me anything</> : <><span className="meta" style={{ fontSize: 10, display: 'block' }}>{MOOD_LABEL[f.mood]}</span>{f.line}</>}
+        </motion.div>
+      </AnimatePresence>
     </div>
   )
 }

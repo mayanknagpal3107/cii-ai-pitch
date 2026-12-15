@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Mic, Paperclip, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, X, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, Keyboard, AudioLines } from 'lucide-react'
+import Orb, { type OrbMood } from '../ui/Orb'
 import { ADVISORS, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
 import { ease, spring, TextSwap, Typewriter, NumberRoll } from '../ui/kit'
 import type { Route } from '../App'
@@ -270,6 +271,9 @@ export default function Ask({ go }: { go: (r: Route) => void }) {
   const [typed, setTyped] = useState(false)
   const [extra, setExtra] = useState<string[]>([])
   const [gen, setGen] = useState<string | null>(null)
+  const [glad, setGlad] = useState(false)
+  useEffect(() => { if (phase !== 'answer') return; setGlad(true); const t = setTimeout(() => setGlad(false), 2600); return () => clearTimeout(t) }, [phase])
+  const orbMood: OrbMood = phase === 'thinking' ? 'thinking' : gen ? 'responding' : glad ? 'happy' : 'idle'
   const endRef = useRef<HTMLDivElement>(null)
 
   const run = () => {
@@ -305,7 +309,7 @@ export default function Ask({ go }: { go: (r: Route) => void }) {
       <div style={{ flex: 1, maxWidth: 860, width: '100%', margin: '0 auto', padding: '28px 28px 24px' }}>
         {phase === 'idle' && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ textAlign: 'center', padding: '56px 0 28px' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}><AdvisorIcon id={who} size={64} /></div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><Orb size={120} mood="curious" particles={1200} label="CII AI" /></div>
             <h1 className="h1" style={{ fontSize: 34 }}>{a.name}<span className="muted"> · {a.role}</span></h1>
             <p className="sub" style={{ maxWidth: 520, margin: '10px auto 0' }}>{a.line}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', marginTop: 24 }}>
@@ -325,7 +329,7 @@ export default function Ask({ go }: { go: (r: Route) => void }) {
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{ alignSelf: 'flex-end', background: 'var(--sunk)', padding: '10px 14px', borderRadius: '16px 16px 4px 16px', maxWidth: '80%' }}>{Q}</motion.div>
 
             <div style={{ display: 'flex', gap: 12 }}>
-              <AdvisorIcon id={who} size={32} live={phase === 'thinking' || !!gen} />
+              <span style={{ position: 'relative', width: 36, height: 36, flex: 'none' }}><Orb size={36} mood={orbMood} particles={520} />{who !== 'cii' && <span style={{ position: 'absolute', right: -4, bottom: -4 }}><AdvisorIcon id={who} size={16} ring={false} /></span>}</span>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 32 }}>
                   {phase === 'thinking'

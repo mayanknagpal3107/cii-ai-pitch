@@ -432,6 +432,7 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 .close p{color:var(--mute);font-size:19px;margin:22px auto 34px;max-width:46ch}
 .close .pill{min-height:56px;padding:0 30px;font-size:17px}
 /* fixed chatbot */
+.orbc{display:block;aspect-ratio:1/1;flex:none}
 .cbot{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);transform:translate(-50%,16px) scale(.98);transform-origin:50% 100%;width:min(620px,calc(100% - 32px));max-height:min(68vh,640px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 40px 90px -30px rgb(10 18 36/.45);z-index:49;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
 .cbot.open{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
 .cbot .hd{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 20px;border-bottom:1px solid var(--line)}
@@ -930,18 +931,57 @@ footer{padding:clamp(48px,8vw,120px) 0 140px;text-align:center}
 </div>
 
 <div class="cbot" id="cbot" role="dialog" aria-label="Chat with CII AI">
-  <div class="hd"><b><i></i>CII AI</b><a href="#ask" id="cbFull">Open full chat</a><button class="x" id="cbClose" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="hd"><b><canvas data-orb data-mood="listening" id="cbOrb" class="orbc" style="width:30px"></canvas>CII AI</b><a href="#ask" id="cbFull">Open full chat</a><button class="x" id="cbClose" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="bd" id="cbBody"></div>
 </div>
 <form class="dock" id="dock" role="search">
   <div class="sbox">
     <label for="dockQ" style="position:absolute;left:-9999px">Ask anything</label>
+    <canvas data-orb data-mood="idle" id="dockOrb" class="orbc" style="width:30px;margin-left:-12px"></canvas>
     <input id="dockQ" type="text" autocomplete="off" placeholder="Ask anything, including about CII AI itself">
     <button type="button" class="ic" aria-label="Attach a document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5 12.6 19.9a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.6 7.3"/></svg></button>
     <button class="go" aria-label="Ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   </div>
 </form>
 
+<script>
+/* CII AI orb: the same particle sphere as the app, in CII blue. Any <canvas data-orb data-mood="..."> becomes one.
+   Moods read as emotions: happy hops, curious looks around, concerned shrinks and turns red, excited spins and sends rings. */
+(()=>{
+const M={idle:{r:.78,sp:.14,gr:0,br:.015,hz:.8,c:[11,61,145]},listening:{r:.85,sp:.09,gr:.05,br:.02,hz:.6,c:[11,61,145]},
+thinking:{r:.6,sp:.6,gr:.16,br:.05,hz:2.4,c:[45,90,170]},responding:{r:.8,sp:.2,gr:.42,br:.022,hz:1.3,c:[11,61,145]},
+happy:{r:.8,sp:.22,gr:.04,br:.03,hz:1.6,c:[11,61,145],hop:.09,hopHz:2.2},curious:{r:.78,sp:.05,gr:.06,br:.02,hz:.9,c:[40,70,160],tilt:.55},
+concerned:{r:.66,sp:.06,gr:.02,br:.012,hz:.5,c:[215,31,38],droop:.14},excited:{r:.86,sp:.9,gr:.12,br:.04,hz:3,c:[11,61,145],hop:.04,hopHz:3.2,pulse:1}};
+const K=['r','sp','gr','br','hz','hop','hopHz','tilt','droop','pulse'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,dpr=Math.min(2,devicePixelRatio||1),G=Math.PI*(3-Math.sqrt(5));
+const all=new Set();
+function mount(cv){if(cv._orb)return;const n=+cv.dataset.n||Math.round(Math.min(900,Math.max(240,(cv.clientWidth||30)*9)));const pts=[];
+ for(let i=0;i<n;i++){const y=1-i/(n-1)*2,r=Math.sqrt(Math.max(0,1-y*y)),t=G*i,k=.93+((i*2654435761>>>0)%1000)/1000*.12;pts.push([Math.cos(t)*r*k,y*k,Math.sin(t)*r*k,.6+((i*40503>>>0)%997)/997*2.3])}
+ const st={c:[11,61,145],rot:0,rip:[],lp:0};K.forEach(k=>st[k]=(M.idle[k]||0));cv._orb={pts,st};all.add(cv);
+ cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();st.rip.push({x:(e.clientX-b.left)*dpr,y:(e.clientY-b.top)*dpr,t:performance.now()})})}
+let last=0;
+function frame(now){const t=now/1000,dt=last?Math.min(.1,t-last):.016;last=t;
+ for(const cv of all){if(!cv.isConnected){all.delete(cv);continue}const w=cv.clientWidth;if(!w)continue;if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=w*dpr}
+  const {pts,st}=cv._orb,m=M[cv.dataset.mood]||M.idle,L=reduce?1:.055;K.forEach(k=>st[k]+=((m[k]||0)-st[k])*L);for(let c=0;c<3;c++)st.c[c]+=(m.c[c]-st.c[c])*L;
+  st.rot+=st.sp*dt;const W=cv.width,H=cv.height,cx=W/2,hopY=reduce?0:Math.abs(Math.sin(t*Math.PI*st.hopHz/2))*st.hop*H,cy=H/2+st.droop*H*.18-hopY;
+  if(!reduce&&st.pulse>.5&&now-st.lp>1100){st.rip.push({x:cx,y:cy,t:now});st.lp=now}
+  const R=W/2*st.r*(1+Math.sin(t*st.hz)*st.br),ctx=cv.getContext('2d'),col=`rgb(${st.c.map(Math.round)})`;ctx.clearRect(0,0,W,H);
+  const look=reduce?0:Math.sin(t*.9)*st.tilt,yaw=st.rot+look,pitch=-.22+st.tilt*.35*Math.sin(t*.6)-st.droop*1.4,sy=Math.sin(yaw),cyw=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),dot=Math.max(W/760,.2);
+  ctx.fillStyle=col;
+  for(let i=0;i<pts.length;i++){const p=pts[i],x1=p[0]*cyw+p[2]*sy;let z1=-p[0]*sy+p[2]*cyw;const y1=p[1]*cp-z1*sp;z1=p[1]*sp+z1*cp;
+   const ps=1.6/(1.6+z1*.9);let px=cx+x1*R*ps,py=cy+y1*R*ps*(1-st.droop*.35*(y1<0?1:0)),glow=0;
+   if(st.gr>.01){px+=Math.sin(t*17+i*13.7)*st.gr*R*.045;py+=Math.cos(t*15+i*9.3)*st.gr*R*.045}
+   for(const rp of st.rip){const age=(now-rp.t)/900;if(age>=1)continue;const ring=age*R*1.7,dd=Math.hypot(px-rp.x,py-rp.y),wv=1-Math.min(1,Math.abs(dd-ring)/(R*.16));if(wv>0){const a=wv*(1-age)*R*.11;px+=(px-rp.x)/(dd||1)*a;py+=(py-rp.y)/(dd||1)*a;glow=Math.max(glow,wv*(1-age)*.8)}}
+   ctx.globalAlpha=Math.max(.04,Math.min(1,(.16+(1-z1)/2*.74+glow*.45)*(W<200?1.1:.85)));ctx.beginPath();ctx.arc(px,py,p[3]*ps*dot*(1+glow*.6),0,6.2832);ctx.fill()}
+  ctx.globalAlpha=1;st.rip=st.rip.filter(r=>now-r.t<950)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const scan=()=>document.querySelectorAll('canvas[data-orb]').forEach(mount);
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('DOMContentLoaded',scan);scan();
+window.orbMood=(el,mood,ms,after)=>{el=typeof el==='string'?document.querySelector(el):el;if(!el)return;el.dataset.mood=mood;if(ms)setTimeout(()=>el.dataset.mood=after||'idle',ms)};
+})();
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1511,7 +1551,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.acts2 [data-act
 function turnH(q,a,live){
  const site=a.src.length&&a.src.every(k=>['web','priv','about','plat'].includes(k));const steps=a.gate?['Understood the question','Needs your business details']:site?['Understood the question','Checked the CII AI website']:['Understood the question','Searched trusted CII sources','Checked official data'];
  return `<div class="turn${live?' busy':''}"><div class="ub">${esc(q)}</div><div class="ab">
-  <div class="ahead"><svg class="mark" viewBox="0 0 100 100">${markSvg}</svg><span>CII AI</span><button class="trace" type="button">${live?'Working':a.gate?'Sign up to continue':site?'From the CII AI website':'Checked trusted CII and government sources'}</button></div>
+  <div class="ahead"><canvas data-orb data-mood="${live?'thinking':'idle'}" class="orbc" style="width:30px"></canvas><span>CII AI</span><button class="trace" type="button">${live?'Working':a.gate?'Sign up to continue':site?'From the CII AI website':'Checked trusted CII and government sources'}</button></div>
   <div class="tsteps">${steps.map(s=>`<div>${ico('check')}<span>${s}</span></div>`).join('')}</div>
   <div class="prose">${a.p.map(p=>`<p class="fade">${esc(p).replace(/\[(\d+)\]/g,'')}</p>`).join('')}</div>
   ${a.blocks.map(b=>`<div class="fade">${blockH(b)}</div>`).join('')}
@@ -1532,7 +1572,8 @@ function renderChat(){
   if(TURNS.length>1)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
   const d=reduce?0:1;let t=0;const st=[...el.querySelectorAll('.tsteps div')];
   st.forEach(s=>{t+=260*d;setTimeout(()=>s.classList.add('done'),t)});
-  t+=200*d;setTimeout(()=>{el.classList.remove('busy');el.querySelector('.trace').textContent='Searched '+st.length+' steps · 2.4 s'},t);
+  const ao=el.querySelector('canvas[data-orb]');orbMood('#cbOrb','thinking');
+ t+=200*d;setTimeout(()=>{el.classList.remove('busy');const gate=/Sign up/.test(el.querySelector('.trace')?.textContent||'');orbMood(ao,gate?'curious':'happy',2600);orbMood('#cbOrb',gate?'curious':'happy',2600,'listening');el.querySelector('.trace').textContent='Searched '+st.length+' steps · 2.4 s'},t);
   el.querySelectorAll('.fade').forEach(f=>{t+=150*d;setTimeout(()=>f.classList.add('in'),t)});
  }
 }
@@ -1580,7 +1621,7 @@ $('#heroForm').addEventListener('submit',e=>{e.preventDefault();ask($('#heroQ').
 const cb=$('#cbot'),cbB=$('#cbBody');
 function cbOpen(){cb.classList.add('open')}
 function cbClose(){cb.classList.remove('open')}
-function cbHello(){cbB.innerHTML=`<p class="hi">Hi, I'm CII AI.</p><p>Ask about your business, or about this website: plans, sign up, WhatsApp, privacy. Every answer shows its sources.</p><div class="sg">${['What is CII AI?','What does CII do?','What are CII Insights?','How is CII AI different from ChatGPT?','What plans are there?','Can I use it on WhatsApp?','Is my data safe?','How do I become a CII member?'].map(q=>`<button type="button" data-cb="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+function cbHello(){cbB.innerHTML=`<canvas data-orb data-mood="happy" id="hiOrb" class="orbc" style="width:64px;margin:0 0 6px -6px"></canvas><p class="hi">Hi, I'm CII AI.</p><p>Ask about your business, or about this website: plans, sign up, WhatsApp, privacy. Every answer shows its sources.</p><div class="sg">${['What is CII AI?','What does CII do?','What are CII Insights?','How is CII AI different from ChatGPT?','What plans are there?','Can I use it on WhatsApp?','Is my data safe?','How do I become a CII member?'].map(q=>`<button type="button" data-cb="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
 function cbAsk(q){q=(q||'').trim();if(!q)return;if($('#v-ask').classList.contains('on')){ask(q);return}
  TURNS.push({q,a:resolve(q)});$('#dockQ').value='';
  if(TURNS.length===1||!cbB.querySelector('.turn'))cbB.innerHTML='';
@@ -1588,10 +1629,12 @@ function cbAsk(q){q=(q||'').trim();if(!q)return;if($('#v-ask').classList.contain
  const el=[...cbB.querySelectorAll('.turn')].at(-1);el.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});
  const d=reduce?0:1;let t=0;const st=[...el.querySelectorAll('.tsteps div')];
  st.forEach(s=>{t+=260*d;setTimeout(()=>s.classList.add('done'),t)});
- t+=200*d;setTimeout(()=>{el.classList.remove('busy');const tr=el.querySelector('.trace');if(tr)tr.textContent='Searched '+st.length+' steps · 2.4 s'},t);
+ const ao=el.querySelector('canvas[data-orb]');orbMood('#cbOrb','thinking');
+ t+=200*d;setTimeout(()=>{el.classList.remove('busy');const gate=/Sign up/.test(el.querySelector('.trace')?.textContent||'');orbMood(ao,gate?'curious':'happy',2600);orbMood('#cbOrb',gate?'curious':'happy',2600,'listening');const tr=el.querySelector('.trace');if(tr)tr.textContent='Searched '+st.length+' steps · 2.4 s'},t);
  el.querySelectorAll('.fade').forEach(f=>{t+=150*d;setTimeout(()=>f.classList.add('in'),t)});}
 $('#dock').addEventListener('submit',e=>{e.preventDefault();cbAsk($('#dockQ').value)});
-$('#dockQ').addEventListener('focus',()=>{if($('#v-ask').classList.contains('on'))return;if(!cbB.innerHTML)cbHello();cbOpen()});
+$('#dockQ').addEventListener('focus',()=>orbMood('#dockOrb','listening'));$('#dockQ').addEventListener('blur',()=>orbMood('#dockOrb','idle'));
+$('#dockQ').addEventListener('focus',()=>{if($('#v-ask').classList.contains('on'))return;if(!cbB.innerHTML){cbHello();orbMood('#hiOrb','happy',2600)}cbOpen()});
 cbB.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(b){e.preventDefault();e.stopPropagation();cbAsk(b.dataset.cb)}});
 $('#cbClose').onclick=cbClose;$('#cbFull').onclick=()=>{cbClose();fresh=false};
 document.addEventListener('pointerdown',e=>{if(cb.classList.contains('open')&&!e.target.closest('#cbot,#dock'))cbClose()});
