@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 export type AdvisorId = 'cii' | 'setu' | 'saathi' | 'niti' | 'nivida' | 'vyapar'
 
 export const ADVISORS: { id: AdvisorId; name: string; role: string; line: string; tint: string; bg: string; skills: string[]; sources: string[] }[] = [
-  { id: 'cii', name: 'CII AI', role: 'Your business assistant', line: 'Ask anything. I pull from 7 CII sources and the open web, and hand you to a specialist when it helps.', tint: '#0a0a0a', bg: '#f1f1ef', skills: ['Answer with sources', 'Summarise a document', 'Translate to Hindi'], sources: ['All CII sources', 'Verified web'] },
+  { id: 'cii', name: 'CII AI', role: 'Your generalist', line: 'I can do everything the advisors do. They each go deep on one job; I give you the general focus, and bring one in when it helps.', tint: '#0a0a0a', bg: '#f1f1ef', skills: ['Answer with sources', 'Summarise a document', 'Translate to Hindi'], sources: ['All CII sources', 'Verified web'] },
   { id: 'setu', name: 'Network', role: 'Find the right people', line: 'I find the right people in the CII network, explain why they matter, and draft the intro for you to approve.', tint: '#0a0a0a', bg: '#f1f1ef', skills: ['Find buyers', 'Find suppliers', 'Draft intro', 'Track replies'], sources: ['CII Business Network', 'Events', 'MyCII directory'] },
   { id: 'saathi', name: 'Mentor', role: 'Goals and check-ins', line: 'I check in every week, help you set goals, and connect you with founders who have solved the same problem.', tint: '#0a0a0a', bg: '#f1f1ef', skills: ['Weekly check-in', 'Goal tracking', 'Find a mentor'], sources: ['CII Mentors', 'Intelscribe sessions', 'Best practices'] },
   { id: 'niti', name: 'Policy', role: 'Rules, schemes, compliance', line: 'I watch notifications, schemes and QCOs for your HS codes, and turn each change into a plan with deadlines.', tint: '#0a0a0a', bg: '#f1f1ef', skills: ['Policy watch', 'Scheme eligibility', 'Compliance plan'], sources: ['Govt notifications', 'CII Policy Advocacy', 'Gazette'] },
@@ -13,6 +13,20 @@ export const ADVISORS: { id: AdvisorId; name: string; role: string; line: string
 ]
 
 export const advisor = (id: AdvisorId) => ADVISORS.find(a => a.id === id)!
+
+/** What each advisor is for: one dedicated job, one continuous chat. */
+export const ABOUT: Record<AdvisorId, { goal: string; experience: string; starters: string[]; last?: { me: string; ai: string; when: string } }> = {
+  cii: { goal: 'Answer anything about your business, with sources, in English or Hindi.', experience: 'One chat for everything. When a question needs depth, I hand it to the right advisor and bring the answer back here.', starters: ['How do US tariffs and CBAM affect my auto component exports?', 'Which CII events on manufacturing are in Delhi NCR this month?'] },
+  setu: { goal: 'Get you two warm buyer or supplier conversations a month.', experience: 'Tell me who you need. I shortlist members, explain why each one fits, draft the intro, and wait for your approval before anything is sent.', starters: ['Find me EU buyers for forged flanges', 'Who in NCR does forging simulation?'], last: { me: 'Find me a die-steel supplier near Faridabad', ai: 'Shortlisted 3. Priya Sinha in Jamshedpur replied yes, call booked Thursday.', when: '3 days ago' } },
+  saathi: { goal: 'Help you set three goals a quarter and actually hit them.', experience: 'A weekly 5-minute check-in on WhatsApp or here. I remember last week, nudge you, and find a founder who solved the same problem.', starters: ['Set my goals for Q1', 'I want to double exports in two years'], last: { me: 'Check in: Q4 goals', ai: '2 of 3 on track. CBAM report is the one at risk.', when: 'Last Monday' } },
+  niti: { goal: 'Make sure no rule, scheme or QCO catches you by surprise.', experience: 'I watch every notification for your HS codes. Each change becomes a plan with dates, and I remind you before each one.', starters: ['Which schemes am I eligible for?', 'What does the new BIS QCO mean for me?'], last: { me: 'Does the steel QCO cover my flanges?', ai: 'Yes, from 1 March 2027. Start BIS testing this week to be safe.', when: '2 hours ago' } },
+  nivida: { goal: 'Win more of the tenders that fit you, with less paperwork.', experience: 'Every morning I score new tenders against your products and past bids, pre-fill the documents, and leave you only to review and sign.', starters: ['Show tenders closing this week', 'Pre-fill the NHAI bearings bid'], last: { me: 'Any railway tenders for couplers?', ai: 'One at ₹2.4 Cr, 84% fit. Draft is 14 of 17 fields done.', when: 'Yesterday' } },
+  vyapar: { goal: 'Show you where to sell next, in numbers your bank will trust.', experience: 'Ask about a market or product. I compare countries, duties and demand, and build a report or deck you can take to your board.', starters: ['Compare Germany and Italy for my flanges', 'Build an export-readiness report'] },
+}
+
+/** The advisors a member chose (onboarding recommends two). CII AI is always there. */
+export const readMine = (): AdvisorId[] => { try { const v = JSON.parse(localStorage.getItem('cii-my-advisors') || ''); return Array.isArray(v) ? v : ['niti', 'setu'] } catch { return ['niti', 'setu'] } }
+export const saveMine = (v: AdvisorId[]) => { localStorage.setItem('cii-my-advisors', JSON.stringify(v)); window.dispatchEvent(new Event('cii-mine')) }
 
 
 export const HUE: Record<AdvisorId, string> = { cii: '#1f1f1f', setu: '#4285f4', saathi: '#34a853', niti: '#ea4335', nivida: '#f29900', vyapar: '#a142f4' }

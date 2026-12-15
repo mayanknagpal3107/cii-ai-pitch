@@ -7,7 +7,7 @@ import { spring } from './kit'
 const STEPS: { sel: string; t: string; d: string; mood: OrbMood }[] = [
   { sel: '[data-tour="feed"]', t: 'This is your Home', d: 'A feed made for you: policy changes, tenders, people to meet and insights, ranked by what matters to your business today.', mood: 'happy' },
   { sel: '[data-tour="bot-cii"]', t: 'Meet CII AI, your main assistant', d: 'Ask anything, by text or voice, in English or Hindi. It knows your profile and uses only trusted CII sources.', mood: 'excited' },
-  { sel: '[data-tour="bots"]', t: 'Specialist advisors', d: 'Network, Mentor, Policy, Tenders and Business. Each one is an expert you can chat with or hand a task to.', mood: 'curious' },
+  { sel: '[data-tour="bots"]', t: 'Your advisors', d: 'CII AI plus two specialists picked for you. Each one does one job, in its own continuous chat. Find more, or make your own, in the Library.', mood: 'curious' },
   { sel: '[data-tour="nav-library"]', t: 'Library of widgets and plugins', d: 'Add a compliance calendar, GST filer, policy tracker or events map to your Home in one tap.', mood: 'curious' },
   { sel: '[data-tour="nav-chats"]', t: 'All your chats', d: 'Every conversation with CII AI and the advisors, searchable. Pin the ones you come back to.', mood: 'happy' },
   { sel: '[data-tour="profile"]', t: 'Your profile', d: 'What CII AI knows about you and your company. Check it, edit it, or export it any time.', mood: 'happy' },

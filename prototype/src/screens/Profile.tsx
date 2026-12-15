@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check, Pencil, Smartphone, Puzzle, Globe, ArrowUpRight, Bookmark, FileSignature, Compass } from 'lucide-react'
+import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check, Pencil, ArrowUpRight, Bookmark, FileSignature, Compass } from 'lucide-react'
 import { HsPicker, SearchChips } from '../ui/Pickers'
+import { SURFACES, INSIDE, CII_EMAIL } from '../ui/ecosystem'
 import { AREAS, SECTORS, NETWORKING, SUGGEST, hsFind } from '../ui/profileOptions'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import { readAuth } from './Auth'
@@ -96,26 +97,25 @@ function AboutTab({ go }: { go: (r: Route) => void }) {
   )
 }
 
-function Ecosystem() {
-  const apps = [
-    { I: Smartphone, t: 'CII app', d: 'Android and iOS · voice in Hindi, widgets on your home screen', a: 'Get the app' },
-    { I: Puzzle, t: 'CII Chrome extension', d: 'Ask CII AI about any page: a tender, a policy PDF, a buyer site', a: 'Add to Chrome' },
-    { I: Globe, t: 'CII web app', d: 'ciiai.cii.in · the same account and chats, in any browser', a: 'Open', href: 'https://ciiai.cii.in' },
-    { I: MessageCircle, t: 'WhatsApp', d: 'Your morning brief and alerts, and voice notes in Hindi', a: 'Connected', on: true },
-  ]
+function Ecosystem({ go }: { go: (r: Route) => void }) {
   return (
     <div style={{ marginTop: 26 }}>
-      <div style={{ fontWeight: 500, fontSize: 16, marginBottom: 2 }}>The CII ecosystem</div>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>One account, everywhere you work. Your profile and chats follow you.</div>
+      <div style={{ fontWeight: 500, fontSize: 16, marginBottom: 2 }}>CII AI everywhere</div>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>One account across the CII ecosystem. Your profile, advisors and chats follow you.</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
-        {apps.map(x => (
+        {SURFACES.map(x => (
           <motion.div key={x.t} whileHover={{ y: -2 }} className="card" style={{ padding: 16, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'center' }}>
             <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={19} /></span>
             <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span><span className="muted" style={{ fontSize: 12.5 }}>{x.d}</span></span>
-            {x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a> : <button className={'btn sm ' + (x.on ? 'ghost' : 'primary')}>{x.on && <Check size={12} />} {x.a}</button>}
+            {x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a> : <button className={'btn sm ' + (x.on ? 'ghost' : 'primary')} onClick={() => x.route && go(x.route)}>{x.on && <Check size={12} />} {x.a}</button>}
           </motion.div>
         ))}
       </div>
+      <div style={{ fontWeight: 500, fontSize: 14, margin: '18px 0 8px' }}>Built into other CII apps</div>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        {INSIDE.map(x => <span key={x.t} className="card" style={{ padding: '10px 14px', boxShadow: 'none', fontSize: 13 }}><b style={{ fontWeight: 500 }}>{x.t}</b> <span className="muted">· {x.d}</span></span>)}
+      </div>
+      <div className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>Email CII AI at <b style={{ fontWeight: 500, color: 'var(--ink)' }}>{CII_EMAIL}</b> (placeholder address).</div>
     </div>
   )
 }
@@ -211,7 +211,7 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
         )}
       </AnimatePresence>
 
-      <Ecosystem />
+      <Ecosystem go={go} />
 
       {/* admin portal lives under profile */}
       <motion.button whileHover={{ y: -2 }} onClick={() => go('control')} className="card"

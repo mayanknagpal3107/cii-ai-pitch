@@ -126,7 +126,7 @@ function Choose({ mode, idTab, setIdTab, ident, setIdent, onOAuth, onOtp }: {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div>
-        <h1 className="h1" style={{ fontSize: 34 }}>{mode === 'login' ? 'Welcome back' : 'Create your CII AI account'}</h1>
+        <h1 className="h1" style={{ fontSize: 34 }}><span className="gtext">{mode === 'login' ? 'Welcome back' : 'Create your CII AI account'}</span></h1>
         <p className="sub">{mode === 'login'
           ? 'Log in to your growth co-pilot.'
           : 'Sign in once. We fill in your profile and company for you, so there is no form.'}</p>
@@ -408,7 +408,7 @@ function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mod
           <div>
             <Orb size={64} mood={step < 4 ? 'thinking' : 'listening'} particles={700} />
             <div className="meta" style={{ marginTop: 14 }}>{step < 4 ? 'CII AI is setting up your account' : 'Done'}</div>
-            <h1 style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 38, letterSpacing: '-0.02em', lineHeight: 1.1, margin: '8px 0 0' }}>{step < 4 ? <>Getting to know you, Rakesh</> : <>Is this you?</>}</h1>
+            <h1 style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 38, letterSpacing: '-0.02em', lineHeight: 1.1, margin: '8px 0 0' }}>{step < 4 ? <>Getting to know you, Rakesh</> : <>Is this you?</>}</h1>
             <p className="sub">{step < 4 ? 'Pulling what is already public, so you never fill a form.' : 'Tick what is right, edit what is not. Nothing is saved until you continue.'}</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>

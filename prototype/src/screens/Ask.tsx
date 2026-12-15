@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Mic, Check, Bell, MessageCircle, ThumbsUp, ThumbsDown, Copy, Globe, FileText, Landmark, Radio, Sparkles, Download, Presentation, ShieldCheck, Mail, CornerDownRight, Keyboard } from 'lucide-react'
 import Orb, { type OrbMood } from '../ui/Orb'
-import { ADVISORS, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
+import { ABOUT, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
 import { ease, spring, TextSwap, Typewriter, NumberRoll } from '../ui/kit'
 import type { Route } from '../App'
 import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
@@ -219,8 +219,7 @@ const ASK_VOICE: VoiceLine[] = [
 ]
 
 /* ---------- screen ---------- */
-export default function Ask({ go }: { go: (r: Route) => void }) {
-  const [who, setWho] = useState<AdvisorId>('cii')
+export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?: AdvisorId }) {
   const [mode, setMode] = useState<'text' | 'voice'>(() => (sessionStorage.getItem('cii-voice') ? (sessionStorage.removeItem('cii-voice'), 'voice') : 'text'))
   const att = useAttachments()
   const [phase, setPhase] = useState<'idle' | 'thinking' | 'answer'>('idle')
@@ -253,28 +252,42 @@ export default function Ask({ go }: { go: (r: Route) => void }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 56px)' }}>
-      <div style={{ borderBottom: '1px solid var(--line-2)', padding: '12px 28px', display: 'flex', gap: 8, alignItems: 'center', overflowX: 'auto' }}>
-        <span className="meta" style={{ marginRight: 4 }}>Advisor</span>
-        {ADVISORS.map(x => (
-          <button key={x.id} onClick={() => setWho(x.id)} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px 4px 4px', borderRadius: 999, border: '1px solid ' + (who === x.id ? 'transparent' : 'var(--line)'), background: 'var(--panel)', flex: 'none' }}>
-            {who === x.id && <motion.span layoutId="adv-pill" transition={spring} style={{ position: 'absolute', inset: -1, borderRadius: 999, border: '1.5px solid ' + x.tint }} />}
-            <AdvisorIcon id={x.id} size={26} live={phase === 'thinking' && who === x.id} />
-            <span style={{ fontWeight: 500, fontSize: 13 }}>{x.name}</span>
-          </button>
-        ))}
+      <div style={{ borderBottom: '1px solid var(--line-2)', padding: '10px 28px', display: 'flex', gap: 12, alignItems: 'center' }}>
+        <AdvisorIcon id={who} size={30} live={phase === 'thinking'} />
+        <div style={{ lineHeight: 1.25 }}><div style={{ fontWeight: 500 }}>{a.name}</div><div className="muted" style={{ fontSize: 12 }}>{a.role} · one continuous chat</div></div>
+        <span style={{ flex: 1 }} />
+        <button className="btn ghost sm" onClick={() => go('advisors')}>Other bots</button>
       </div>
 
       <div style={{ flex: 1, maxWidth: 860, width: '100%', margin: '0 auto', padding: '28px 28px 24px' }}>
         {phase === 'idle' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ textAlign: 'center', padding: '56px 0 28px' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}><Orb size={120} mood="curious" particles={1200} label="CII AI" /></div>
-            <h1 className="h1" style={{ fontSize: 34 }}>{a.name}<span className="muted"> · {a.role}</span></h1>
-            <p className="sub" style={{ maxWidth: 520, margin: '10px auto 0' }}>{a.line}</p>
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ padding: '28px 0 20px' }}>
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>{who === 'cii' ? <Orb size={120} mood="curious" particles={1200} label="CII AI" /> : <AdvisorIcon id={who} size={88} />}</div>
+              <h1 className="h1" style={{ fontSize: 34 }}><span className={who === 'cii' ? 'gtext' : undefined}>{a.name}</span><span className="muted"> · {a.role}</span></h1>
+              <p className="sub" style={{ maxWidth: 540, margin: '10px auto 0' }}>{a.line}</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 10, marginTop: 22 }}>
+              {([['Role', a.role], ['Goal', ABOUT[who].goal], ['How it works', ABOUT[who].experience]] as const).map(([k, v], i) => (
+                <motion.div key={k} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.07 }} className="card" style={{ padding: 14, boxShadow: 'none' }}>
+                  <div className="meta" style={{ fontSize: 10.5, marginBottom: 4 }}>{k}</div><div style={{ fontSize: 13.5, lineHeight: 1.45 }}>{v}</div>
+                </motion.div>
+              ))}
+            </div>
+            {ABOUT[who].last && (
+              <div style={{ marginTop: 22 }}>
+                <div className="meta" style={{ textAlign: 'center', marginBottom: 10 }}>Earlier in this chat · {ABOUT[who].last!.when}</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, opacity: 0.75 }}>
+                  <div style={{ alignSelf: 'flex-end', background: 'var(--sunk)', padding: '8px 12px', borderRadius: '14px 14px 4px 14px', fontSize: 14 }}>{ABOUT[who].last!.me}</div>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14 }}><AdvisorIcon id={who} size={22} /> {ABOUT[who].last!.ai}</div>
+                </div>
+              </div>
+            )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', marginTop: 24 }}>
-              <div className="meta">Asked by members this week</div>
-              {[Q, 'Connect me with someone from Delhi who is into forging and casting simulations', 'Which CII events on manufacturing or AI are happening in Delhi NCR in the next 30 days?'].map((s, i) => (
+              <div className="meta">Try asking</div>
+              {(who === 'cii' ? [Q, ...ABOUT.cii.starters.slice(1)] : ABOUT[who].starters).map((s, i) => (
                 <motion.button key={s} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.08 }} whileHover={{ x: 3 }}
-                  className="chip line" style={{ height: 'auto', minHeight: 34, padding: '6px 14px', fontSize: 13, whiteSpace: 'normal', textAlign: 'left' }} onClick={i === 0 ? run : i === 1 ? () => go('connect') : undefined}>
+                  className="chip line" style={{ height: 'auto', minHeight: 34, padding: '6px 14px', fontSize: 13, whiteSpace: 'normal', textAlign: 'left' }} onClick={who === 'setu' ? () => go('connect') : run}>
                   <CornerDownRight size={12} /> {s}
                 </motion.button>
               ))}
