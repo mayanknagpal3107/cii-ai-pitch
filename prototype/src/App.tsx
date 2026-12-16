@@ -12,6 +12,7 @@ import Ask from './screens/Ask'
 import Connect from './screens/Connect'
 import Onboarding from './screens/Onboarding'
 import Plans from './screens/Plans'
+import Billing from './screens/Billing'
 import WhatsApp from './screens/WhatsApp'
 import Admin from './screens/admin/Admin'
 import { usePlan } from './ui/plan'
@@ -25,7 +26,7 @@ import Mobile from './screens/Mobile'
 import Extension from './screens/Extension'
 import Connector from './screens/Connector'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile' | 'extension' | 'connector'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile' | 'extension' | 'connector' | 'billing'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
@@ -47,7 +48,7 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
 
 const readHash = (): Route => {
   const h = location.hash.replace('#', '').split('/')[0] as Route
-  return h === 'login' || h === 'signup' || NAV.some(n => n.id === h) ? h : 'today'
+  return h === 'login' || h === 'signup' || h === 'billing' || NAV.some(n => n.id === h) ? h : 'today'
 }
 
 export default function App() {
@@ -183,6 +184,7 @@ export default function App() {
                 {route === 'connect' && <Connect />}
                 {route === 'advisors' && <Library go={go} openBot={openBot} start="Bots" />}
                 {route === 'plans' && <Plans go={go} />}
+                {route === 'billing' && <Billing go={go} />}
                 {route === 'whatsapp' && <WhatsApp />}
                 {route === 'chats' && <Chats go={go} />}
                 {route === 'inbox' && <Inbox go={go} />}

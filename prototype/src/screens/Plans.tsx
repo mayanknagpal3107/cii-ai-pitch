@@ -62,7 +62,7 @@ export default function Plans({ go }: { go?: (r: Route) => void }) {
           </div>
           <div style={{ fontSize: 12.5, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <RefreshCw size={15} style={{ flex: 'none', marginTop: 2, color: 'var(--cii)' }} />
-            <span className="muted">Run out early? Top up tokens once this month's run out. Top-up tokens carry over only when you renew.</span>
+            <span className="muted">Run out early? Top up tokens once this month's run out. Top-up tokens carry over only when you renew. <button onClick={() => go?.('billing')} style={{ color: 'var(--cii)', fontWeight: 500 }}>Billing and invoices</button></span>
           </div>
         </motion.div>
 

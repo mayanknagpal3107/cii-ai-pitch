@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X, Check, Search, Upload, FileText } from 'lucide-react'
 import { NumberRoll, ease, spring } from '../../ui/kit'
 
 export type Health = 'ok' | 'warn' | 'down' | 'paused' | 'new'
@@ -157,3 +157,39 @@ export const Field = ({ l, children, hint }: { l: ReactNode; children: ReactNode
     {l}{children}{hint && <span className="muted" style={{ fontWeight: 400, fontSize: 11.5 }}>{hint}</span>}
   </label>
 )
+
+/** Small toast for admin actions. Returns [say, node]; render node once. */
+export function useToast(): [(t: string) => void, ReactNode] {
+  const [t, setT] = useState<string | null>(null)
+  const say = (m: string) => { setT(m); setTimeout(() => setT(x => (x === m ? null : x)), 2600) }
+  const node = createPortal(<AnimatePresence>{t && (
+    <motion.div key={t} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} transition={spring}
+      style={{ position: 'fixed', bottom: 24, left: '50%', translate: '-50% 0', background: '#141414', color: '#fff', padding: '11px 16px', borderRadius: 12, fontSize: 13.5, zIndex: 90, display: 'flex', gap: 8, alignItems: 'center', boxShadow: '0 16px 40px rgba(0,0,0,.25)', maxWidth: 'calc(100vw - 32px)' }}>
+      <Check size={14} /> {t}
+    </motion.div>
+  )}</AnimatePresence>, document.body)
+  return [say, node]
+}
+
+export function SearchBox({ v, set, ph }: { v: string; set: (s: string) => void; ph: string }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid var(--line)', borderRadius: 10, padding: '0 10px', height: 34, flex: '1 1 220px', minWidth: 0 }}>
+      <Search size={14} color="var(--mute)" /><input value={v} onChange={e => set(e.target.value)} placeholder={ph} aria-label={ph} style={{ border: 'none', outline: 'none', fontSize: 13, flex: 1, minWidth: 0, background: 'transparent' }} />
+      {v && <button aria-label="Clear search" onClick={() => set('')}><X size={13} color="var(--mute)" /></button>}
+    </div>
+  )
+}
+
+/** A fake file picker: shows the chosen name, nothing is uploaded. */
+export function FilePick({ label, files, set, multi }: { label: string; files: string[]; set: (f: string[]) => void; multi?: boolean }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', border: '1px dashed var(--line)', borderRadius: 10, padding: 8, background: '#fafaf9' }}>
+      <label className="btn ghost sm" style={{ cursor: 'pointer' }}>
+        <Upload size={13} /> {label}
+        <input type="file" multiple={multi} style={{ display: 'none' }} onChange={e => { const n = Array.from(e.target.files ?? []).map(f => f.name); if (n.length) set(multi ? [...files, ...n].slice(0, 10) : n.slice(0, 1)) }} />
+      </label>
+      {files.length === 0 && <span className="muted" style={{ fontSize: 12.5 }}>No file chosen</span>}
+      {files.map(f => <span key={f} className="chip" style={{ height: 24, fontSize: 12 }}><FileText size={11} /> {f}<button aria-label={'Remove ' + f} onClick={() => set(files.filter(x => x !== f))}><X size={11} /></button></span>)}
+    </div>
+  )
+}

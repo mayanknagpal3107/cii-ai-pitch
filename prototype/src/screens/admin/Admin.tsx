@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart } from 'lucide-react'
+import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart, ScrollText, TrendingUp, Clapperboard, FileText, FileCheck2 } from 'lucide-react'
 import type { Route } from '../../App'
 import { ease, spring, stagger, rise } from '../../ui/kit'
 import { readBots, saveBots, type CustomBot } from '../../ui/BotBuilder'
@@ -13,19 +13,29 @@ import Revenue from './Revenue'
 import Members from './Members'
 import Usage from './Usage'
 import Feedback from './Feedback'
+import Prompts from './Prompts'
+import Conversion from './Conversion'
+import Insights from './Insights'
+import Pages from './Pages'
+import Consent from './Consent'
 
-export type Tab = 'usage' | 'feedback' | 'overview' | 'platform' | 'models' | 'sources' | 'apis' | 'plans' | 'members' | 'review'
+export type Tab = 'usage' | 'feedback' | 'prompts' | 'conversion' | 'insights' | 'pages' | 'consent' | 'overview' | 'platform' | 'models' | 'sources' | 'apis' | 'plans' | 'members' | 'review'
 const TABS: { id: Tab; l: string; I: typeof Gem; g?: string }[] = [
   { id: 'overview', l: 'Overview', I: LayoutDashboard },
   { id: 'platform', l: 'Health and uptime', I: Activity, g: 'Platform' },
-  { id: 'models', l: 'Models and prompts', I: Cpu },
+  { id: 'models', l: 'Models and routing', I: Cpu },
+  { id: 'prompts', l: 'Prompts', I: ScrollText },
   { id: 'sources', l: 'Data sources', I: Database, g: 'Data' },
   { id: 'apis', l: 'Integrations', I: Plug },
   { id: 'plans', l: 'Plans and revenue', I: Gem, g: 'Business' },
   { id: 'members', l: 'Members and teams', I: Users },
   { id: 'usage', l: 'Usage analytics', I: BarChart3, g: 'Insights' },
+  { id: 'conversion', l: 'Trial to paid', I: TrendingUp },
   { id: 'feedback', l: 'Feedback', I: MessageSquareHeart },
+  { id: 'insights', l: 'Insights videos', I: Clapperboard, g: 'Content' },
+  { id: 'pages', l: 'Web pages', I: FileText },
   { id: 'review', l: 'Bot and answer review', I: ShieldCheck, g: 'Trust' },
+  { id: 'consent', l: 'Consent', I: FileCheck2 },
 ]
 const readTab = (): Tab => { const t = location.hash.split('/')[1] as Tab; return TABS.some(x => x.id === t) ? t : 'overview' }
 
@@ -39,6 +49,7 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
     sources: [SOURCES.filter(s => s.h === 'down' || s.h === 'warn').length, true],
     apis: [APIS.filter(a => a.h === 'warn' || a.h === 'down').length, false],
     feedback: [3, false],
+    insights: [1, true],
     review: [readBots().filter(b => b.status === 'pending').length + 2 + 3, false],
   }
   return (
@@ -99,6 +110,11 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
               {tab === 'review' && <Review />}
               {tab === 'usage' && <Usage />}
               {tab === 'feedback' && <Feedback />}
+              {tab === 'prompts' && <Prompts />}
+              {tab === 'conversion' && <Conversion />}
+              {tab === 'insights' && <Insights />}
+              {tab === 'pages' && <Pages />}
+              {tab === 'consent' && <Consent />}
             </motion.div>
           </AnimatePresence>
         </div>
