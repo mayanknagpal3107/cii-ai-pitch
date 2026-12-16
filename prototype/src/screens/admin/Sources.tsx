@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { Plus, Globe, Plug, Smartphone, Rss, Upload, Database, Video, Search, Play, Pause, Trash2, Lock, Check, Loader2, AlertTriangle, X } from 'lucide-react'
+import { Plus, Globe, Plug, Smartphone, Rss, Upload, Database, Video, Search, Play, Pause, Trash2, Lock, Check, Loader2, AlertTriangle, X, FileText } from 'lucide-react'
 import { rise, stagger, spring, ease } from '../../ui/kit'
 import { Head, Kpi, Pill, Toggle, Drawer, Modal, Field, Table, Row } from './ui'
 import { SOURCES, type Source, type SourceType } from './data'
@@ -15,6 +15,15 @@ const TYPES: { t: SourceType; d: string; ph: string }[] = [
   { t: 'Database', d: 'Sync from a CII database', ph: 'KM repository · read replica' },
   { t: 'Video', d: 'Transcribe videos and read on-screen text', ph: 'CII YouTube channel' },
 ]
+const DOMAINS: Record<string, string[]> = {
+  gov: ['egazette.gov.in', 'dgft.gov.in', 'cbic.gov.in', 'bis.gov.in', 'msme.gov.in'], dgft: ['dgft.gov.in', 'content.dgft.gov.in'], gaz: ['egazette.gov.in'], cbic: ['cbic.gov.in', 'taxinformation.cbic.gov.in'],
+  bis: ['bis.gov.in', 'services.bis.gov.in'], gem: ['gem.gov.in', 'bidplus.gem.gov.in'], pib: ['pib.gov.in'], cbam: ['taxation-customs.ec.europa.eu', 'eur-lex.europa.eu'], wbidc: ['wbidc.com', 'wbindustries.gov.in'],
+  news: ['ibef.org', 'rbi.org.in', 'sidbi.in', 'investindia.gov.in', 'fieo.org'], 'mycii-app': ['api.mycii.example.in/feed'], tend: ['api.mycii.example.in/tenders'], b2b: ['api.mycii.example.in/members'], ev: ['api.cii.example.in/events'],
+  km: ['km-db.cii.internal'], pa: ['policy-db.cii.internal'], intel: ['Uploads › Intelscribe'], ins: ['Uploads › Insights'],
+}
+const SAMPLES: Record<string, string[]> = {
+  gaz: ['Notification S.O. 5512(E): steel QCO amendment', 'Notification G.S.R. 801(E): customs tariff'], gov: ['DGFT Trade Notice 41/2026', 'CBIC Circular 22/2026-Customs', 'BIS QCO: flanges and fittings'],
+}
 const COLS = 'minmax(0,1.7fr) 92px 112px 92px 96px 72px 96px 40px'
 const PriDots = ({ p, onSet }: { p: number; onSet?: (n: 1 | 2 | 3 | 4 | 5) => void }) => (
   <span style={{ display: 'flex', gap: 3 }} title={'Priority ' + p + ' of 5'}>
@@ -118,7 +127,21 @@ export default function Sources() {
 function SourceDetail({ s, upd, remove }: { s: Source; upd: (p: Partial<Source>) => void; remove: () => void }) {
   const [run, setRun] = useState<'idle' | 'run' | 'done'>('idle')
   const [confirm, setConfirm] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [doms, setDoms] = useState<string[]>(DOMAINS[s.id] ?? [s.where])
+  const [dom, setDom] = useState('')
+  const [dropped, setDropped] = useState<string | null>(null)
   const I = TYPE_ICON[s.type]
+  const web = s.type === 'Website' || s.type === 'Feed'
+  const props: [string, string][] = [
+    ['Source ID', 'src_' + s.id], ['Kind', s.kind === 'Internal' ? 'CII internal' : 'External'], ['How it is read', s.method], ['Owner', s.owner],
+    ['Added', s.h === 'new' ? 'Today by Ananya Rao' : '14 Mar 2026 by CII AI team'], ['Languages', web ? 'English, Hindi' : 'English'],
+    ['File types', web ? 'HTML, PDF' : s.type === 'Video' ? 'MP4, captions, on-screen text' : s.type === 'Upload' ? 'Audio, PDF, Word' : 'JSON records'],
+    ['Crawl depth', web ? '3 links from the start page' : 'n/a'], ['Rate limit', web ? '1 page every 2 s, polite' : s.type === 'API' ? '60 calls a minute' : 'n/a'],
+    ['Sign-in', s.type === 'API' ? 'API key in secrets vault' : s.kind === 'Internal' ? 'CII network only' : 'Public'], ['robots.txt', web ? 'Respected' : 'n/a'],
+    ['Keeps documents', s.fresh], ['Added this week', s.docs ? Math.round(s.docs * 0.012).toLocaleString('en-IN') + ' documents' : 'Live'], ['Cited in answers', s.docs ? (s.pri * 3.1).toFixed(1) + '% last month' : 'Unverified label'],
+    ['Sectors tagged', s.kind === 'Internal' ? 'All 129 sectors' : 'Trade, Manufacturing'], ['Last error', s.h === 'down' ? '14 Dec 16:02 · 0 items parsed' : s.h === 'warn' ? 'Timeout after 30 s' : 'None in 30 days'],
+  ]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', paddingRight: 40 }}>
@@ -157,19 +180,76 @@ function SourceDetail({ s, upd, remove }: { s: Source; upd: (p: Partial<Source>)
           </div>
         </div>
       )}
+      <div>
+        <div className="meta" style={{ marginBottom: 6 }}>{web ? 'Domains it reads' : 'Where it reads from'} · {doms.length}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+          <AnimatePresence initial={false}>
+            {doms.map(d => (
+              <motion.span key={d} layout initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} className="chip line" style={{ height: 28, gap: 6, fontFamily: 'var(--mono)', fontSize: 11.5 }}>
+                {d}<button aria-label={'Remove ' + d} title="Stop reading this domain" onClick={() => { setDoms(x => x.filter(y => y !== d)); setDropped(d) }} style={{ color: 'var(--mute)', display: 'flex' }}><X size={11} /></button>
+              </motion.span>
+            ))}
+          </AnimatePresence>
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <input className="adm-in" style={{ height: 34, fontSize: 12.5 }} placeholder={web ? 'Add a domain, e.g. commerce.gov.in' : 'Add an endpoint or folder'} value={dom} onChange={e => setDom(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && dom.trim()) { setDoms(x => [...x, dom.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')]); setDom('') } }} />
+          <button className="btn ghost sm" style={{ height: 34 }} disabled={!dom.trim()} onClick={() => { setDoms(x => [...x, dom.trim().replace(/^https?:\/\//, '').replace(/\/$/, '')]); setDom('') }}><Plus size={13} /> Add</button>
+        </div>
+        <AnimatePresence>{dropped && (
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, fontSize: 12.5, color: '#8a4b0b', background: '#fff7e6', borderRadius: 10, padding: '8px 10px' }}>
+            <AlertTriangle size={13} /><span style={{ flex: 1 }}>{dropped} removed. Its documents leave answers after the next read.</span>
+            <button style={{ fontWeight: 500, color: 'var(--cii)' }} onClick={() => { setDoms(x => [...x, dropped]); setDropped(null) }}>Undo</button>
+          </motion.div>
+        )}</AnimatePresence>
+      </div>
+
+      <div>
+        <div className="meta" style={{ marginBottom: 6 }}>Properties</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid var(--line-2)', borderRadius: 12, overflow: 'hidden' }}>
+          {props.map(([k, v], i) => (
+            <div key={k} style={{ padding: '8px 10px', borderTop: i > 1 ? '1px solid var(--line-2)' : 'none', borderLeft: i % 2 ? '1px solid var(--line-2)' : 'none', minWidth: 0 }}>
+              <div className="meta" style={{ fontSize: 10 }}>{k}</div><div className="ell" style={{ fontSize: 12.5, color: k === 'Last error' && s.h === 'down' ? '#d71f26' : undefined }} title={v}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="meta" style={{ marginBottom: 6 }}>Latest documents</div>
+        {(SAMPLES[s.id] ?? [s.name + ': update ' + (s.docs % 97), s.name + ': circular ' + (s.docs % 41), s.name + ': report ' + (s.docs % 13)]).map((d, i) => (
+          <div key={d} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5, padding: '6px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+            <FileText size={13} color="var(--mute)" /><span className="ell" style={{ flex: 1 }}>{d}</span><span className="meta">{['Today', 'Yesterday', '12 Dec'][i] ?? ''}</span>
+          </div>
+        ))}
+      </div>
+
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button className="btn primary" disabled={run === 'run'} onClick={() => { setRun('run'); setTimeout(() => { setRun('done'); upd({ last: 'Just now', h: s.h === 'down' ? 'warn' : s.h }) }, 2200) }}>
           {run === 'run' ? <><Loader2 size={14} className="spin" /> Reading…</> : run === 'done' ? <><Check size={14} /> {s.h === 'down' ? '0 new, still failing' : '14 new documents'}</> : <><Play size={14} /> Read now</>}
         </button>
         <button className="btn ghost" onClick={() => upd({ on: !s.on, h: s.on ? 'paused' : 'ok' })}>{s.on ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Resume</>}</button>
-        <span style={{ flex: 1 }} />
-        {confirm ? (
-          <motion.span initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <span className="muted" style={{ fontSize: 12.5 }}>Remove and un-index {s.docs.toLocaleString('en-IN')} docs?</span>
-            <button className="btn ghost sm" onClick={() => setConfirm(false)}>Keep</button>
-            <button className="btn sm" style={{ background: '#d71f26', color: '#fff' }} onClick={remove}>Remove</button>
-          </motion.span>
-        ) : <button className="btn ghost" onClick={() => setConfirm(true)} style={{ color: '#d71f26' }}><Trash2 size={14} /> Remove</button>}
+      </div>
+
+      <div style={{ border: '1px solid #f3b4b6', borderRadius: 14, padding: 14, background: '#fffafa' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <AlertTriangle size={16} color="#d71f26" />
+          <span style={{ flex: 1 }}><b style={{ fontWeight: 500, color: '#9b1218' }}>Danger zone</b><span className="muted" style={{ display: 'block', fontSize: 12 }}>Removing un-indexes every document from this source. Answers stop citing it straight away.</span></span>
+          {!confirm && <button className="btn sm" onClick={() => setConfirm(true)} style={{ background: '#fff', color: '#d71f26', border: '1px solid #f3b4b6' }}><Trash2 size={13} /> Remove source</button>}
+        </div>
+        <AnimatePresence>{confirm && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }}>
+            <div style={{ fontSize: 12.5, color: '#9b1218', margin: '12px 0 8px', lineHeight: 1.5 }}>
+              {s.docs ? s.docs.toLocaleString('en-IN') + ' documents will be deleted from the index. ' : ''}{s.pri >= 4 ? 'This is a high-priority source: answers on ' + (s.kind === 'Internal' ? 'CII topics' : 'government rules') + ' will get weaker. ' : ''}Pausing keeps everything and can be undone.
+            </div>
+            <Field l={<>Type <b style={{ fontWeight: 600 }}>{s.name}</b> to confirm</>}><input className="adm-in" autoFocus value={typed} onChange={e => setTyped(e.target.value)} style={{ borderColor: '#f3b4b6' }} /></Field>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 }}>
+              <button className="btn ghost sm" onClick={() => { setConfirm(false); setTyped('') }}>Keep it</button>
+              {s.on && <button className="btn ghost sm" onClick={() => { upd({ on: false, h: 'paused' }); setConfirm(false); setTyped('') }}><Pause size={12} /> Pause instead</button>}
+              <button className="btn sm" disabled={typed !== s.name} onClick={remove} style={{ background: typed === s.name ? '#d71f26' : '#f3b4b6', color: '#fff' }}><Trash2 size={12} /> Remove for good</button>
+            </div>
+          </motion.div>
+        )}</AnimatePresence>
       </div>
     </div>
   )

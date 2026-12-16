@@ -152,7 +152,7 @@ export const Row = ({ cols, children, onClick, hi }: { cols: string; children: R
     className={'adm-row' + (onClick ? ' click' : '')} style={{ gridTemplateColumns: cols }} onClick={onClick}>{children}</motion.div>
 )
 
-export const Field = ({ l, children, hint }: { l: string; children: ReactNode; hint?: string }) => (
+export const Field = ({ l, children, hint }: { l: ReactNode; children: ReactNode; hint?: string }) => (
   <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5, fontWeight: 500 }}>
     {l}{children}{hint && <span className="muted" style={{ fontWeight: 400, fontSize: 11.5 }}>{hint}</span>}
   </label>

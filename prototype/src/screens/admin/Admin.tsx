@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart } from 'lucide-react'
 import type { Route } from '../../App'
 import { ease, spring, stagger, rise } from '../../ui/kit'
 import { readBots, saveBots, type CustomBot } from '../../ui/BotBuilder'
@@ -11,8 +11,10 @@ import Sources from './Sources'
 import Integrations from './Integrations'
 import Revenue from './Revenue'
 import Members from './Members'
+import Usage from './Usage'
+import Feedback from './Feedback'
 
-export type Tab = 'overview' | 'platform' | 'models' | 'sources' | 'apis' | 'plans' | 'members' | 'review'
+export type Tab = 'usage' | 'feedback' | 'overview' | 'platform' | 'models' | 'sources' | 'apis' | 'plans' | 'members' | 'review'
 const TABS: { id: Tab; l: string; I: typeof Gem; g?: string }[] = [
   { id: 'overview', l: 'Overview', I: LayoutDashboard },
   { id: 'platform', l: 'Health and uptime', I: Activity, g: 'Platform' },
@@ -21,6 +23,8 @@ const TABS: { id: Tab; l: string; I: typeof Gem; g?: string }[] = [
   { id: 'apis', l: 'Integrations', I: Plug },
   { id: 'plans', l: 'Plans and revenue', I: Gem, g: 'Business' },
   { id: 'members', l: 'Members and teams', I: Users },
+  { id: 'usage', l: 'Usage analytics', I: BarChart3, g: 'Insights' },
+  { id: 'feedback', l: 'Feedback', I: MessageSquareHeart },
   { id: 'review', l: 'Bot and answer review', I: ShieldCheck, g: 'Trust' },
 ]
 const readTab = (): Tab => { const t = location.hash.split('/')[1] as Tab; return TABS.some(x => x.id === t) ? t : 'overview' }
@@ -34,6 +38,7 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
   const badge: Partial<Record<Tab, [number, boolean]>> = {
     sources: [SOURCES.filter(s => s.h === 'down' || s.h === 'warn').length, true],
     apis: [APIS.filter(a => a.h === 'warn' || a.h === 'down').length, false],
+    feedback: [3, false],
     review: [readBots().filter(b => b.status === 'pending').length + 2 + 3, false],
   }
   return (
@@ -92,6 +97,8 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
               {tab === 'plans' && <Revenue />}
               {tab === 'members' && <Members />}
               {tab === 'review' && <Review />}
+              {tab === 'usage' && <Usage />}
+              {tab === 'feedback' && <Feedback />}
             </motion.div>
           </AnimatePresence>
         </div>
