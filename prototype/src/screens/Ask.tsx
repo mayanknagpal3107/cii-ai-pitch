@@ -446,6 +446,8 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
     att.clear(); setDraft(''); stick.current = true; setAtBottom(true)
     respond(ans || (t === Q || /tariff|cbam/i.test(t) ? ANSWERS.main : generic(t, who)))
   }
+  // a question handed over from the Ask CII bar (Home, app switcher, extension) is sent on arrival
+  useEffect(() => { const q = sessionStorage.getItem('cii-ask'); if (!q) return; sessionStorage.removeItem('cii-ask'); const t = window.setTimeout(() => send(q), 450); return () => clearTimeout(t) }, [])
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setMsgs(ms => ms.map(m => (m.status === 'thinking' || m.status === 'streaming' ? { ...m, status: 'stopped', shown: m.shown || 0 } : m))) }
   const dictate = () => {
     if (dictating) return
