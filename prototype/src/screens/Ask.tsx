@@ -5,7 +5,7 @@ import Orb, { type OrbMood } from '../ui/Orb'
 import { ABOUT, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
 import { ease, spring, TextSwap } from '../ui/kit'
 import type { Route } from '../App'
-import { addUsed, usePlan, lakh } from '../ui/plan'
+import { addUsed, usePlan } from '../ui/plan'
 import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
 
 // Same question a member asked on the live platform.
@@ -327,7 +327,6 @@ function UserMessage({ m, onEdit }: { m: Msg; onEdit: (t: string) => void }) {
 
 /* ---------- context meter: how full this chat's context window is, and what it costs the member's plan ---------- */
 const WINDOW = 200_000
-const k = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(Math.round(n)))
 const SYS = 3_100, PROFILE = 1_400, SRC = 3_800, FILE = 6_000
 function ctxOf(msgs: Msg[]) {
   let mine = 0, ai = 0, src = 0, files = 0
@@ -338,11 +337,10 @@ function ctxOf(msgs: Msg[]) {
   const parts = [['Instructions and your profile', SYS + PROFILE], ['Your messages', mine], ['Answers', ai], ['Sources read', src], ['Files', files]] as const
   return { parts, sum: parts.reduce((a, p) => a + p[1], 0) }
 }
-function ContextMeter({ msgs, spent }: { msgs: Msg[]; spent: number }) {
+function ContextMeter({ msgs }: { msgs: Msg[]; spent?: number }) {
   const [open, setOpen] = useState(false)
   const pl = usePlan()
-  const { parts, sum } = ctxOf(msgs)
-  const pct = sum / WINDOW
+  const pct = ctxOf(msgs).sum / WINDOW
   const r = 8, c = 2 * Math.PI * r
   const tone = pct > 0.8 ? 'var(--cii-red)' : pct > 0.6 ? 'var(--amber)' : 'var(--cii)'
   return (
@@ -356,23 +354,17 @@ function ContextMeter({ msgs, spent }: { msgs: Msg[]; spent: number }) {
       </button>
       <AnimatePresence>{open && (
         <motion.div initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.16 }}
-          style={{ position: 'absolute', bottom: 'calc(100% + 10px)', right: -40, width: 300, background: '#fff', border: '1px solid var(--line)', borderRadius: 16, boxShadow: '0 16px 40px rgba(0,0,0,.14)', padding: 14, zIndex: 20, textAlign: 'left' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}><b style={{ fontWeight: 500, fontSize: 14, flex: 1 }}>Context in this chat</b><span className="meta">{k(sum)} of {k(WINDOW)} tokens</span></div>
-          <div style={{ display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: 'var(--sunk)', margin: '10px 0 8px' }}>
-            {parts.map(([l, v], i) => v > 0 && <motion.i key={l} layout title={l} style={{ display: 'block', width: (v / WINDOW) * 100 + '%', minWidth: 2, background: ['#0b3d91', '#3b6cf6', '#7aa2ff', '#9db4e0', '#d71f26'][i] }} />)}
-          </div>
-          {parts.map(([l, v], i) => (
-            <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, padding: '3px 0' }}>
-              <i style={{ width: 8, height: 8, borderRadius: 2, background: ['#0b3d91', '#3b6cf6', '#7aa2ff', '#9db4e0', '#d71f26'][i] }} /><span style={{ flex: 1 }} className="muted">{l}</span><span className="meta">{k(v)}</span>
-            </div>
-          ))}
-          <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.45, marginTop: 8 }}>When this fills up, CII AI summarises older messages and keeps going. Nothing you said is lost.</div>
-          <div style={{ borderTop: '1px solid var(--line-2)', marginTop: 10, paddingTop: 10, fontSize: 12.5, display: 'flex', justifyContent: 'space-between' }}>
-            <span className="muted">This chat used from your plan</span><b style={{ fontWeight: 500 }}>{k(spent)} tokens</b>
-          </div>
-          <div style={{ fontSize: 12, display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-            <span className="muted">{pl.info.short} plan left this month</span><span>{lakh(pl.left)} of {lakh(pl.info.tokens)}</span>
-          </div>
+          style={{ position: 'absolute', bottom: 'calc(100% + 10px)', right: -40, width: 270, background: '#fff', border: '1px solid var(--line)', borderRadius: 16, boxShadow: '0 16px 40px rgba(0,0,0,.14)', padding: 14, zIndex: 20, textAlign: 'left' }}>
+          {([['This chat', pct, 'When it fills up, CII AI summarises older messages and keeps going.'], ['Weekly limit', pl.weekPct, 'Resets ' + pl.weekReset], [pl.info.short + ' plan this month', pl.pct, 'Resets 20 Dec']] as const).map(([l, v, d], i) => {
+            const t = v > 0.8 ? 'var(--cii-red)' : v > 0.6 ? 'var(--amber)' : 'var(--cii)'
+            return (
+              <div key={l} style={{ paddingTop: i ? 10 : 0, marginTop: i ? 10 : 0, borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', fontSize: 13 }}><b style={{ fontWeight: 500, flex: 1 }}>{l}</b><span style={{ fontWeight: 500, color: v > 0.8 ? 'var(--cii-red)' : undefined }}>{Math.max(i ? 0 : 1, Math.round(v * 100))}% used</span></div>
+                <div style={{ height: 6, borderRadius: 3, background: 'var(--sunk)', margin: '7px 0 5px', overflow: 'hidden' }}><motion.i initial={{ width: 0 }} animate={{ width: Math.max(1.5, v * 100) + '%' }} transition={{ duration: 0.5, ease }} style={{ display: 'block', height: '100%', borderRadius: 3, background: t }} /></div>
+                <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.45 }}>{d}</div>
+              </div>
+            )
+          })}
         </motion.div>
       )}</AnimatePresence>
     </span>

@@ -96,7 +96,7 @@ export default function Billing({ go }: { go?: (r: Route) => void }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}><Zap size={15} color="var(--cii)" /><span style={{ fontWeight: 500, flex: 1 }}>Tokens this month</span><span className="meta">Resets 20 Dec</span></div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span>{lakh(Math.min(pl.used, info.tokens))} used</span><span className="muted">of {lakh(info.tokens)}</span></div>
                     <div className="bar" style={{ height: 6, margin: '6px 0 12px' }}><motion.i initial={{ width: 0 }} animate={{ width: pl.pct * 100 + '%' }} transition={{ duration: 0.8, ease }} style={{ background: pl.pct > 0.85 ? 'var(--cii-red)' : 'var(--cii)' }} /></div>
-                    {[['Billing period', '20 Nov 2026 to 20 Nov 2027'], ['Top-up tokens left', lakh(TOPUPS[0].left)], ['Last charge attempt', auto ? 'Scheduled 20 Nov 2027' : 'Not attempted']].map(([a, b]) => (
+                    {[['Weekly limit', `${Math.round(pl.weekPct * 100)}% used · resets ${pl.weekReset}`], ['Billing period', '20 Nov 2026 to 20 Nov 2027'], ['Top-up tokens left', lakh(TOPUPS[0].left)], ['Last charge attempt', auto ? 'Scheduled 20 Nov 2027' : 'Not attempted']].map(([a, b]) => (
                       <div key={a} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '7px 0', borderTop: '1px solid var(--line-2)' }}><span className="muted">{a}</span><span>{b}</span></div>
                     ))}
                   </div>

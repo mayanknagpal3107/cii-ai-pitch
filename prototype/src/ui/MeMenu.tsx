@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Settings, SlidersHorizontal, LogOut, ChevronRight, Gem, Receipt } from 'lucide-react'
-import { usePlan, lakh } from './plan'
+import { usePlan } from './plan'
 import { SURFACES } from './ecosystem'
 import type { Route } from '../App'
 
@@ -26,15 +26,16 @@ export default function MeMenu({ go, photo, active }: { go: (r: Route) => void; 
               <Gem size={14} color="var(--cii)" /><b style={{ fontWeight: 500, flex: 1 }}>{pl.info.name}</b>
               <span className="meta" style={{ fontSize: 10.5 }}>{pl.info.m === 0 ? 'Free' : 'Renews 20 Nov 2027'}</span>
             </span>
-            <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginTop: 10 }}>
-              <span className="muted">Tokens this month</span><span><b style={{ fontWeight: 500 }}>{lakh(Math.min(pl.used, pl.info.tokens))}</b> <span className="muted">of {lakh(pl.info.tokens)}</span></span>
-            </span>
-            <span style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--sunk)', overflow: 'hidden', marginTop: 6 }}>
-              <motion.i initial={{ width: 0 }} animate={{ width: pl.pct * 100 + '%' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} style={{ display: 'block', height: '100%', borderRadius: 3, background: low ? 'var(--cii-red)' : 'var(--cii)' }} />
-            </span>
-            <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, marginTop: 6 }} className="muted">
-              <span>{lakh(pl.left)} left · resets 20 Dec</span><span style={{ color: 'var(--cii)', fontWeight: 500 }}>{low ? 'Top up' : 'See plans'}</span>
-            </span>
+            {([['Weekly limit', pl.weekPct, 'Resets ' + pl.weekReset], ['This month', pl.pct, 'Resets 20 Dec']] as const).map(([l, v, d]) => (
+              <span key={l} style={{ display: 'block', marginTop: 10 }}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}><span className="muted">{l}</span><b style={{ fontWeight: 500, color: v > 0.85 ? 'var(--cii-red)' : undefined }}>{Math.round(v * 100)}% used</b></span>
+                <span style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--sunk)', overflow: 'hidden', marginTop: 5 }}>
+                  <motion.i initial={{ width: 0 }} animate={{ width: v * 100 + '%' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} style={{ display: 'block', height: '100%', borderRadius: 3, background: v > 0.85 ? 'var(--cii-red)' : 'var(--cii)' }} />
+                </span>
+                <span className="muted" style={{ display: 'block', fontSize: 11, marginTop: 4 }}>{d}</span>
+              </span>
+            ))}
+            <span style={{ display: 'block', textAlign: 'right', fontSize: 11.5, marginTop: 6, color: 'var(--cii)', fontWeight: 500 }}>{low ? 'Top up' : 'See plans'}</span>
           </button>
           {([[Settings, 'Profile and settings', 'profile'], [Receipt, 'Billing and invoices', 'billing'], [SlidersHorizontal, 'Admin portal', 'control']] as const).map(([I, t, r]) => (
             <button key={t} className="menu-row" onClick={() => nav(r)} style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '9px 10px', borderRadius: 10, fontSize: 14 }}><I size={16} /> <span style={{ flex: 1, textAlign: 'left' }}>{t}</span>{r === 'control' && <span className="chip line" style={{ height: 22, fontSize: 11 }}>CII staff</span>}</button>

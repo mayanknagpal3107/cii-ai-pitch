@@ -60,5 +60,7 @@ export function usePlan() {
   }, [])
   const can = (key: string) => RANK[p] >= RANK[ent[key] ?? 'guest']
   const need = (key: string) => plan(ent[key] ?? 'guest')
-  return { plan: p, info: plan(p), can, need, set: savePlan, used, left: Math.max(0, plan(p).tokens - used), pct: Math.min(1, used / plan(p).tokens) }
+  // Weekly limit = a quarter of the monthly tokens, so one heavy week can't use up the month. Resets every Monday.
+  const weekCap = plan(p).tokens / 4, weekUsed = Math.max(0, used - 5_67_400)
+  return { plan: p, info: plan(p), can, need, set: savePlan, used, left: Math.max(0, plan(p).tokens - used), pct: Math.min(1, used / plan(p).tokens), weekPct: Math.min(1, weekUsed / weekCap), weekReset: 'Mon 21 Dec' }
 }
