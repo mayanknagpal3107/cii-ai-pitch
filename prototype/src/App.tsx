@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock, Menu, X, Puzzle, Plug } from 'lucide-react'
+import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock, Menu, X, Puzzle, Plug } from 'lucide-react'
 import { advisor, readMine, AdvisorIcon, type AdvisorId } from './ui/advisors'
 import { CHATS, STATUS_LABEL } from './ui/chats'
 import Chats from './screens/Chats'
@@ -130,7 +130,7 @@ export default function App() {
           </span>
 
           <div className="nav">
-            {([['today', Home, 'Home'], ['library', Blocks, 'Library'], ['chats', History, 'Recent chats'], ['inbox', Mail, 'Email inbox'], ['connector', Plug, 'CII MCP Connector']] as const).map(([id, I, l]) => (
+            {([['today', Home, 'Home'], ['library', Blocks, 'Library'], ['inbox', Mail, 'Email inbox']] as const).map(([id, I, l]) => (
               <button key={id} data-tour={'nav-' + id} className={'s-item' + (route === id ? ' on' : '')} onClick={() => go(id)}><I size={18} strokeWidth={1.8} /><span className="t">{l}</span></button>
             ))}
           </div>
@@ -199,7 +199,7 @@ export default function App() {
           </div>
 
           <nav className="tabbar m-only" aria-label="Main">
-            {([['today', Home, 'Home'], ['library', Blocks, 'Library'], ['ask', Sparkles, 'Ask'], ['chats', History, 'Chats'], ['inbox', Mail, 'Inbox']] as const).map(([id, I, l]) => {
+            {([['today', Home, 'Home'], ['library', Blocks, 'Library'], ['ask', Sparkles, 'Ask'], ['inbox', Mail, 'Inbox']] as const).map(([id, I, l]) => {
               const on = route === id || (id === 'library' && route === 'advisors')
               return (
                 <button key={id} className={'tab' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined} onClick={() => (id === 'ask' ? openBot('cii') : go(id))}>

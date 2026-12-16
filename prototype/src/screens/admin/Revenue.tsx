@@ -186,6 +186,7 @@ function Unlocks() {
         <Group t="Advisors" rows={bots} />
         <Group t="Bots from the community" rows={extra} />
         <Group t="Widgets" rows={widgets} />
+        <Group t="Surfaces" rows={[['s:wa', 'CII AI on WhatsApp'], ['s:mcp', 'CII MCP Connector']]} />
       </div>
     </div>
   )

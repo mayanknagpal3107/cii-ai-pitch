@@ -137,7 +137,7 @@ function ChatSection() {
         <div className="mb-row" style={{ alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
             <ChatPhone skin="wa" os="android" script={WA_SCRIPT} title="CII AI" subtitle="Official business account" />
-            <div style={{ textAlign: 'center', maxWidth: 290 }}><div className="h3">On WhatsApp</div><div className="muted" style={{ fontSize: 13, marginTop: 4 }}>Voice note in Hindi, reply buttons, a forwarded PDF turned into a plan.</div></div>
+            <div style={{ textAlign: 'center', maxWidth: 290 }}><div className="h3">On WhatsApp</div><span className="chip line" style={{ height: 22, fontSize: 11, marginTop: 6, color: 'var(--cii)' }}>CII AI Intelligence plan only</span><div className="muted" style={{ fontSize: 13, marginTop: 6 }}>Voice note in Hindi, reply buttons, a CII tender explained in plain text.</div></div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
             <ChatPhone skin="tg" os="ios" script={TG_SCRIPT} title="CII AI" subtitle="bot" startDelay={1800} />

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { ArrowUpRight, Copy, Check, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, Copy, Check, ChevronRight, Lock } from 'lucide-react'
+import { usePlan } from '../ui/plan'
 import { SURFACES, INSIDE, CII_EMAIL } from '../ui/ecosystem'
 import { rise, stagger } from '../ui/kit'
 import type { Route } from '../App'
@@ -8,12 +9,14 @@ import type { Route } from '../App'
 const GROUPS = [
   { g: 'apps', t: 'Apps', d: 'Install once, signed in with the same CII account.' },
   { g: 'chat', t: 'Chat and email', d: 'Ask from the apps you already message in.' },
-  { g: 'ai', t: 'Inside your AI tools', d: 'Bring CII sources and your profile into Claude or ChatGPT.' },
+  { g: 'ai', t: 'Inside your AI tools', d: 'Take CII AI into Claude or ChatGPT with the CII MCP Connector.' },
 ] as const
 
 /** Every way to use CII AI, on one page. */
 export default function Everywhere({ go }: { go: (r: Route) => void }) {
   const [copied, setCopied] = useState(false)
+  const pl = usePlan()
+  const LOCK: Record<string, string> = { wa: 's:wa', mcp: 's:mcp' }
   return (
     <div className="page" style={{ maxWidth: 960 }}>
       <motion.div variants={stagger} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
@@ -30,10 +33,11 @@ export default function Everywhere({ go }: { go: (r: Route) => void }) {
                 <motion.div key={x.id} whileHover={{ y: -2 }} className="card" style={{ padding: 18, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                   <span style={{ width: 46, height: 46, borderRadius: 13, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={20} /></span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontWeight: 500 }}>{x.t}{LOCK[x.id] && <span className="chip line" style={{ height: 20, fontSize: 10.5, gap: 4, color: 'var(--cii)', fontWeight: 500 }}><Lock size={10} /> {pl.need(LOCK[x.id]).short} plan</span>}</span>
                     <span className="muted" style={{ fontSize: 13, display: 'block', marginTop: 2 }}>{x.d}</span>
                     <span style={{ display: 'block', marginTop: 12 }}>
-                      {'href' in x && x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a>
+                      {LOCK[x.id] && !pl.can(LOCK[x.id]) ? <button className="btn ghost sm" onClick={() => go('plans')}><Lock size={12} /> Upgrade to {pl.need(LOCK[x.id]).short}</button>
+                        : 'href' in x && x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a>
                         : <button className={'btn sm ' + ('on' in x && x.on ? 'ghost' : 'primary')} onClick={() => x.route && go(x.route)}>{'on' in x && x.on && <Check size={12} />} {x.a}</button>}
                     </span>
                   </span>

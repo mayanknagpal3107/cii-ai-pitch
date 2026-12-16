@@ -53,9 +53,11 @@ export default function Connector({ go }: { go: (r: Route) => void }) {
 
   return (
     <div className="page" style={{ maxWidth: 1180 }}>
+      <button className="btn ghost sm" onClick={() => go('everywhere')} style={{ marginBottom: 14 }}>← CII AI everywhere</button>
+      {!pl.can('s:mcp') && <div className="card" style={{ padding: '12px 16px', marginBottom: 18, boxShadow: 'none', background: '#f4f7fc', borderColor: '#d9e3f5', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}><Lock size={15} color="var(--cii)" /><span style={{ flex: 1, fontSize: 13.5 }}>The connector is part of <b style={{ fontWeight: 500 }}>{pl.need('s:mcp').name}</b>, CII AI's highest plan. You're on {pl.info.short}, so this is a preview.</span><button className="btn primary sm" onClick={() => go('plans')}>See plans</button></div>}
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, marginBottom: 22, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 320 }}>
-          <span className="chip blue" style={{ marginBottom: 12 }}><Plug size={12} /> CII MCP Connector</span>
+          <span style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}><span className="chip blue"><Plug size={12} /> CII MCP Connector</span><span className="chip line" style={{ color: 'var(--cii)', gap: 4 }}><Lock size={11} /> {pl.need('s:mcp').name} only</span></span>
           <h1 className="h1"><span className="gtext">CII AI, inside the assistant you already use</span></h1>
           <p className="sub" style={{ maxWidth: 640 }}>Add CII AI to Claude, ChatGPT or any app that supports MCP. Sign in once with your CII account and your assistant can search CII policy, tenders, the member network and your CII memory, with CII's sources and your plan's limits.</p>
         </div>

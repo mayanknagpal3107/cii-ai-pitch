@@ -29,6 +29,7 @@ export default function Plans({ go }: { go?: (r: Route) => void }) {
     ...BOTS.map(b => [advisor(b).name + (b === 'cii' ? ' (generalist)' : ' advisor'), 'bot:' + b] as [string, string]),
     ['Community bots', 'bot:community'], ['Make your own bot', 'bot:make'],
     ...WIDGETS.filter(w => ent['w:' + w.id]).map(w => [w.name + ' widget', 'w:' + w.id] as [string, string]),
+    ['CII AI on WhatsApp', 's:wa'], ['CII MCP Connector (Claude, ChatGPT)', 's:mcp'],
   ]
 
   return (

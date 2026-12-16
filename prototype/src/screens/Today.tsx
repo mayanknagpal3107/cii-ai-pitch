@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AskDock from '../ui/AskBar'
 import { VoiceSheet, type VoiceLine } from '../ui/Voice'
-import { X, Plus, Check } from 'lucide-react'
+import { X, Plus, Check, Smartphone, Puzzle, Mail, Plug } from 'lucide-react'
 
 function Countdown() {
   const [s, setS] = useState(3 * 86400 + 6 * 3600 + 41 * 60 + 12)
@@ -217,6 +217,11 @@ export default function Today({ go }: { go: (r: Route) => void }) {
               {[['Sent', CONNECT_STATS.sent], ['Received', CONNECT_STATS.received], ['Replied', CONNECT_STATS.replied]].map(([l, n]) => (
                 <div key={l} style={{ textAlign: 'center', minWidth: 44 }}><div style={{ fontFamily: 'var(--display)', fontSize: 20, lineHeight: 1.1 }}>{n}</div><div className="meta" style={{ fontSize: 10 }}>{l}</div></div>
               ))}
+            </div>
+            <div className="card" style={{ gridColumn: '1 / -1', padding: '14px 16px', boxShadow: 'none', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 260px' }}><div style={{ fontWeight: 500 }}>Take CII AI wherever you are</div><div className="muted" style={{ fontSize: 12.5 }}>The app, WhatsApp, the Chrome extension, email, and Claude or ChatGPT through the CII MCP Connector.</div></div>
+              <div style={{ display: 'flex', gap: 6 }}>{[Smartphone, MessageCircle, Puzzle, Mail, Plug].map((I, i) => <span key={i} style={{ width: 30, height: 30, borderRadius: 9, background: 'var(--sunk)', display: 'grid', placeItems: 'center', color: 'var(--cii)' }}><I size={14} /></span>)}</div>
+              <button className="btn ghost sm" onClick={() => go('everywhere')}>See all ways in <ArrowUpRight size={12} /></button>
             </div>
           </motion.div>
 

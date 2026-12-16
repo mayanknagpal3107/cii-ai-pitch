@@ -8,7 +8,7 @@ export const SURFACES = [
   { id: 'app', I: Smartphone, t: 'CII app for iOS and Android', d: 'Talk in Hindi or English, Home screen widgets for tenders and deadlines, and alerts that matter.', a: 'Get the app', route: 'mobile' as const, g: 'apps' },
   { id: 'wa', I: MessageCircle, t: 'WhatsApp', d: 'Chat, voice notes, your morning brief and a weekly digest of your interests.', a: 'Connected', on: true, route: 'mobile' as const, g: 'chat' },
   { id: 'tg', I: Send, t: 'Telegram', d: 'The same CII AI and digest, if your team prefers Telegram.', a: 'Connect', route: 'mobile' as const, g: 'chat' },
-  { id: 'mail', I: Mail, t: 'Email CII AI', d: 'Email or forward anything, with attachments. CII AI replies when it has the context.', a: 'Open inbox', route: 'inbox' as const, g: 'chat' },
+  { id: 'mail', I: Mail, t: 'Email CII AI', d: 'Email a question about CII, policy or tenders. A short text reply links you back to the same chat in CII AI.', a: 'Open inbox', route: 'inbox' as const, g: 'chat' },
   { id: 'web', I: Globe, t: 'CII web app', d: 'ciiai.cii.in, the same account and chats in any browser.', a: 'Open', href: 'https://ciiai.cii.in', g: 'apps' },
   { id: 'mcp', I: Plug, t: 'CII MCP Connector', d: 'Use CII AI inside the AI tools you already trust: Claude, ChatGPT or any MCP app, with your CII sign-in and plan.', a: 'Set up', route: 'connector' as const, g: 'ai' },
 ]
