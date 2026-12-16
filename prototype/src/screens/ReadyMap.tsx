@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, Gavel, CalendarDays, FileText, Handshake, Landmark, Gamepad2, Lightbulb } from 'lucide-react'
 import { ease, spring, NumberRoll, TextSwap } from '../ui/kit'
 import { indiaDots, indiaPath, project, PLACES } from '../ui/india'
+import { person, MyProfileReveal } from '../ui/MemberProfile'
 
 /* fictional members. The CII network directory has names, titles and companies, but no photos,
    so people are shown by their company mark, never a face. */
@@ -65,6 +66,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
   const outline = useMemo(() => indiaPath(W, H), [])
   const [hx, hy] = project(PLACES.home.lon, PLACES.home.lat, W, H)
   const [stage, setStage] = useState<0 | 1 | 2 | 3>(0)
+  const [me, setMe] = useState(false)
   const [nSrc, setNSrc] = useState(0)
   const [tenders, setTenders] = useState(0)
   const [pct, setPct] = useState(0)
@@ -251,11 +253,12 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
                   </motion.div>
                 ))}
               </div>
-              <button className="btn" style={{ background: '#fff', color: '#0a0a0a', height: 46, marginTop: 'auto' }} onClick={onDone}>Open my CII <ArrowRight size={15} /></button>
+              <button className="btn" style={{ background: '#fff', color: '#0a0a0a', height: 46, marginTop: 'auto' }} onClick={() => setMe(true)}>See how members see you <ArrowRight size={15} /></button>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+      <AnimatePresence>{me && <MyProfileReveal onDone={onDone} />}</AnimatePresence>
     </motion.div>
   )
 }
@@ -329,7 +332,7 @@ function FindRow({ m, i }: { m: typeof MEMBERS[number]; i: number }) {
     <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.7, duration: 0.45, ease }} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {found ? <CompanyMark co={m.co} size={36} dark /> : <span style={{ width: 36, height: 36, borderRadius: 10, border: '1px dashed #3f3f46', display: 'grid', placeItems: 'center' }}><span className="spin" style={{ width: 12, height: 12, borderRadius: '50%', border: '1.5px solid #52525b', borderTopColor: '#fff', display: 'block' }} /></span>}
       <span style={{ flex: 1, minWidth: 0 }}>
-        {found ? <><div style={{ fontSize: 14, fontWeight: 500 }}>{m.name} <span style={{ fontSize: 9.5, letterSpacing: '0.06em', color: '#4ade80', fontWeight: 600, marginLeft: 4 }}>✓ VERIFIED</span></div><div style={{ fontSize: 12, color: '#a1a1aa' }}>{m.title} · {m.co} · {m.at}</div></>
+        {found ? <><div style={{ fontSize: 14, fontWeight: 500 }}>{m.name} <span style={{ fontSize: 9.5, letterSpacing: '0.06em', color: '#4ade80', fontWeight: 600, marginLeft: 4 }}>✓ VERIFIED</span></div><div style={{ fontSize: 12, color: '#a1a1aa' }}>{m.title} · {m.co} · {m.at}</div><div style={{ fontSize: 12, color: '#d4d4d8', marginTop: 3, lineHeight: 1.4 }}>{person(m).why}</div></>
           : <div style={{ fontSize: 13, color: '#71717a' }}>Looking for a {m.role.split(' · ')[0].toLowerCase()} in {m.role.split(' · ')[1]}…</div>}
       </span>
     </motion.div>

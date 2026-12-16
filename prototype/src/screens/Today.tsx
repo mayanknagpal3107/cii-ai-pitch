@@ -7,6 +7,7 @@ import KnowledgeGraph, { GROUP_TINT, type KNode } from '../ui/KnowledgeGraph'
 import Orb, { type OrbMood, MOOD_LABEL } from '../ui/Orb'
 import { WIDGETS, readBoard, MVP_WIDGETS } from '../ui/widgets'
 import { Verified } from './Ask'
+import { person, ConnectReasons, ProfileSheet } from '../ui/MemberProfile'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -99,6 +100,9 @@ export default function Today({ go }: { go: (r: Route) => void }) {
   const [board] = useState<string[]>(readBoard)
   const [gone, setGone] = useState<string[]>([])
   const [reqs, setReqs] = useState<Record<string, 'yes' | 'no'>>({})
+  const [openP, setOpenP] = useState<string | null>(null)
+  const openM = MEMBERS.find(m => m.name === openP)
+  const isReq = REQUESTS.some(r => r.name === openP)
   const widget = (id: string) => WIDGETS.find(w => w.id === id)
   const dismiss = (id: string) => setGone(g => [...g, id])
   const mine = board.map(widget).filter(Boolean) as typeof WIDGETS
@@ -115,6 +119,8 @@ export default function Today({ go }: { go: (r: Route) => void }) {
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{r.name}</b><Verified v /></div>
                 <div className="muted" style={{ fontSize: 12.5 }}>{r.title} · {r.co} · {r.at}</div>
                 <div style={{ fontSize: 13.5, marginTop: 6, color: 'var(--ink-2)' }}>"{r.msg}"</div>
+                <ConnectReasons p={person(r)} compact />
+                <button className="s-more" style={{ padding: 0, marginTop: 6, color: 'var(--cii)', fontSize: 12.5 }} onClick={() => setOpenP(r.name)}>View full profile</button>
               </div>
               {st ? <span className="meta" style={{ fontSize: 10.5, display: 'flex', gap: 5, alignItems: 'center', paddingTop: 4 }}>{st === 'yes' ? <><Check size={11} /> Connected · email shared</> : 'Declined'}</span> : (
                 <div style={{ display: 'flex', gap: 6, flex: 'none' }}>
@@ -141,12 +147,13 @@ export default function Today({ go }: { go: (r: Route) => void }) {
     { id: 'people', who: 'setu', kind: 'People to meet', t: '5h', why: 'They buy or supply what you make', body: (
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {MEMBERS.slice(0, 3).map((m, i) => (
-          <div key={m.name} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '11px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
+          <div key={m.name} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
             <CompanyMark co={m.co} size={42} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{m.name}</b><Verified v /></div>
               <div className="muted" style={{ fontSize: 12.5 }}>{m.title} · {m.co} · {m.at}</div>
-              <div style={{ fontSize: 13, marginTop: 2 }}>{m.role}</div>
+              <ConnectReasons p={person(m)} />
+              <button className="s-more" style={{ padding: 0, marginTop: 6, color: 'var(--cii)', fontSize: 12.5 }} onClick={() => setOpenP(m.name)}>View full profile</button>
             </div>
             <button className={'btn sm ' + (intro.includes(m.name) ? 'ghost' : 'primary')} style={{ flex: 'none' }} onClick={() => setIntro(x => (x.includes(m.name) ? x : [...x, m.name]))}>{intro.includes(m.name) ? <><Check size={12} /> Request sent</> : 'Connect'}</button>
           </div>
@@ -237,6 +244,11 @@ export default function Today({ go }: { go: (r: Route) => void }) {
         </div>
 
       </motion.div>
+      <ProfileSheet p={openM ? person(openM) : null} onClose={() => setOpenP(null)} actions={openM && (isReq
+        ? (reqs[openM.name] ? <span className="meta" style={{ fontSize: 11 }}>{reqs[openM.name] === 'yes' ? 'Connected · email shared' : 'Declined'}</span> : <>
+          <button className="btn ghost sm" onClick={() => { setReqs(x => ({ ...x, [openM.name]: 'no' })); setOpenP(null) }}>Decline</button>
+          <button className="btn primary sm" onClick={() => { setReqs(x => ({ ...x, [openM.name]: 'yes' })); setOpenP(null) }}>Accept and share my email</button></>)
+        : <button className={'btn sm ' + (intro.includes(openM.name) ? 'ghost' : 'primary')} onClick={() => setIntro(x => (x.includes(openM.name) ? x : [...x, openM.name]))}>{intro.includes(openM.name) ? <><Check size={12} /> Request sent</> : 'Connect'}</button>)} />
       <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} onApplied={setTuned} />}</AnimatePresence>
     </div>
   )

@@ -4,6 +4,7 @@ import { Users, Gavel, Lightbulb, CalendarDays, Receipt, Landmark, MapPin, Check
 import { MEMBERS, TENDERS, CompanyMark } from '../screens/ReadyMap'
 import { indiaPath, project } from './india'
 import { spring } from './kit'
+import { person, ProfileSheet } from './MemberProfile'
 
 /* Widgets for the Home board. All data is sample data for the pitch. */
 
@@ -17,17 +18,20 @@ const Head = ({ I, t, sub, hue }: { I: LucideIcon; t: string; sub?: string; hue:
 
 function People() {
   const [sent, setSent] = useState<string[]>([])
+  const [open, setOpen] = useState<string | null>(null)
+  const om = MEMBERS.find(m => m.name === open)
   return (<>
     <Head I={Users} t="People to meet" sub="5 picked for you this week" hue="#4285f4" />
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {MEMBERS.slice(0, 4).map(m => (
         <div key={m.name} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <CompanyMark co={m.co} size={34} />
-          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 13.5, fontWeight: 500 }}>{m.name}</span><span className="muted" style={{ fontSize: 12 }}>{m.title} · {m.co}</span></span>
+          <button onClick={() => setOpen(m.name)} style={{ flex: 1, minWidth: 0, textAlign: 'left' }}><span style={{ display: 'block', fontSize: 13.5, fontWeight: 500 }}>{m.name}</span><span className="muted" style={{ display: 'block', fontSize: 12 }}>{m.title} · {m.co}</span><span style={{ display: 'block', fontSize: 12, color: 'var(--ink-2)', marginTop: 2 }}>{person(m).help[0]}</span></button>
           <button className={'chip' + (sent.includes(m.name) ? ' green' : ' line')} style={{ height: 26 }} onClick={() => setSent(s => [...s, m.name])}>{sent.includes(m.name) ? <><Check size={11} /> Sent</> : 'Intro'}</button>
         </div>
       ))}
     </div>
+    <ProfileSheet p={om ? person(om) : null} onClose={() => setOpen(null)} actions={om && <button className={'btn sm ' + (sent.includes(om.name) ? 'ghost' : 'primary')} onClick={() => setSent(s => [...s, om.name])}>{sent.includes(om.name) ? <><Check size={12} /> Request sent</> : 'Connect'}</button>} />
   </>)
 }
 

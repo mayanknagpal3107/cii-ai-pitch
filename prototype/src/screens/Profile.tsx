@@ -9,6 +9,7 @@ import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import { readAuth } from './Auth'
 import { spring, ease } from '../ui/kit'
 import Orb from '../ui/Orb'
+import { PublicProfile, ME } from '../ui/MemberProfile'
 import type { Route } from '../App'
 
 const SECTION = ({ t, d, badge, edit, onEdit, children }: { t: string; d: string; badge?: string; edit?: boolean; onEdit?: () => void; children: React.ReactNode }) => (
@@ -129,7 +130,7 @@ const SAVED = [
 
 export default function Profile({ go }: { go: (r: Route) => void }) {
   const a = readAuth()
-  const [tab, setTab] = useState<'about' | 'bots' | 'saved' | 'settings'>('about')
+  const [tab, setTab] = useState<'public' | 'about' | 'bots' | 'saved' | 'settings'>(localStorage.getItem('cii-profile-seen') ? 'public' : 'about')
   const [ch, setCh] = useState({ WhatsApp: true, Email: true, 'Voice in Hindi': true, Telegram: false })
   return (
     <div className="page" style={{ maxWidth: 900 }}>
@@ -149,7 +150,7 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
 
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 22 }}>
         <div className="seg">
-          {([['about', 'Profile'], ['bots', 'My advisors'], ['saved', 'Saved'], ['settings', 'Plan and settings']] as const).map(([k, l]) => (
+          {([['public', 'How members see you'], ['about', 'Profile'], ['bots', 'My advisors'], ['saved', 'Saved'], ['settings', 'Plan and settings']] as const).map(([k, l]) => (
             <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
               {tab === k && <motion.span layoutId="prof-tab" className="seg-pill" transition={spring} />}{l}
             </button>
@@ -160,6 +161,15 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
       <AnimatePresence mode="wait">
         {tab === 'about' && (
           <motion.div key="about" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }}><AboutTab go={go} /></motion.div>
+        )}
+        {tab === 'public' && (
+          <motion.div key="public" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }} className="card" style={{ padding: 22, boxShadow: 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+              <div style={{ flex: 1 }}><div style={{ fontWeight: 500 }}>Your profile summary</div><div className="muted" style={{ fontSize: 12.5 }}>Written by CII AI from your sign-up, MyCII and onboarding. This is how other members see you.</div></div>
+              <button className="btn ghost sm" onClick={() => setTab('about')}><Pencil size={13} /> Edit details</button>
+            </div>
+            <PublicProfile p={ME} self />
+          </motion.div>
         )}
         {tab === 'saved' && (
           <motion.div key="saved" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease }} className="card" style={{ padding: '4px 20px', boxShadow: 'none' }}>

@@ -68,9 +68,9 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
 
 /** People, the way the live portal lists them: contact, why relevant, source, and a CII-verified flag. */
 const PEOPLE = [
-  { n: 'Dr Anjali Mehta', r: 'Head, Sustainability Services', c: 'CII Centre of Excellence for Sustainable Development', why: 'Runs the CBAM verification desk. Has helped 40+ forging units this year.', v: true, src: 'CII Sources' },
-  { n: 'Vikram Sood', r: 'Director', c: 'Sood Forge Tech, Ludhiana', why: 'Same products as you, already shipping CBAM data to 2 German buyers.', v: true, src: 'CII Sources' },
-  { n: 'Meera Nair', r: 'Lead Auditor, GHG verification', c: 'Independent verifier, Gurugram', why: 'Accredited verifier listed on her firm\'s website. Not a CII member yet.', v: false, src: 'Public Sources', host: 'example-verifier.in' },
+  { n: 'Dr Anjali Mehta', r: 'Head, Sustainability Services', c: 'CII Centre of Excellence for Sustainable Development', why: 'Runs the CBAM verification desk. Has helped 40+ forging units this year.', help: 'Plant-level emissions verification before February', v: true, src: 'CII Sources' },
+  { n: 'Vikram Sood', r: 'Director', c: 'Sood Forge Tech, Ludhiana', why: 'Same products as you, already shipping CBAM data to 2 German buyers.', help: 'Templates for the CBAM data German buyers ask for', v: true, src: 'CII Sources' },
+  { n: 'Meera Nair', r: 'Lead Auditor, GHG verification', c: 'Independent verifier, Gurugram', why: 'Accredited verifier listed on her firm\'s website. Not a CII member yet.', help: 'Third-party GHG verification', v: false, src: 'Public Sources', host: 'example-verifier.in' },
 ]
 export function Verified({ v }: { v: boolean }) {
   return <span className={'chip ' + (v ? 'green' : 'amber')} style={{ height: 19, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', padding: '0 7px' }}>{v ? <><Check size={10} /> VERIFIED</> : 'UNVERIFIED'}</span>
@@ -93,7 +93,7 @@ function PeopleTable() {
               ? <div className="meta" style={{ marginTop: 8, fontSize: 10.5, display: 'flex', gap: 5, alignItems: 'center' }}><Check size={11} /> Request sent · awaiting reply</div>
               : <button className="btn primary sm" style={{ marginTop: 8, height: 26, fontSize: 12 }} onClick={() => setWriting(p.n)}>Connect</button>)}
           </div>
-          <div style={{ padding: '12px 14px' }}>{p.why}</div>
+          <div style={{ padding: '12px 14px' }}>{p.why}<div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}><b style={{ fontWeight: 500, color: 'var(--ink)' }}>Can help with:</b> {p.help}</div></div>
           <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
             <span className="chip line" style={{ height: 22, fontSize: 11 }}>{p.src}</span>
             {p.host && <span style={{ fontSize: 12, textDecoration: 'underline' }}>{p.host}</span>}
