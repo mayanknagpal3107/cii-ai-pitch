@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, Play, MessageCircle, Sparkles, Mic, Bookmark, LayoutGrid, AudioLines } from 'lucide-react'
+import { ArrowUpRight, Play, MessageCircle, Sparkles, Mic, Bookmark, LayoutGrid } from 'lucide-react'
 import { NumberRoll, rise, stagger, Magnetic, spring } from '../ui/kit'
 import { ADVISORS, AdvisorIcon, type AdvisorId } from '../ui/advisors'
 import { MEMBERS, CompanyMark } from './ReadyMap'
@@ -10,6 +10,7 @@ import { Verified } from './Ask'
 import type { Route } from '../App'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import AskDock from '../ui/AskBar'
 import { VoiceSheet, type VoiceLine } from '../ui/Voice'
 import { X, Plus, Check } from 'lucide-react'
 
@@ -173,7 +174,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
   if (intro.length) posts[3].acts = <span className="muted" style={{ fontSize: 12.5 }}>Network is drafting {intro.length === 1 ? 'the intro' : intro.length + ' intros'} for you to approve. <button className="s-more" style={{ padding: 0, color: 'var(--cii)' }} onClick={() => go('connect')}>See drafts</button></span>
   // widgets from the board slot in between posts, like cards in a feed
   const feed: React.ReactNode[] = []
-  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights'].includes(w.id))
+  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights', 'compliance'].includes(w.id))
   posts.filter(p => !gone.includes(p.id)).forEach((p, i) => {
     feed.push(<Post key={p.id} {...p} onHide={() => dismiss(p.id)} go={go} />)
     const w = ws[i]
@@ -188,6 +189,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
     <div className="page feed-page">
       <motion.div variants={stagger} initial="hidden" animate="show" className="feed-grid">
         <div className="feed-col" data-tour="feed">
+          <AskDock go={go} />
           <motion.div variants={rise} className="greet" style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 22 }}>
             <OrbMoment go={go} />
             <div style={{ flex: 1 }}>
@@ -195,13 +197,6 @@ export default function Today({ go }: { go: (r: Route) => void }) {
               <h1 className="h1" style={{ fontSize: 34 }}><span className="gtext">Good morning, Rakesh.</span></h1>
               <div className="muted" style={{ marginTop: 4 }}>Three things need you today. Here is your feed.</div>
             </div>
-          </motion.div>
-
-          {/* ask bar on top, like a composer */}
-          <motion.div variants={rise} className="card" style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 10, borderRadius: 999, marginBottom: 18, boxShadow: 'none', background: 'var(--sunk)', border: 'none' }}>
-            <span style={{ marginLeft: 4 }}><Orb size={30} mood="listening" particles={480} /></span>
-            <button style={{ flex: 1, textAlign: 'left', color: 'var(--mute)', padding: '8px 0' }} onClick={() => go('ask')}>Ask CII AI anything, in English or Hindi…</button>
-            <button className="icon-btn" aria-label="Talk to CII AI" onClick={() => { sessionStorage.setItem('cii-voice', '1'); go('ask') }}><AudioLines size={17} /></button>
           </motion.div>
 
           <AnimatePresence>{tuned.length > 0 && (
@@ -233,6 +228,11 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             </div>
             <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>{CONNECT_STATS.left} requests left on your Connect plan</div>
           </motion.div>
+          {(() => { const cw = WIDGETS.find(w => w.id === 'compliance'); return cw?.C ? (
+            <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }}>
+              <div className="meta" style={{ fontSize: 10.5, marginBottom: 10, display: 'flex', gap: 6, alignItems: 'center' }}><LayoutGrid size={11} /> Widget · {cw.name}</div>
+              <cw.C />
+            </motion.div>) : null })()}
           <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }} data-tour="widgets">
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}><span style={{ fontWeight: 500 }}>Your widgets</span><button className="s-more" style={{ marginLeft: 'auto', padding: 0 }} onClick={() => go('library')}>Library</button></div>
             {mine.map(w => (

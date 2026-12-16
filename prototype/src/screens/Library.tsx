@@ -15,6 +15,9 @@ type Cat = typeof CATS[number]
 const COMMUNITY: CustomBot[] = [
   { id: 'c1', name: 'ZED Certification Coach', goal: 'Walks MSMEs through ZED Bronze to Gold, step by step, with the documents each level needs.', style: 'Step-by-step guide', inputs: ['PDF', 'Image'], share: 'community', hue: '#0f9d58', status: 'approved', by: 'CII Centre for Excellence' },
   { id: 'c2', name: 'Letter of Credit Checker', goal: 'Reads an LC and flags clauses that commonly cause payment delays for exporters.', style: 'Quick answers', inputs: ['PDF', 'Word'], share: 'community', hue: '#7b4bc4', status: 'approved', by: 'A member in Ludhiana' },
+  { id: 'c4', name: 'Subsidy Finder', goal: 'Matches your company to central and state subsidies and schemes, and lists the documents and deadlines for each.', style: 'Checklist and reminders', inputs: ['PDF', 'Word'], share: 'community', hue: '#0b3d91', status: 'approved', by: 'CII MSME Council' },
+  { id: 'c5', name: 'Compliance Assistant', goal: 'Answers GST, labour, BIS and export compliance questions for your products, and turns them into dated tasks.', style: 'Checklist and reminders', inputs: ['PDF', 'Image'], share: 'community', hue: '#188038', status: 'approved', by: 'CII Taxation Council' },
+  { id: 'c6', name: 'DPDP Compliance Bot', goal: 'Checks how your company handles personal data against the DPDP Act 2023 and Rules, and drafts notices, consent text and a gap list.', style: 'Step-by-step guide', inputs: ['PDF', 'Word'], share: 'community', hue: '#d71f26', status: 'approved', by: 'A member in Bengaluru' },
   { id: 'c3', name: 'Plant Energy Saver', goal: 'Finds energy savings from your electricity bills and suggests schemes that fund them.', style: 'Coach that checks in', inputs: ['PDF', 'Image'], share: 'community', hue: '#00838f', status: 'approved', by: 'CII Green Business Centre' },
 ]
 

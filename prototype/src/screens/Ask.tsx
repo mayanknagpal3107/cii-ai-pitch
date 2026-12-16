@@ -5,6 +5,7 @@ import Orb, { type OrbMood } from '../ui/Orb'
 import { ABOUT, AdvisorIcon, advisor, type AdvisorId } from '../ui/advisors'
 import { ease, spring, TextSwap } from '../ui/kit'
 import type { Route } from '../App'
+import { addUsed, usePlan, lakh } from '../ui/plan'
 import { VoiceSheet, AttachButton, AttachmentChips, useAttachments, type VoiceLine } from '../ui/Voice'
 
 // Same question a member asked on the live platform.
@@ -324,6 +325,60 @@ function UserMessage({ m, onEdit }: { m: Msg; onEdit: (t: string) => void }) {
   )
 }
 
+/* ---------- context meter: how full this chat's context window is, and what it costs the member's plan ---------- */
+const WINDOW = 200_000
+const k = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(Math.round(n)))
+const SYS = 3_100, PROFILE = 1_400, SRC = 3_800, FILE = 6_000
+function ctxOf(msgs: Msg[]) {
+  let mine = 0, ai = 0, src = 0, files = 0
+  for (const m of msgs) {
+    if (m.role === 'user') { mine += (m.text?.length ?? 0) / 4 + 12; files += (m.files?.length ?? 0) * FILE }
+    else if (m.ans) { if (m.status !== 'thinking') src += SRC; ai += (m.status === 'done' ? total(m.ans) : m.shown ?? 0) / 3 + (m.status === 'thinking' ? 0 : 220) }
+  }
+  const parts = [['Instructions and your profile', SYS + PROFILE], ['Your messages', mine], ['Answers', ai], ['Sources read', src], ['Files', files]] as const
+  return { parts, sum: parts.reduce((a, p) => a + p[1], 0) }
+}
+function ContextMeter({ msgs, spent }: { msgs: Msg[]; spent: number }) {
+  const [open, setOpen] = useState(false)
+  const pl = usePlan()
+  const { parts, sum } = ctxOf(msgs)
+  const pct = sum / WINDOW
+  const r = 8, c = 2 * Math.PI * r
+  const tone = pct > 0.8 ? 'var(--cii-red)' : pct > 0.6 ? 'var(--amber)' : 'var(--cii)'
+  return (
+    <span style={{ position: 'relative' }} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button className="act" aria-label={'Context used ' + Math.round(pct * 100) + '%'} onClick={() => setOpen(v => !v)} style={{ width: 'auto', padding: '0 8px', gap: 6, display: 'flex', alignItems: 'center' }}>
+        <svg width={20} height={20} viewBox="0 0 20 20" style={{ transform: 'rotate(-90deg)' }}>
+          <circle cx={10} cy={10} r={r} fill="none" stroke="var(--line)" strokeWidth={2.4} />
+          <motion.circle cx={10} cy={10} r={r} fill="none" stroke={tone} strokeWidth={2.4} strokeLinecap="round" strokeDasharray={c} animate={{ strokeDashoffset: c * (1 - Math.max(0.02, pct)) }} transition={{ duration: 0.5, ease }} />
+        </svg>
+        <span className="meta" style={{ fontSize: 11 }}>{Math.max(1, Math.round(pct * 100))}%</span>
+      </button>
+      <AnimatePresence>{open && (
+        <motion.div initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.16 }}
+          style={{ position: 'absolute', bottom: 'calc(100% + 10px)', right: -40, width: 300, background: '#fff', border: '1px solid var(--line)', borderRadius: 16, boxShadow: '0 16px 40px rgba(0,0,0,.14)', padding: 14, zIndex: 20, textAlign: 'left' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}><b style={{ fontWeight: 500, fontSize: 14, flex: 1 }}>Context in this chat</b><span className="meta">{k(sum)} of {k(WINDOW)} tokens</span></div>
+          <div style={{ display: 'flex', height: 6, borderRadius: 3, overflow: 'hidden', background: 'var(--sunk)', margin: '10px 0 8px' }}>
+            {parts.map(([l, v], i) => v > 0 && <motion.i key={l} layout title={l} style={{ display: 'block', width: (v / WINDOW) * 100 + '%', minWidth: 2, background: ['#0b3d91', '#3b6cf6', '#7aa2ff', '#9db4e0', '#d71f26'][i] }} />)}
+          </div>
+          {parts.map(([l, v], i) => (
+            <div key={l} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, padding: '3px 0' }}>
+              <i style={{ width: 8, height: 8, borderRadius: 2, background: ['#0b3d91', '#3b6cf6', '#7aa2ff', '#9db4e0', '#d71f26'][i] }} /><span style={{ flex: 1 }} className="muted">{l}</span><span className="meta">{k(v)}</span>
+            </div>
+          ))}
+          <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.45, marginTop: 8 }}>When this fills up, CII AI summarises older messages and keeps going. Nothing you said is lost.</div>
+          <div style={{ borderTop: '1px solid var(--line-2)', marginTop: 10, paddingTop: 10, fontSize: 12.5, display: 'flex', justifyContent: 'space-between' }}>
+            <span className="muted">This chat used from your plan</span><b style={{ fontWeight: 500 }}>{k(spent)} tokens</b>
+          </div>
+          <div style={{ fontSize: 12, display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+            <span className="muted">{pl.info.short} plan left this month</span><span>{lakh(pl.left)} of {lakh(pl.info.tokens)}</span>
+          </div>
+        </motion.div>
+      )}</AnimatePresence>
+    </span>
+  )
+}
+
 let mid = 0
 export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?: AdvisorId }) {
   const [mode, setMode] = useState<'text' | 'voice'>(() => (sessionStorage.getItem('cii-voice') ? (sessionStorage.removeItem('cii-voice'), 'voice') : 'text'))
@@ -339,6 +394,16 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
   const busy = msgs.some(m => m.status === 'thinking' || m.status === 'streaming')
 
   useEffect(() => { dispatchEvent(new CustomEvent('cii-chat', { detail: { who, busy } })) }, [busy, who])
+  const charged = useRef(new Set<number>())
+  const [spent, setSpent] = useState(0)
+  useEffect(() => {
+    msgs.forEach((m, i) => {
+      if (m.role !== 'ai' || !m.ans || charged.current.has(m.id) || (m.status !== 'done' && m.status !== 'stopped')) return
+      charged.current.add(m.id)
+      const cost = ctxOf(msgs.slice(0, i + 1)).sum
+      setSpent(x => x + cost); addUsed(cost)
+    })
+  }, [msgs])
   useEffect(() => () => { timers.current.forEach(clearTimeout); dispatchEvent(new CustomEvent('cii-chat', { detail: { who, busy: false } })) }, [who])
   const endRef = useRef<HTMLDivElement>(null)
   const pane = () => scroller.current?.closest('.view') as HTMLElement | null
@@ -381,6 +446,8 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
     att.clear(); setDraft(''); stick.current = true; setAtBottom(true)
     respond(ans || (t === Q || /tariff|cbam/i.test(t) ? ANSWERS.main : generic(t, who)))
   }
+  // a question handed over from the Ask CII bar (Home, app switcher, extension) is sent on arrival
+  useEffect(() => { const q = sessionStorage.getItem('cii-ask'); if (!q) return; sessionStorage.removeItem('cii-ask'); const t = window.setTimeout(() => send(q), 450); return () => clearTimeout(t) }, [])
   const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setMsgs(ms => ms.map(m => (m.status === 'thinking' || m.status === 'streaming' ? { ...m, status: 'stopped', shown: m.shown || 0 } : m))) }
   const dictate = () => {
     if (dictating) return
@@ -466,6 +533,7 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
             <AttachButton onAdd={att.add} />
             <span className="chip" style={{ height: 30 }}><AdvisorIcon id={who} size={18} /> {a.name}</span>
             <span style={{ marginLeft: 'auto' }} />
+            <ContextMeter msgs={msgs} spent={spent} />
             <button className={'act' + (dictating ? ' on' : '')} title="Dictate" onClick={dictate}><Mic size={17} /></button>
             {busy ? (
               <motion.button key="stop" initial={{ scale: 0.6 }} animate={{ scale: 1 }} whileTap={{ scale: 0.9 }} onClick={stop} aria-label="Stop" className="send-btn" style={{ background: 'var(--ink)' }}><Square size={12} fill="#fff" color="#fff" /></motion.button>
