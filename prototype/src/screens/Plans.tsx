@@ -15,7 +15,7 @@ export default function Plans({ go }: { go?: (r: Route) => void }) {
   const pl = usePlan()
   const ent = readEnt()
   const [toast, setToast] = useState<string | null>(null)
-  const used = 7_62_400
+  const used = pl.used
   const choose = (id: PlanId) => {
     const before = RANK[pl.plan]
     pl.set(id)

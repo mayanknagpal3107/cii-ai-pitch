@@ -24,6 +24,11 @@ export const plan = (id: PlanId) => PLANS.find(p => p.id === id)!
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN')
 export const lakh = (n: number) => (n >= 1_00_00_000 ? (n / 1_00_00_000).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' Cr' : (n / 1_00_000).toLocaleString('en-IN', { maximumFractionDigits: 1 }) + ' lakh')
 
+/** Tokens the member has used this billing month (sample start + what their chats spend in this browser). */
+export const readUsed = (): number => +(localStorage.getItem('cii-used') || 7_62_400)
+export const addUsed = (n: number) => { localStorage.setItem('cii-used', String(Math.round(readUsed() + n))); dispatchEvent(new Event('cii-plan')) }
+export const fmtTok = (n: number) => (n >= 1_00_000 ? lakh(n) : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n)))
+
 /** Minimum plan for every bot and widget. CII edits this in Admin > Plans and the app follows. */
 export const DEFAULT_ENT: Record<string, PlanId> = {
   // bots
@@ -47,12 +52,13 @@ export const needs = (key: string): PlanId => readEnt()[key] ?? 'guest'
 export function usePlan() {
   const [p, setP] = useState<PlanId>(readPlan)
   const [ent, setEnt] = useState(readEnt)
+  const [used, setUsed] = useState(readUsed)
   useEffect(() => {
-    const on = () => { setP(readPlan()); setEnt(readEnt()) }
+    const on = () => { setP(readPlan()); setEnt(readEnt()); setUsed(readUsed()) }
     addEventListener('cii-plan', on); addEventListener('storage', on)
     return () => { removeEventListener('cii-plan', on); removeEventListener('storage', on) }
   }, [])
   const can = (key: string) => RANK[p] >= RANK[ent[key] ?? 'guest']
   const need = (key: string) => plan(ent[key] ?? 'guest')
-  return { plan: p, info: plan(p), can, need, set: savePlan }
+  return { plan: p, info: plan(p), can, need, set: savePlan, used, left: Math.max(0, plan(p).tokens - used), pct: Math.min(1, used / plan(p).tokens) }
 }
