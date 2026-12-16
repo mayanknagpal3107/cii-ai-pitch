@@ -74,7 +74,7 @@ function AppSection({ os, setOs, tab, setTab }: { os: OS; setOs: (o: OS) => void
             {[
               [Mic, 'Voice first', 'Hindi, English and Hinglish. Speak a question, hear the brief.'],
               [Bell, 'Few, useful alerts', 'Only deadlines, matches and changes to your HS codes.'],
-              [FileText, 'Camera and files', 'Photograph a circular or invoice and ask about it.'],
+              [FileText, 'Camera and files', 'Photograph a CII circular or a public notice and ask about it.'],
               [Smartphone, 'Works offline', 'Today’s brief and saved items are kept on the phone.'],
             ].map(([I, t, d], i) => {
               const Ic = I as typeof Mic
@@ -124,7 +124,7 @@ const MATRIX: [string, boolean | string, boolean | string, boolean | string, boo
   ['Ask anything, with sources', true, true, true, true],
   ['Voice notes in Hindi and English', true, true, true, false],
   ['Send a PDF or photo and ask about it', true, true, true, true],
-  ['Tender alerts and pre-filled bids', true, true, true, 'Link'],
+  ['Tender alerts matched to your HS codes', true, true, true, 'Link'],
   ['Approve an intro to a buyer', true, 'Buttons', 'Buttons', 'Reply'],
   ['Weekly or monthly digest', 'In app', true, true, true],
   ['Hand over to a CII person', true, true, true, true],
@@ -266,7 +266,7 @@ function DigestEmail({ freq, topics }: { freq: Freq; topics: Topic[] }) {
             <div style={{ padding: '6px 22px 18px' }}>
               <div style={{ background: 'var(--sunk)', borderRadius: 12, padding: 12, display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 12.5 }}>
                 <Reply size={15} style={{ marginTop: 2 }} />
-                <span><b style={{ fontWeight: 500 }}>Reply to this email to ask a follow-up.</b> Attach a PDF, invoice or circular <Paperclip size={11} style={{ verticalAlign: -1 }} /> and CII AI answers in this thread with sources.</span>
+                <span><b style={{ fontWeight: 500 }}>Reply to this email to ask a follow-up.</b> Or continue the same chat in CII AI from the link in every reply <Paperclip size={11} style={{ verticalAlign: -1 }} /> and CII AI answers in this thread with sources.</span>
               </div>
               <div className="meta" style={{ fontSize: 10.5, marginTop: 12, textAlign: 'center' }}>Change topics · Switch to {freq === 'weekly' ? 'monthly' : 'weekly'} · Also on WhatsApp · Unsubscribe</div>
             </div>

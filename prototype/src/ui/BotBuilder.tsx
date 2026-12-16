@@ -25,7 +25,7 @@ const SHARE = [
 
 export default function BotBuilder({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('Export Docs Helper')
-  const [goal, setGoal] = useState('Check my export documents (invoice, packing list, certificate of origin) before I ship, and tell me what is missing for EU buyers.')
+  const [goal, setGoal] = useState('Explain EU export rules for my HS codes, using CII trade notes, and tell me what my EU buyers will ask for.')
   const [style, setStyle] = useState<string>('Checklist and reminders')
   const [inputs, setInputs] = useState<string[]>(['PDF', 'Image'])
   const [share, setShare] = useState<CustomBot['share']>('community')

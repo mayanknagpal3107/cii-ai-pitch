@@ -7,7 +7,7 @@ import type { Route } from '../App'
 
 type Scene = 'tender' | 'event' | 'prefs' | 'page' | 'anywhere'
 const SCENES: { id: Scene; t: string; d: string; I: typeof Lock }[] = [
-  { id: 'tender', t: 'Fill a government tender', d: 'Open any tender portal. One click fills firm details, registrations, turnover and certificates from your CII profile. Bank details are never touched, and nothing is submitted for you.', I: Building2 },
+  { id: 'tender', t: 'Fill a government tender', d: 'Open any tender portal. One click fills the firm details you gave CII during onboarding: name, address, sector and certificates. Tax IDs, turnover and bank details are never read or filled, and nothing is submitted for you.', I: Building2 },
   { id: 'event', t: 'Register for an event', d: 'Any event form, any site. CII fills it with your work details, adds it to your calendar, and tells you who on the guest list is worth meeting.', I: CalendarDays },
   { id: 'prefs', t: 'Remember how you like it', d: 'Change a filled field once, and CII asks whether to remember it. Your rules are saved and used on every site from then on.', I: ToggleRight },
   { id: 'page', t: 'Save a page, or get CII’s view', d: 'Reading a circular or a news story? Save it to your CII memory so CII tracks it, or ask what CII thinks and what it means for your company.', I: MessageSquareQuote },
@@ -54,12 +54,12 @@ function Fields({ fields, n, hot, override }: { fields: Field[]; n: number; hot?
 /* ---------- fictional sites ---------- */
 const TENDER: Field[] = [
   { l: 'Name of bidder firm', v: 'Gupta Precision Forgings Pvt Ltd', wide: true },
-  { l: 'PAN', v: 'AAGCG••••K' },
-  { l: 'GSTIN', v: '06AAGCG••••K1Z5' },
-  { l: 'Udyam registration no.', v: 'UDYAM-HR-03-00•••••' },
+  { l: 'PAN', v: '', lock: true },
+  { l: 'GSTIN', v: '', lock: true },
+  { l: 'Udyam registration no.', v: '', lock: true },
   { l: 'Year of establishment', v: '1998' },
   { l: 'Registered office address', v: 'Plot 42, Sector 24, Faridabad, Haryana 121005', wide: true },
-  { l: 'Average annual turnover (3 years)', v: '₹38.4 crore', warn: 'FY25 not audited yet' },
+  { l: 'Average annual turnover (3 years)', v: '', lock: true },
   { l: 'MSE status (EMD exemption)', v: 'Small enterprise · exempt' },
   { l: 'Certificates', v: 'ISO 9001:2015 · IATF 16949' },
   { l: 'Authorised signatory', v: 'Rakesh Gupta, Managing Director' },
@@ -212,11 +212,9 @@ function TenderScene() {
         {go && !done && <Card><div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5 }}><Orb size={24} mood="thinking" particles={220} /><span className="shimmer">Filling {Math.min(n, 10)} of 10…</span></div></Card>}
         {done && <>
           <Card>
-            <div style={{ fontSize: 13, fontWeight: 500 }}>Filled 10 fields. Check one, then it’s yours to submit.</div>
-            <Row I={Check} c="var(--green)">Firm, PAN, GSTIN, Udyam and address from your profile</Row>
-            <Row I={Check} c="var(--green)">MSE exemption claimed, Udyam certificate attached</Row>
-            <Row I={AlertTriangle} c="var(--amber)">Turnover uses FY22 to FY24. FY25 isn’t audited yet.</Row>
-            <Row I={Lock} c="var(--mute)">Bank details are never filled. You type them.</Row>
+            <div style={{ fontSize: 13, fontWeight: 500 }}>Filled 6 fields from your CII profile. Check them, then it’s yours to submit.</div>
+            <Row I={Check} c="var(--green)">Firm, address, MSE status and certificates from your CII profile</Row>
+            <Row I={Lock} c="var(--mute)">PAN, GSTIN, Udyam, turnover and bank details are never read or filled. You type them.</Row>
           </Card>
           <Card tone="#f6f9ff">
             <div className="meta" style={{ fontSize: 10 }}>Next step · Technical bid</div>
@@ -393,7 +391,7 @@ function AnywhereScene() {
               <span style={{ fontSize: 12, fontWeight: 500 }}>CII AI</span>
               <button aria-label="Close" onClick={() => setAns('no')} style={{ marginLeft: 'auto', color: 'var(--mute)' }}><X size={14} /></button>
             </div>
-            {ans === 'thinking' ? <div className="shimmer" style={{ fontSize: 12.5, marginTop: 8 }}>Checking your certificates and CBAM work…</div> : (
+            {ans === 'thinking' ? <div className="shimmer" style={{ fontSize: 12.5, marginTop: 8 }}>Checking your CII profile and CII CBAM notes…</div> : (
               <motion.div initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <Row I={Check} c="var(--green)"><b style={{ fontWeight: 500 }}>IATF 16949:</b> you have it, valid until Aug 2027.</Row>
                 <Row I={AlertTriangle} c="var(--amber)"><b style={{ fontWeight: 500 }}>Carbon footprint per part:</b> not yet. Your emissions tracking gives this in 6 to 8 weeks.</Row>

@@ -257,6 +257,7 @@ function AssistantDemo({ client, linked, on, replay, connect }: { client: string
                   {['CII Policy Advocacy', 'Info Tracker · BIS', 'CII CBAM note', 'Tender feed'].map((s, i) => <span key={s} className="chip line" style={{ height: 22, fontSize: 11 }}>[{i + 1}] {s}</span>)}
                 </div>
                 <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>Want me to save the CBAM checklist to your CII memory, or ask CII AI to introduce you to a member who has supplied NTPC?</p>
+                <a href="#ask" style={{ fontSize: 12.5, color: 'var(--cii)', fontWeight: 500, textDecoration: 'none' }}>↗ Continue this chat in CII AI</a>
               </motion.div>
             )}</AnimatePresence>
           </>

@@ -180,23 +180,19 @@ export function ChatPhone({ skin, script, title, subtitle, os = 'ios', loop = tr
 }
 
 export const WA_SCRIPT: Msg[] = [
-  { me: false, kind: 'text', t: 'Namaste Rakesh 🙏 I’m CII AI. Ask me anything in Hindi or English, send a voice note, or forward a document.', time: '8:00' },
+  { me: false, kind: 'text', t: 'Namaste Rakesh 🙏 I’m CII AI. Ask me about CII, policy, trade, schemes or tenders, in Hindi or English. Voice notes work too.', time: '8:00' },
   { me: true, kind: 'voice', len: '0:07', time: '8:14', transcript: 'NHAI wala tender ka EMD kitna hai?' },
-  { me: false, kind: 'buttons', t: <>EMD is <b>₹3.6 lakh</b>, due with the bid by <b>Thu 5 PM</b>. I’ve pre-filled 14 of 17 fields from your profile.</>, buttons: ['↗ Open draft bid', 'Remind me tonight', 'Talk to CII Tender desk'], time: '8:14' },
-  { me: true, kind: 'tap', t: 'Remind me tonight', time: '8:15' },
-  { me: false, kind: 'text', t: 'Done ✓ I’ll ping you at 8:30 PM with the 3 missing documents.', time: '8:15' },
-  { me: true, kind: 'doc', name: 'BIS_QCO_flanges_2026.pdf', meta: '4 pages · 312 KB', time: '9:02' },
-  { me: false, kind: 'buttons', t: <>Read it. This order covers <b>HS 7307.91</b>, your flanges. From <b>1 March</b> you need a BIS licence to sell them. I’ve made a 7-step plan.</>, buttons: ['☰ See the 7 steps', 'Find a BIS consultant'], time: '9:03' },
+  { me: false, kind: 'buttons', t: <>EMD for the NHAI bearings tender is <b>₹3.6 lakh</b>, due with the bid by <b>Thu 5 PM</b>. Your CII profile says you are a small enterprise, so you can claim the MSE exemption.</>, buttons: ['↗ Continue this chat in CII AI'], time: '8:14' },
+  { me: true, kind: 'text', t: 'BIS order for flanges kab se lagu hai?', time: '9:02' },
+  { me: false, kind: 'buttons', t: <>From <b>1 March 2027</b>, flanges sold in India need a BIS licence. That covers <b>HS 7307.91</b>, which you make. Certification takes 10 to 14 weeks, so start this week. CII runs a members’ clinic on 8 Jan.</>, buttons: ['↗ Continue this chat in CII AI'], time: '9:03' },
 ]
 
 export const TG_SCRIPT: Msg[] = [
   { me: true, kind: 'text', t: '/start', time: '10:20' },
   { me: false, kind: 'buttons', t: <>Welcome back. You’re linked to <b>Gupta Precision Forgings</b> ✓<br />What do you need?</>, buttons: ['📋 Today', '🔎 Tenders', '🤝 Buyers', '❓ Ask anything'], time: '10:20' },
   { me: true, kind: 'text', t: '/tenders', time: '10:21' },
-  { me: false, kind: 'card', title: '3 tenders match you today', rows: [['NHAI bearings, ₹42 L', '91%'], ['Railways forgings, ₹1.2 Cr', '84%'], ['BHEL flanges, ₹18 L', '78%']], foot: 'Scanned CII Tenders, GeM and CPPP at 6 AM', time: '10:21' },
-  { me: false, kind: 'buttons', t: 'Want me to pre-fill one?', buttons: ['Pre-fill #1', 'Pre-fill #2', 'Mute similar', 'Weekly only'], time: '10:21' },
-  { me: true, kind: 'tap', t: 'Pre-fill #1', time: '10:22' },
-  { me: false, kind: 'text', t: '14 of 17 fields done ✓\nStill needed: turnover certificate FY25, ISO 9001 copy, signatory name. Send them here and I’ll attach them.', time: '10:22' },
+  { me: false, kind: 'card', title: '3 tenders match your HS codes', rows: [['NHAI bearings, ₹42 L', '91%'], ['Railways forgings, ₹1.2 Cr', '84%'], ['BHEL flanges, ₹18 L', '78%']], foot: 'From CII Tenders, GeM and CPPP at 6 AM', time: '10:21' },
+  { me: false, kind: 'buttons', t: 'Open any of them in CII AI for the eligibility, EMD and dates.', buttons: ['↗ Continue in CII AI', 'Mute similar', 'Weekly only'], time: '10:21' },
   { me: true, kind: 'text', t: 'Explain CBAM in 3 lines', time: '10:24' },
-  { me: false, kind: 'text', sub: 'Policy advisor', t: '1. The EU charges for the carbon in imported steel from 2026.\n2. Your buyers will ask for emissions per tonne.\n3. CII’s free checklist gets you ready in about 6 weeks.', time: '10:24' },
+  { me: false, kind: 'buttons', t: '1. The EU charges for the carbon in imported steel from 2026.\n2. Your buyers will ask for emissions per tonne.\n3. CII’s free checklist gets you ready in about 6 weeks.', buttons: ['↗ Continue this chat in CII AI'], time: '10:24' },
 ]

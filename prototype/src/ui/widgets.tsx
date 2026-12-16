@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
-import { Users, Gavel, Lightbulb, CalendarDays, Receipt, Landmark, MapPin, Check, ArrowUpRight, FileCheck2, Calculator, Ship, Coins, LineChart, Wallet, Truck, BadgeIndianRupee, type LucideIcon } from 'lucide-react'
+import { Users, Gavel, Lightbulb, CalendarDays, Landmark, MapPin, Check, ArrowUpRight, FileCheck2, Calculator, LineChart, BadgeIndianRupee, type LucideIcon } from 'lucide-react'
 import { MEMBERS, TENDERS, CompanyMark } from '../screens/ReadyMap'
 import { indiaPath, project } from './india'
 import { spring } from './kit'
@@ -93,25 +93,6 @@ function Compliance() {
   </>)
 }
 
-function Gst() {
-  const [filed, setFiled] = useState(false)
-  return (<>
-    <Head I={Receipt} t="GST return filer" sub="from Tally" hue="#188038" />
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {[['GSTR-1 · December', filed ? 'Filed · ARN sent to email' : '142 invoices · ₹1.21 Cr · 3 need a fix', filed], ['GSTR-3B · December', 'Draft from GSTR-1 and 2B · due 20 Jan', false]].map(([t, d, ok], i) => (
-        <div key={i} style={{ padding: '10px 12px', borderRadius: 14, background: 'var(--sunk)', display: 'flex', gap: 10, alignItems: 'center' }}>
-          <span style={{ width: 8, height: 8, borderRadius: 4, background: ok ? '#188038' : i ? '#9aa0a6' : '#f29900' }} />
-          <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: 13.5, fontWeight: 500 }}>{t as string}</span><span className="muted" style={{ fontSize: 12 }}>{d as string}</span></span>
-        </div>
-      ))}
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn primary sm" onClick={() => setFiled(true)} disabled={filed} style={{ opacity: filed ? 0.5 : 1 }}>{filed ? <><Check size={12} /> Filed</> : 'Fix 3 and file GSTR-1'}</button>
-        <button className="btn ghost sm">Review</button>
-      </div>
-    </div>
-  </>)
-}
-
 function Policy() {
   const rows = [
     { t: 'BIS QCO: forged steel flanges', s: 'Takes effect 1 Mar 2027', c: '#ea4335', tag: 'Act now' },
@@ -176,20 +157,15 @@ export const WIDGETS: WidgetDef[] = [
   { id: 'tenders', name: 'Tender radar', by: 'CII Tenders', cat: 'Growth', d: 'GeM, CPPP and PSU tenders scored against your HS codes and capacity.', icon: Gavel, hue: '#f29900', users: '6.8k', C: Tenders },
   { id: 'insights', name: 'Insights for you', by: 'CII Research', cat: 'Knowledge', d: 'Reports, policy notes and videos picked for your sector.', icon: Lightbulb, hue: '#a142f4', users: '11k', C: Insights },
   { id: 'compliance', name: 'Compliance calendar', by: 'CII Taxation Council', cat: 'Compliance', d: 'GST, TDS, BIS and export deadlines on one calendar, with reminders.', icon: CalendarDays, hue: '#188038', users: '8.1k', C: Compliance },
-  { id: 'gst', name: 'GST return filer', by: 'Partner · GSTN-ready', cat: 'Compliance', d: 'Drafts GSTR-1 and 3B from Tally, flags errors, files after you approve.', icon: Receipt, hue: '#188038', users: '5.4k', C: Gst },
   { id: 'policy', name: 'Policy tracker', by: 'CII Policy Advocacy', cat: 'Compliance', d: 'Every rule change for your products, with what to do and by when.', icon: Landmark, hue: '#ea4335', users: '7.7k', C: Policy },
   { id: 'events', name: 'Events across India', by: 'CII Events', cat: 'Network', d: 'Events in your industry on a map of India. Register in one tap.', icon: MapPin, hue: '#4285f4', users: '6.2k', span: 2, C: Events },
-  { id: 'cbam', name: 'CBAM calculator', by: 'CII-Godrej GBC', cat: 'Trade', d: 'Embedded emissions and the data your EU buyer needs.', icon: Calculator, hue: '#0b8043', users: '2.3k' },
-  { id: 'exportdocs', name: 'Export docs builder', by: 'CII Export Desk', cat: 'Trade', d: 'Invoice, packing list and certificate of origin, pre-filled.', icon: Ship, hue: '#0b3d91', users: '1.4k' },
+  { id: 'cbam', name: 'CBAM calculator', by: 'CII-Godrej GBC', cat: 'Trade', d: 'How CBAM applies to your HS codes, and what your EU buyer will ask for.', icon: Calculator, hue: '#0b8043', users: '2.3k' },
   { id: 'schemes', name: 'Scheme finder', by: 'CII MSME Council', cat: 'Finance', d: 'Central and state schemes you qualify for, with the papers.', icon: BadgeIndianRupee, hue: '#e37400', users: '4.9k' },
   { id: 'steel', name: 'Steel price watch', by: 'Partner · market data', cat: 'Finance', d: 'Daily billet and bar prices, and what they mean for your quotes.', icon: LineChart, hue: '#5f6368', users: '3.1k' },
-  { id: 'cash', name: 'Cash flow', by: 'Partner · Tally', cat: 'Finance', d: 'Receivables, payables and the next 30 days of cash.', icon: Wallet, hue: '#188038', users: '3.6k' },
-  { id: 'shipments', name: 'Shipments tracker', by: 'Partner · logistics', cat: 'Trade', d: 'Where every export container is, and when it lands.', icon: Truck, hue: '#0b3d91', users: '1.9k' },
   { id: 'zed', name: 'ZED certification coach', by: 'CII-ZED', cat: 'Compliance', d: 'Step-by-step to ZED Bronze, Silver and Gold.', icon: FileCheck2, hue: '#188038', users: '980' },
-  { id: 'credit', name: 'Credit readiness', by: 'Partner · SIDBI', cat: 'Finance', d: 'How lenders see you, and how to get a better rate.', icon: Coins, hue: '#e37400', users: '1.1k' },
 ]
-export const DEFAULT_BOARD = ['people', 'tenders', 'insights', 'compliance', 'gst', 'policy', 'events']
-export const readBoard = (): string[] => { try { return JSON.parse(localStorage.getItem('cii-board') || '') } catch { return DEFAULT_BOARD } }
+export const DEFAULT_BOARD = ['people', 'tenders', 'insights', 'compliance', 'policy', 'events']
+export const readBoard = (): string[] => { try { return (JSON.parse(localStorage.getItem('cii-board') || '') as string[]).filter(id => WIDGETS.some(w => w.id === id)) } catch { return DEFAULT_BOARD } }
 export const saveBoard = (b: string[]) => localStorage.setItem('cii-board', JSON.stringify(b))
 
 export function WidgetCard({ w, onRemove, edit }: { w: WidgetDef; onRemove?: () => void; edit?: boolean }) {

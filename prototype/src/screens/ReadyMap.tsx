@@ -26,7 +26,7 @@ export function CompanyMark({ co, size = 40, dark }: { co: string; size?: number
 }
 
 const SOURCES = [
-  'MyCII member directory', 'Your company website', 'GST registration', 'Udyam registry', 'Your shipping bills', 'DGFT trade data',
+  'MyCII member directory', 'Your company website', 'MCA company records', 'Your CII profile', 'CII sector councils', 'DGFT trade data',
   'GeM tenders', 'CPPP tenders', 'Railways e-procurement', 'State PSU tenders', 'BIS standards', 'EU CBAM rules', 'US tariff schedules',
   'CII policy notes', 'CII Insights reports', 'CII events calendar', 'Haryana industrial policy', 'MSME ministry schemes', 'SIDBI and bank schemes',
   'Buyer RFQs from members', 'Export promotion councils', 'Industry news', 'Trade fair listings', 'Certification bodies',
@@ -291,7 +291,7 @@ function WhileYouWait() {
         {tab === 'game' ? (
           done ? (
             <motion.div key="end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ fontSize: 14, lineHeight: 1.5 }}>
-              You got <b>{score} of {ROUNDS.length}</b>. {score >= 3 ? 'You know your HS codes. I will still double-check every shipment for you.' : 'HS codes are tricky. That is why I check them for you on every shipment.'}
+              You got <b>{score} of {ROUNDS.length}</b>. {score >= 3 ? 'You know your HS codes. I will still double-check them in every answer.' : 'HS codes are tricky. That is why I check them for you on every shipment.'}
               <div><button onClick={() => { setR(0); setScore(0) }} style={{ marginTop: 8, background: 'none', border: 'none', color: '#c4b5fd', fontSize: 12.5, cursor: 'pointer', padding: 0 }}>Play again</button></div>
             </motion.div>
           ) : (

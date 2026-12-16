@@ -83,9 +83,9 @@ export function VoiceSheet({ title, script, onClose, onDone }: { title: string; 
 /* ---------- Attach: PDF, Word, image or a YouTube link ---------- */
 export type Attachment = { id: number; kind: 'pdf' | 'word' | 'image' | 'youtube'; name: string; meta: string; ready: boolean }
 const KINDS = [
-  { k: 'pdf', I: FileText, t: 'PDF', d: 'Reports, tenders, notifications', name: 'Company_profile_2026.pdf', meta: '12 pages' },
-  { k: 'word', I: FileType2, t: 'Word document', d: '.doc or .docx', name: 'Export_plan_draft.docx', meta: '4 pages' },
-  { k: 'image', I: ImageIcon, t: 'Image or photo', d: 'Invoices, product photos, screenshots', name: 'Flange_drawing.jpg', meta: 'Drawing · 2 tables' },
+  { k: 'pdf', I: FileText, t: 'PDF', d: 'Public notices, tenders, CII reports', name: 'BIS_QCO_steel_flanges.pdf', meta: '12 pages' },
+  { k: 'word', I: FileType2, t: 'Word document', d: '.doc or .docx', name: 'CII_CBAM_briefing.docx', meta: '4 pages' },
+  { k: 'image', I: ImageIcon, t: 'Image or photo', d: 'CII circulars, product photos, screenshots', name: 'Flange_drawing.jpg', meta: 'Drawing · 2 tables' },
   { k: 'youtube', I: Youtube, t: 'YouTube link', d: 'Talks, explainers, webinars', name: '', meta: 'Transcript · 18 min' },
 ] as const
 let aid = 0

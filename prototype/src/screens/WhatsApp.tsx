@@ -6,13 +6,11 @@ import { rise, stagger, ease, spring } from '../ui/kit'
 
 const CHAT = [
   { me: false, t: 'Good morning Rakesh ☀️ 3 updates for Gupta Precision Forgings:', time: '8:00' },
-  { me: false, t: '1. BIS QCO on flanges from 1 Mar. Your plan is ready.\n2. NHAI bearings tender closes Thursday (91% match).\n3. 4 new buyers in NCR.', time: '8:00' },
+  { me: false, t: '1. BIS QCO on flanges from 1 Mar.\n2. NHAI bearings tender closes Thursday (91% match).\n3. 4 new buyers in NCR.', time: '8:00' },
   { me: true, voice: true, t: '0:07', time: '8:14' },
   { me: true, t: '“NHAI wala tender ka EMD kitna hai?”', small: true, time: '8:14' },
-  { me: false, t: 'EMD ₹3.6 lakh. I pre-filled 14 of 17 fields. Reply 1 to open the draft, 2 to remind me tonight.', time: '8:14' },
-  { me: true, t: '2', time: '8:15' },
-  { me: false, t: 'Done ✓ Reminder set for 8:30 PM.', time: '8:15' },
-]
+  { me: false, t: 'EMD is ₹3.6 lakh, due Thursday 5 PM. As a small enterprise you can claim the MSE exemption. Continue in CII AI: ciiai.cii.in/c/8f2k', time: '8:14' },
+  ]
 
 function Phone() {
   const [n, setN] = useState(0)
@@ -121,7 +119,7 @@ export default function WhatsApp() {
                 <div className="h3" style={{ marginBottom: 4 }}>Inside the CII ecosystem</div>
                 <div className="meta" style={{ marginBottom: 10 }}>One module, embedded wherever members already are</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {[['MyCII portal', 'Ask about your membership, invoices and events'], ['CII event app', 'Live Q&A on sessions, then the summary on WhatsApp'], ['cii.in publications', 'Ask any report a question before you buy it'], ['Telegram and email', 'Same alerts, your choice of channel']].map(([a, b], i) => (
+                  {[['MyCII portal', 'Ask about your membership, dues and events'], ['CII event app', 'Live Q&A on sessions, then the summary on WhatsApp'], ['cii.in publications', 'Ask any report a question before you buy it'], ['Telegram and email', 'Same alerts, your choice of channel']].map(([a, b], i) => (
                     <motion.div key={a} initial={{ opacity: 0, x: 10 }} whileInView={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }} className="card" style={{ padding: 12, display: 'flex', gap: 10, alignItems: 'center' }}>
                       <Check size={14} color="var(--green)" /><div><div style={{ fontWeight: 500, fontSize: 13.5 }}>{a}</div><div className="muted" style={{ fontSize: 12.5 }}>{b}</div></div>
                     </motion.div>

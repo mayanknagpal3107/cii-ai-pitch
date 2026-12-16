@@ -17,7 +17,7 @@ export const CII_EMAIL = 'ask@ciiai.in'
 
 const TODAY: { who: AdvisorId; tag: string; t: string; d: string; cta: string; tone?: string }[] = [
   { who: 'niti', tag: 'Policy · 76 days', t: 'BIS QCO on flanges starts 1 Mar', d: 'Covers HS 7307.91. Your 7-step plan is ready, 3 done.', cta: 'Open plan', tone: '#fdecea' },
-  { who: 'nivida', tag: 'Tender · closes Thu', t: 'NHAI bearings, ₹42 lakh', d: '91% match. 14 of 17 fields pre-filled.', cta: 'Review bid', tone: '#fef3e0' },
+  { who: 'nivida', tag: 'Tender · closes Thu', t: 'NHAI bearings, ₹42 lakh', d: '91% match with your HS codes. EMD ₹3.6 lakh.', cta: 'See details', tone: '#fef3e0' },
   { who: 'setu', tag: 'Network · 4 new', t: '4 buyers in NCR want forgings', d: 'Two are CII members. Intros drafted for you.', cta: 'See buyers', tone: '#e8f0fe' },
 ]
 const FEED = [
@@ -69,7 +69,7 @@ function AskBar({ os, go }: { os: OS; go: (t: Tab) => void }) {
 type AppId = 'mycii' | 'events' | 'knowledge' | 'insights' | 'learning'
 const APPS: { id: AppId; name: string; d: string; hue: string; I: typeof Bell; items: [string, string][]; ask: string; ans: string }[] = [
   { id: 'mycii', name: 'MyCII', d: 'Membership, dues, benefits', hue: '#0b3d91', I: BadgeCheck,
-    items: [['Membership', 'Active till 31 Mar 2027'], ['Invoice INV-2611', '₹18,400 · paid'], ['Your benefits', '4 of 9 used this year']],
+    items: [['Membership', 'Active till 31 Mar 2027'], ['Next CII event', 'Export Conclave · 22 Jan'], ['Your benefits', '4 of 9 used this year']],
     ask: 'Which benefits haven’t I used?', ans: 'Five are unused. Worth using this quarter: a free export documentation clinic, and 2 passes to the 22 Jan conclave.' },
   { id: 'events', name: 'CII Events', d: 'Register, meet, recap', hue: '#d71f26', I: CalendarDays,
     items: [['22 Jan · Faridabad', 'MSME Export Conclave · registered'], ['4 Feb · Delhi', 'CBAM readiness workshop'], ['18 Feb · Pune', 'Auto components buyer-seller meet']],
@@ -286,16 +286,16 @@ function AskTab({ os, auto }: { os: OS; auto: boolean }) {
         )}
         {ph === 'thinking' && (
           <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 5 }}>
-            {['Reading the NHAI notice', 'Matching your documents', 'Checking EMD rules'].slice(0, steps).map(s => (
+            {['Reading the NHAI notice', 'Matching your CII profile', 'Checking EMD rules'].slice(0, steps).map(s => (
               <motion.div key={s} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} style={{ fontSize: 11.5, color: 'var(--mute)', display: 'flex', gap: 6, alignItems: 'center' }}><Check size={11} /> {s}</motion.div>
             ))}
           </div>
         )}
         {ph === 'answer' && (
           <motion.div initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.5, ease }} style={{ marginTop: 12, fontSize: 13, lineHeight: 1.45 }}>
-            <p style={{ margin: 0 }}>EMD is <b style={{ fontWeight: 600 }}>₹3.6 lakh</b>, payable online with the bid by <b style={{ fontWeight: 600 }}>Thu 5 PM</b>. I've pre-filled 14 of 17 fields. Three things are left:</p>
+            <p style={{ margin: 0 }}>EMD is <b style={{ fontWeight: 600 }}>₹3.6 lakh</b>, payable online with the bid by <b style={{ fontWeight: 600 }}>Thu 5 PM</b>. As a small enterprise in your CII profile, you can claim the MSE exemption. What the tender asks for:</p>
             <div style={{ background: '#fff', border: '1px solid #ecebe8', borderRadius: 16, padding: '4px 12px', margin: '10px 0' }}>
-              {['Turnover certificate FY25', 'ISO 9001 copy', 'Authorised signatory'].map((x, i) => (
+              {['Turnover certificate for 3 years', 'ISO 9001 certificate', 'Udyam certificate for the exemption'].map((x, i) => (
                 <motion.div key={x} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 + i * 0.12 }} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '7px 0', borderTop: i ? '1px solid #f1f0ed' : 0, fontSize: 12.5 }}>
                   <span style={{ width: 16, height: 16, borderRadius: 8, border: '1.5px solid #d4d4d8', flex: 'none' }} />{x}
                 </motion.div>
@@ -305,7 +305,7 @@ function AskTab({ os, auto }: { os: OS; auto: boolean }) {
               {SOURCES.map((s, i) => <span key={s} style={{ fontFamily: 'var(--mono)', fontSize: 10, padding: '2px 7px', borderRadius: 8, background: '#f3f2ef', color: 'var(--ink-2)' }}>{i + 1} {s}</span>)}
             </div>
             <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-              <button style={{ height: 30, padding: '0 12px', borderRadius: 15, background: '#0a0a0a', color: '#fff', fontSize: 12, fontWeight: 500 }}>Open draft bid</button>
+              <button style={{ height: 30, padding: '0 12px', borderRadius: 15, background: '#0a0a0a', color: '#fff', fontSize: 12, fontWeight: 500 }}>Continue in CII AI</button>
               <button style={{ height: 30, padding: '0 12px', borderRadius: 15, background: '#fff', border: '1px solid #e4e4e7', fontSize: 12 }}>Send to WhatsApp</button>
               <button onClick={run} aria-label="Replay" style={{ height: 30, width: 30, borderRadius: 15, background: '#fff', border: '1px solid #e4e4e7', display: 'grid', placeItems: 'center' }}><RotateCcw size={13} /></button>
             </div>
@@ -412,7 +412,7 @@ function YouTab({ os }: { os: OS }) {
         </div>
         <div style={label}>CII AI in your other apps</div>
         <div style={group}>
-          {[[Puzzle, 'Browser extension', 'Fills tenders, explains any page'], [LayoutGrid, 'MyCII app', 'Membership, invoices, events'], [CalendarDays, 'CII Events app', 'Live Q&A and session notes'], [FileText, 'Email', CII_EMAIL]].map(([I, t, s], i) => {
+          {[[Puzzle, 'Browser extension', 'Fills tenders, explains any page'], [LayoutGrid, 'MyCII app', 'Membership and events'], [CalendarDays, 'CII Events app', 'Live Q&A and session notes'], [FileText, 'Email', CII_EMAIL]].map(([I, t, s], i) => {
             const Ic = I as typeof Bell
             return (
               <div key={t as string} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 12px', borderTop: i ? '1px solid #f1f0ed' : 0 }}>

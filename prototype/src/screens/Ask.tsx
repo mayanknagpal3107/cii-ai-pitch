@@ -167,7 +167,7 @@ const ANSWERS: Record<string, Answer> = {
   main: { steps: STEPS, src: [1, 2, 3, 4, 5], parts: [
     { t: 'p', s: '**Short answer: you pay 27.5% in the US, not 50%, and only your forgings need CBAM work.**' },
     { t: 'p', s: "Your auto parts are covered by the Section 232 duty [1], and goods under 232 don't get the reciprocal tariff on top [2]. In the EU, chapter 87 auto parts are outside CBAM, but your 7326 forgings are in scope [3]." },
-    { t: 'h', s: 'US tariffs on your shipments' }, { t: 'table', head: ['Duty', 'Rate', 'Applies to you?'], rows: [['Base MFN duty (8708.99)', '2.5%', 'Yes'], ['Section 232 autos and parts [1]', '25%', 'Yes'], ['Reciprocal tariff on India [2]', '25%', 'No, does not stack on 232'], ['**Effective rate**', '**27.5%**', '']] },
+    { t: 'h', s: 'US tariffs on your products' }, { t: 'table', head: ['Duty', 'Rate', 'Applies to you?'], rows: [['Base MFN duty (8708.99)', '2.5%', 'Yes'], ['Section 232 autos and parts [1]', '25%', 'Yes'], ['Reciprocal tariff on India [2]', '25%', 'No, does not stack on 232'], ['**Effective rate**', '**27.5%**', '']] },
     { t: 'h', s: 'CBAM: what applies to you' },
     { t: 'p', s: 'German buyers are already asking for plant-level data [4], so start tracking emissions now [5].' }, { t: 'table', head: ['HS code', 'Product', 'CBAM'], rows: [['8708.99', 'Auto components', 'Not in scope'], ['7326.19', 'Open-die forgings', 'In scope · report emissions']] },
     { t: 'h', s: 'This week' },

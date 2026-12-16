@@ -16,7 +16,7 @@ export const PLANS: {
   { id: 'connect', name: 'CII AI Connect', short: 'Connect', who: 'MSMEs looking for buyers and partners', m: 2200, y: 22000, tokens: 20_00_000, history: '30-day chat history', upload: 'Larger uploads', status: 'live',
     features: ['Everything in Plus', 'Network: verified B2B contacts, intros sent through CII AI', 'Mentor check-ins', 'Community bots and making your own'] },
   { id: 'intel', name: 'CII AI Intelligence', short: 'Intelligence', who: 'Exporters and growing manufacturers', m: null, y: null, tokens: 50_00_000, history: 'Full history and memory', upload: 'Largest uploads', status: 'planned',
-    features: ['Everything in Connect', 'Business advisor: market discovery and reports', 'Partner widgets: GST, cash flow, CBAM, shipments', 'Team seats with an admin'] },
+    features: ['Everything in Connect', 'Business advisor: market discovery and reports', 'CBAM and market widgets', 'Team seats with an admin'] },
 ]
 
 export const RANK: Record<PlanId, number> = { guest: 0, plus: 1, connect: 2, intel: 3 }
@@ -36,7 +36,7 @@ export const DEFAULT_ENT: Record<string, PlanId> = {
   'bot:community': 'connect', 'bot:make': 'connect',
   // widgets
   'w:insights': 'guest', 'w:policy': 'plus', 'w:compliance': 'plus', 'w:events': 'plus', 'w:schemes': 'plus', 'w:tenders': 'plus', 'w:people': 'connect',
-  'w:zed': 'connect', 'w:cbam': 'intel', 'w:exportdocs': 'intel', 'w:gst': 'intel', 'w:steel': 'intel', 'w:cash': 'intel', 'w:shipments': 'intel', 'w:credit': 'intel',
+  'w:zed': 'connect', 'w:cbam': 'intel', 'w:steel': 'intel',
 }
 
 export const readEnt = (): Record<string, PlanId> => { try { return { ...DEFAULT_ENT, ...JSON.parse(localStorage.getItem('cii-ent') || '{}') } } catch { return DEFAULT_ENT } }

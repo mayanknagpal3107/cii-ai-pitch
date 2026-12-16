@@ -4,7 +4,7 @@ import { Puzzle, Smartphone, MessageCircle, Send, Mail, Globe, LayoutGrid, Plug 
 export const CII_EMAIL = 'ask@ciiai.in'
 
 export const SURFACES = [
-  { id: 'ext', I: Puzzle, t: 'CII Chrome extension', d: 'Pre-fills tenders and forms with your profile. Save or track any page, and get CII\'s point of view on it, right beside the page.', a: 'See it work', route: 'extension' as const, g: 'apps' },
+  { id: 'ext', I: Puzzle, t: 'CII Chrome extension', d: 'Fills tender and event forms with the details in your CII profile, never tax IDs or bank details. Save or track any page, and get CII\'s point of view on it.', a: 'See it work', route: 'extension' as const, g: 'apps' },
   { id: 'app', I: Smartphone, t: 'CII app for iOS and Android', d: 'Talk in Hindi or English, Home screen widgets for tenders and deadlines, and alerts that matter.', a: 'Get the app', route: 'mobile' as const, g: 'apps' },
   { id: 'wa', I: MessageCircle, t: 'WhatsApp', d: 'Chat, voice notes, your morning brief and a weekly digest of your interests.', a: 'Connected', on: true, route: 'mobile' as const, g: 'chat' },
   { id: 'tg', I: Send, t: 'Telegram', d: 'The same CII AI and digest, if your team prefers Telegram.', a: 'Connect', route: 'mobile' as const, g: 'chat' },
