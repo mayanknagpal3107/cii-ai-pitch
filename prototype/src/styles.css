@@ -253,10 +253,10 @@ input, textarea { font: inherit; color: inherit; }
 .card { border-radius: 24px; }
 
 /* ---------- home feed ---------- */
-.feed-page { max-width: 1080px; }
-.feed-grid { display: grid; grid-template-columns: minmax(0, 680px) 300px; gap: 28px; justify-content: center; align-items: start; }
-.feed-rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
-@media (max-width: 1100px) { .feed-grid { grid-template-columns: minmax(0, 680px); } .feed-rail { display: none; } }
+.feed-page { max-width: 880px; }
+.feed-grid { display: grid; grid-template-columns: minmax(0, 780px); justify-content: center; }
+.home-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 760px) { .home-strip { grid-template-columns: 1fr; } }
 
 /* ---------- CII identity (so it doesn't read as Gemini) ---------- */
 .side { border-right: 1px solid #ebe9e4; }
@@ -492,9 +492,8 @@ input, textarea { font: inherit; color: inherit; }
   .rv-act { margin-left: 50px; }
 }
 
-/* ---------- Ask CII bar (Home): stays on top while the feed scrolls ---------- */
-.ask-dock { position: sticky; top: 0; z-index: 12; margin: -36px -14px 20px; padding: 14px 14px 12px; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: box-shadow .25s var(--ease), border-color .25s; }
-.ask-dock.stuck { border-bottom-color: var(--line-2); box-shadow: 0 10px 24px -18px rgba(10,20,40,.28); }
+/* ---------- Ask CII bar (Home): under the greeting, scrolls with the feed ---------- */
+.ask-dock { margin: 0 0 18px; }
 .ask-bar { display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 8px 0 10px; border-radius: 999px; background: var(--sunk); border: 1px solid transparent; transition: background .2s, border-color .2s, box-shadow .2s; }
 .ask-bar:focus-within { background: #fff; border-color: #c9d6ee; box-shadow: 0 0 0 4px #eaf0fb; }
 .ask-bar input { flex: 1; border: 0; outline: 0; background: none; font-size: 15px; padding: 0 4px; }
@@ -507,7 +506,7 @@ input, textarea { font: inherit; color: inherit; }
 .ask-chip:hover { border-color: #b9c8e6; color: var(--cii); background: #f6f9ff; }
 .ask-chip svg { color: var(--mute); }
 .ask-chip:hover svg { color: var(--cii); }
-@media (max-width: 860px) { .ask-dock { margin: -24px -16px 16px; padding: 10px 16px; } .ask-bar { height: 48px; } .ask-kbd { display: none; } }
+@media (max-width: 860px) { .ask-dock { margin: 0 0 14px; } .ask-bar { height: 48px; } .ask-kbd { display: none; } }
 
 /* ---------- Chrome extension showcase (#extension) ---------- */
 .ext-demo { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; }

@@ -174,7 +174,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
   if (intro.length) posts[3].acts = <span className="muted" style={{ fontSize: 12.5 }}>Network is drafting {intro.length === 1 ? 'the intro' : intro.length + ' intros'} for you to approve. <button className="s-more" style={{ padding: 0, color: 'var(--cii)' }} onClick={() => go('connect')}>See drafts</button></span>
   // widgets from the board slot in between posts, like cards in a feed
   const feed: React.ReactNode[] = []
-  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights', 'compliance'].includes(w.id))
+  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights'].includes(w.id))
   posts.filter(p => !gone.includes(p.id)).forEach((p, i) => {
     feed.push(<Post key={p.id} {...p} onHide={() => dismiss(p.id)} go={go} />)
     const w = ws[i]
@@ -189,13 +189,27 @@ export default function Today({ go }: { go: (r: Route) => void }) {
     <div className="page feed-page">
       <motion.div variants={stagger} initial="hidden" animate="show" className="feed-grid">
         <div className="feed-col" data-tour="feed">
-          <AskDock go={go} />
           <motion.div variants={rise} className="greet" style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 22 }}>
             <OrbMoment go={go} />
             <div style={{ flex: 1 }}>
               <div className="meta" style={{ marginBottom: 6 }}>Monday, 14 December · Faridabad</div>
               <h1 className="h1" style={{ fontSize: 34 }}><span className="gtext">Good morning, Rakesh.</span></h1>
               <div className="muted" style={{ marginTop: 4 }}>Three things need you today. Here is your feed.</div>
+            </div>
+          </motion.div>
+
+          <AskDock go={go} />
+
+          <motion.div variants={rise} className="home-strip">
+            <div className="card" style={{ padding: 16, boxShadow: 'none', background: 'linear-gradient(135deg,#eef3fd,#f6effd)', border: 'none', display: 'flex', gap: 12, alignItems: 'center' }}>
+              <div style={{ flex: 1 }}><div style={{ fontWeight: 500 }}>Make it yours</div><div className="muted" style={{ fontSize: 12.5 }}>Two minutes with CII AI sharpens your feed.</div></div>
+              <button className="btn primary sm" onClick={() => setInterview(true)} style={{ borderRadius: 999, background: 'linear-gradient(90deg,#0b3d91,#3b6cf6,#d71f26)', border: 'none', flex: 'none' }}><Mic size={13} /> Interview me</button>
+            </div>
+            <div className="card" style={{ padding: '12px 16px', boxShadow: 'none', display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ flex: 1 }}><div style={{ fontWeight: 500 }}>Your connections</div><div className="muted" style={{ fontSize: 12 }}>{CONNECT_STATS.left} requests left this month</div></div>
+              {[['Sent', CONNECT_STATS.sent], ['Received', CONNECT_STATS.received], ['Replied', CONNECT_STATS.replied]].map(([l, n]) => (
+                <div key={l} style={{ textAlign: 'center', minWidth: 44 }}><div style={{ fontFamily: 'var(--display)', fontSize: 20, lineHeight: 1.1 }}>{n}</div><div className="meta" style={{ fontSize: 10 }}>{l}</div></div>
+              ))}
             </div>
           </motion.div>
 
@@ -207,44 +221,21 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             </motion.div>
           )}</AnimatePresence>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{feed}</div>
+          <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none', marginTop: 14 }} data-tour="widgets">
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}><span style={{ fontWeight: 500 }}>Your widgets</span><span className="muted" style={{ fontSize: 12.5, marginLeft: 8 }}>They show up in your feed</span><button className="s-more" style={{ marginLeft: 'auto', padding: 0 }} onClick={() => go('library')}>Library</button></div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {mine.map(w => (
+                <span key={w.id} className="chip line" style={{ height: 32, gap: 8, paddingLeft: 6 }}>
+                  <span style={{ width: 22, height: 22, borderRadius: 7, background: w.hue + '1f', color: w.hue, display: 'grid', placeItems: 'center' }}><w.icon size={12} /></span>{w.name}{!MVP_WIDGETS.includes(w.id) && <span className="meta" style={{ fontSize: 9.5 }}>Later</span>}
+                </span>
+              ))}
+              <button className="chip line" style={{ height: 32 }} onClick={() => go('library')}><Plus size={13} /> Add a widget</button>
+            </div>
+          </motion.div>
           <BrainCard />
           <div className="meta" style={{ marginTop: 18, textAlign: 'center' }}>You're all caught up · Sample member and data, for illustration.</div>
         </div>
 
-        <aside className="feed-rail">
-          <motion.div variants={rise} className="card" style={{ padding: 18, boxShadow: 'none', background: 'linear-gradient(135deg,#eef3fd,#f6effd)', border: 'none' }}>
-            <div style={{ fontWeight: 500, marginBottom: 4 }}>Make it yours</div>
-            <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>Talk to CII AI for two minutes and your feed gets sharper.</div>
-            <button className="btn primary sm" onClick={() => setInterview(true)} style={{ borderRadius: 999, background: 'linear-gradient(90deg,#0b3d91,#3b6cf6,#d71f26)', border: 'none' }}><Mic size={13} /> Interview me</button>
-          </motion.div>
-          <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }}>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}><span style={{ fontWeight: 500 }}>Your connections</span><span className="meta" style={{ marginLeft: 'auto', fontSize: 10.5 }}>This month</span></div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-              {[['Sent', CONNECT_STATS.sent], ['Received', CONNECT_STATS.received], ['Replied', CONNECT_STATS.replied]].map(([l, n]) => (
-                <div key={l} style={{ background: 'var(--side)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'var(--display)', fontSize: 22 }}>{n}</div><div className="meta" style={{ fontSize: 10 }}>{l}</div>
-                </div>
-              ))}
-            </div>
-            <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>{CONNECT_STATS.left} requests left on your Connect plan</div>
-          </motion.div>
-          {(() => { const cw = WIDGETS.find(w => w.id === 'compliance'); return cw?.C ? (
-            <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }}>
-              <div className="meta" style={{ fontSize: 10.5, marginBottom: 10, display: 'flex', gap: 6, alignItems: 'center' }}><LayoutGrid size={11} /> Widget · {cw.name}</div>
-              <cw.C />
-            </motion.div>) : null })()}
-          <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }} data-tour="widgets">
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}><span style={{ fontWeight: 500 }}>Your widgets</span><button className="s-more" style={{ marginLeft: 'auto', padding: 0 }} onClick={() => go('library')}>Library</button></div>
-            {mine.map(w => (
-              <div key={w.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0' }}>
-                <span style={{ width: 28, height: 28, borderRadius: 9, background: w.hue + '1f', color: w.hue, display: 'grid', placeItems: 'center' }}><w.icon size={14} /></span>
-                <span style={{ fontSize: 13.5, flex: 1 }}>{w.name}</span>
-                {!MVP_WIDGETS.includes(w.id) && <span className="meta" style={{ fontSize: 10 }}>Later</span>}
-              </div>
-            ))}
-            <button className="btn ghost sm" style={{ width: '100%', marginTop: 8 }} onClick={() => go('library')}><Plus size={13} /> Add a widget</button>
-          </motion.div>
-        </aside>
       </motion.div>
       <AnimatePresence>{interview && <Interview onClose={() => setInterview(false)} onApplied={setTuned} />}</AnimatePresence>
     </div>

@@ -18,7 +18,7 @@ export const HOME_PROMPTS: { l: string; q: string; I: typeof Globe2 }[] = [
 /** Hand a question to the Ask screen, which sends it on arrival. */
 export const askCII = (go: (r: Route) => void, q: string) => { if (q.trim()) sessionStorage.setItem('cii-ask', q.trim()); go('ask') }
 
-/** "Ask CII": a search bar that stays at the top of Home while the feed scrolls, with suggested prompts. */
+/** "Ask CII": the search bar on Home, under the greeting, with suggested prompts. */
 export default function AskDock({ go }: { go: (r: Route) => void }) {
   const [q, setQ] = useState('')
   const [stuck, setStuck] = useState(false)
