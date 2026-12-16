@@ -25,8 +25,9 @@ import Auth, { readAuth } from './screens/Auth'
 import Mobile from './screens/Mobile'
 import Extension from './screens/Extension'
 import Connector from './screens/Connector'
+import Everywhere from './screens/Everywhere'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile' | 'extension' | 'connector' | 'billing'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile' | 'extension' | 'connector' | 'everywhere' | 'billing'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
@@ -38,6 +39,7 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
   { id: 'inbox', label: 'Email inbox', icon: Mail, key: 'e', group: 'member' },
   { id: 'connector', label: 'CII MCP Connector', icon: Plug, key: 'c', group: 'member' },
   { id: 'profile', label: 'Profile', icon: Fingerprint, key: '9', group: 'member' },
+  { id: 'everywhere', label: 'CII AI everywhere', icon: Smartphone, key: 'w', group: 'member' },
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
   { id: 'whatsapp', label: 'Everywhere', icon: MessageCircle, key: '5', group: 'surface', h: 1 },
   { id: 'mobile', label: 'Mobile and chat apps', icon: Smartphone, key: 'm', group: 'surface' },
@@ -191,6 +193,7 @@ export default function App() {
                 {route === 'connector' && <Connector go={go} />}
                 {route === 'library' && <Library go={go} openBot={openBot} />}
                 {route === 'profile' && <Profile go={go} />}
+                {route === 'everywhere' && <Everywhere go={go} />}
               </motion.div>
             </AnimatePresence>
           </div>
