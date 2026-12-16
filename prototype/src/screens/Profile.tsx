@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { plan, readPlan } from '../ui/plan'
-import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check, Pencil, ArrowUpRight, Bookmark, FileSignature, Compass } from 'lucide-react'
+import { ShieldCheck, Gem, MessageCircle, RotateCcw, LogOut, ArrowRight, SlidersHorizontal, Plus, Download, Trash2, Check, Pencil, Bookmark, FileSignature, Compass } from 'lucide-react'
 import { HsPicker, SearchChips } from '../ui/Pickers'
-import { SURFACES, INSIDE, CII_EMAIL } from '../ui/ecosystem'
+import { SURFACES } from '../ui/ecosystem'
 import { AREAS, SECTORS, NETWORKING, SUGGEST, hsFind } from '../ui/profileOptions'
 import { ADVISORS, AdvisorIcon } from '../ui/advisors'
 import { readAuth } from './Auth'
@@ -100,24 +100,19 @@ function AboutTab({ go }: { go: (r: Route) => void }) {
 }
 
 function Ecosystem({ go }: { go: (r: Route) => void }) {
+  const pick = SURFACES.filter(x => x.id === 'app' || x.id === 'ext')
   return (
-    <div style={{ marginTop: 26 }}>
-      <div style={{ fontWeight: 500, fontSize: 16, marginBottom: 2 }}>CII AI everywhere</div>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>One account across the CII ecosystem. Your profile, advisors and chats follow you.</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 22 }}>
       <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
-        {SURFACES.map(x => (
-          <motion.div key={x.t} whileHover={{ y: -2 }} className="card" style={{ padding: 16, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'center' }}>
+        {pick.map(x => (
+          <motion.button key={x.id} whileHover={{ y: -2 }} className="card" onClick={() => x.route && go(x.route)} style={{ padding: 16, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'center', textAlign: 'left' }}>
             <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={19} /></span>
             <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span><span className="muted" style={{ fontSize: 12.5 }}>{x.d}</span></span>
-            {x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a> : <button className={'btn sm ' + (x.on ? 'ghost' : 'primary')} onClick={() => x.route && go(x.route)}>{x.on && <Check size={12} />} {x.a}</button>}
-          </motion.div>
+            <span className="btn primary sm" style={{ flex: 'none' }}>{x.a}</span>
+          </motion.button>
         ))}
       </div>
-      <div style={{ fontWeight: 500, fontSize: 14, margin: '18px 0 8px' }}>Built into other CII apps</div>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        {INSIDE.map(x => <span key={x.t} className="card" style={{ padding: '10px 14px', boxShadow: 'none', fontSize: 13 }}><b style={{ fontWeight: 500 }}>{x.t}</b> <span className="muted">· {x.d}</span></span>)}
-      </div>
-      <div className="muted" style={{ fontSize: 12.5, marginTop: 12 }}>Email CII AI at <b style={{ fontWeight: 500, color: 'var(--ink)' }}>{CII_EMAIL}</b> (placeholder address).</div>
+      <button className="s-more" style={{ alignSelf: 'center', color: 'var(--cii)', padding: 0, fontSize: 13 }} onClick={() => go('everywhere')}>All the ways to use CII AI: WhatsApp, Telegram, email, MCP and CII apps <ArrowRight size={12} style={{ verticalAlign: -2 }} /></button>
     </div>
   )
 }
@@ -148,6 +143,7 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
         </div>
       </motion.div>
 
+      <Ecosystem go={go} />
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 22 }}>
         <div className="seg">
           {([['public', 'How members see you'], ['about', 'Profile'], ['bots', 'My advisors'], ['saved', 'Saved'], ['settings', 'Plan and settings']] as const).map(([k, l]) => (
@@ -222,7 +218,6 @@ export default function Profile({ go }: { go: (r: Route) => void }) {
         )}
       </AnimatePresence>
 
-      <Ecosystem go={go} />
 
       {/* admin portal lives under profile */}
       <motion.button whileHover={{ y: -2 }} onClick={() => go('control')} className="card"

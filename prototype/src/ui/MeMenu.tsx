@@ -1,13 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { Settings, SlidersHorizontal, LogOut, Copy, Check, ChevronRight, Gem } from 'lucide-react'
+import { Settings, SlidersHorizontal, LogOut, ChevronRight, Gem } from 'lucide-react'
 import { usePlan, lakh } from './plan'
-import { SURFACES, INSIDE, CII_EMAIL } from './ecosystem'
+import { SURFACES } from './ecosystem'
 import type { Route } from '../App'
 
 export default function MeMenu({ go, photo, active }: { go: (r: Route) => void; photo?: string; active: boolean }) {
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { if (!open) return; const on = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }; addEventListener('mousedown', on); return () => removeEventListener('mousedown', on) }, [open])
   const nav = (r: Route) => { setOpen(false); go(r) }
@@ -40,26 +39,11 @@ export default function MeMenu({ go, photo, active }: { go: (r: Route) => void; 
           {([[Settings, 'Profile and settings', 'profile'], [SlidersHorizontal, 'Admin portal', 'control']] as const).map(([I, t, r]) => (
             <button key={t} className="menu-row" onClick={() => nav(r)} style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '9px 10px', borderRadius: 10, fontSize: 14 }}><I size={16} /> <span style={{ flex: 1, textAlign: 'left' }}>{t}</span>{r === 'control' && <span className="chip line" style={{ height: 22, fontSize: 11 }}>CII staff</span>}</button>
           ))}
-          <div className="s-label" style={{ margin: '12px 0 4px', display: 'flex', alignItems: 'center' }}><span style={{ flex: 1 }}>CII AI everywhere</span><a href="../showcase/" target="_blank" rel="noopener" style={{ color: 'var(--cii)', textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>See all surfaces ↗</a></div>
-          {SURFACES.filter(s => s.id !== 'web').map(s => (
-            <button key={s.id} className="menu-row" onClick={() => s.route && nav(s.route)} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', textAlign: 'left', padding: '9px 10px', borderRadius: 10 }}>
-              <span style={{ width: 32, height: 32, borderRadius: 9, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><s.I size={15} /></span>
-              <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 13.5 }}>{s.t}</span><span className="muted" style={{ fontSize: 12, lineHeight: 1.4, display: 'block' }}>{s.d}</span></span>
-              <span className="meta" style={{ fontSize: 10.5, whiteSpace: 'nowrap', paddingTop: 2, color: s.on ? 'var(--green)' : 'var(--cii)' }}>{s.a}</span>
-            </button>
-          ))}
-          <div style={{ margin: '4px 10px 8px', padding: '10px 12px', borderRadius: 12, background: 'var(--sunk)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ flex: 1, fontSize: 12.5 }}><span className="muted">Email CII AI at </span><b style={{ fontWeight: 500 }}>{CII_EMAIL}</b> <span className="chip line" style={{ height: 18, fontSize: 10, padding: '0 6px' }}>placeholder</span></span>
-            <button className="icon-btn" style={{ width: 28, height: 28 }} aria-label="Copy address" onClick={() => { navigator.clipboard?.writeText(CII_EMAIL); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? <Check size={13} /> : <Copy size={13} />}</button>
-          </div>
-          <div className="s-label" style={{ margin: '8px 0 4px' }}>Built into CII apps</div>
-          {INSIDE.map(x => (
-            <div key={x.t} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '7px 10px' }}>
-              <span style={{ width: 32, height: 32, borderRadius: 9, border: '1px solid var(--line)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 10, fontWeight: 600, color: 'var(--cii)' }}>CII</span>
-              <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 13.5 }}>{x.t}</span><span className="muted" style={{ fontSize: 12 }}>{x.d}</span></span>
-              <ChevronRight size={14} color="var(--mute)" />
-            </div>
-          ))}
+          <button className="menu-row" onClick={() => nav('everywhere')} style={{ display: 'flex', gap: 12, alignItems: 'center', width: '100%', textAlign: 'left', padding: '10px', borderRadius: 12, marginTop: 4 }}>
+            <span style={{ display: 'flex', flex: 'none' }}>{SURFACES.slice(0, 4).map((s, i) => <span key={s.id} style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', marginLeft: i ? -8 : 0, border: '2px solid #fff' }}><s.I size={13} /></span>)}</span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500, fontSize: 13.5 }}>CII AI everywhere</span><span className="muted" style={{ fontSize: 12 }}>App, extension, WhatsApp, Telegram, email, MCP and CII apps</span></span>
+            <ChevronRight size={15} color="var(--mute)" />
+          </button>
           <button className="menu-row" onClick={() => { sessionStorage.removeItem('cii-auth'); nav('login') }} style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '9px 10px', borderRadius: 10, fontSize: 14, borderTop: '1px solid var(--line-2)', marginTop: 6 }}><LogOut size={16} /> Sign out</button>
         </motion.div>
       )}</AnimatePresence>
