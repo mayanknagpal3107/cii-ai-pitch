@@ -25,7 +25,7 @@ export default function Platform() {
       </motion.div>
 
       <motion.div variants={rise} className="card" style={{ boxShadow: 'none', overflow: 'hidden', marginBottom: 16 }}>
-        <div style={{ padding: '16px 18px 6px', display: 'flex', alignItems: 'center' }}>
+        <div style={{ padding: '16px 18px 6px', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4 }}>
           <div style={{ flex: 1 }}><div className="h3">Services, last 60 days</div><div className="meta">Each bar is one day. Hover for the day's status.</div></div>
           <span className="meta">Green operational · amber degraded · red outage</span>
         </div>

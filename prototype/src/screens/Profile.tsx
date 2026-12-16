@@ -22,7 +22,7 @@ const SECTION = ({ t, d, badge, edit, onEdit, children }: { t: string; d: string
   </div>
 )
 const Rows = ({ rows }: { rows: [string, string][] }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: '12px 20px' }}>
+  <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: '12px 20px' }}>
     {rows.map(([k, v]) => <div key={k}><div className="meta" style={{ fontSize: 10.5 }}>{k}</div><div style={{ fontWeight: 500, fontSize: 14 }}>{v}</div></div>)}
   </div>
 )
@@ -103,7 +103,7 @@ function Ecosystem({ go }: { go: (r: Route) => void }) {
     <div style={{ marginTop: 26 }}>
       <div style={{ fontWeight: 500, fontSize: 16, marginBottom: 2 }}>CII AI everywhere</div>
       <div className="muted" style={{ fontSize: 13, marginBottom: 12 }}>One account across the CII ecosystem. Your profile, advisors and chats follow you.</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
+      <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
         {SURFACES.map(x => (
           <motion.div key={x.t} whileHover={{ y: -2 }} className="card" style={{ padding: 16, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'center' }}>
             <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={19} /></span>

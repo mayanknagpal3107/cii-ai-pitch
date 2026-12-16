@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock } from 'lucide-react'
+import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X } from 'lucide-react'
 import type { Route } from '../../App'
 import { ease, spring, stagger, rise } from '../../ui/kit'
 import { readBots, saveBots, type CustomBot } from '../../ui/BotBuilder'
@@ -28,8 +28,9 @@ const readTab = (): Tab => { const t = location.hash.split('/')[1] as Tab; retur
 export default function Admin({ go }: { go: (r: Route) => void }) {
   const [tab, setTab] = useState<Tab>(readTab)
   const [range, setRange] = useState('30 days')
+  const [menu, setMenu] = useState(false)
   useEffect(() => { const on = () => setTab(readTab()); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on) }, [])
-  const open = (t: Tab) => { location.hash = 'control/' + t; setTab(t); document.querySelector('.adm-main')?.scrollTo({ top: 0 }) }
+  const open = (t: Tab) => { location.hash = 'control/' + t; setTab(t); setMenu(false); document.querySelector('.adm-main')?.scrollTo({ top: 0 }) }
   const badge: Partial<Record<Tab, [number, boolean]>> = {
     sources: [SOURCES.filter(s => s.h === 'down' || s.h === 'warn').length, true],
     apis: [APIS.filter(a => a.h === 'warn' || a.h === 'down').length, false],
@@ -37,10 +38,11 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
   }
   return (
     <div className="adm-shell">
-      <aside className="adm-side">
+      <aside className={'adm-side' + (menu ? ' open' : '')}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 8px 12px' }}>
           <span className="brand-mark">CII</span>
-          <span style={{ lineHeight: 1.15 }}><span style={{ display: 'block', color: '#fff', fontWeight: 500 }}>CII AI Admin</span><span style={{ fontSize: 11.5, color: '#7d8bab' }}>Control room</span></span>
+          <span style={{ lineHeight: 1.15, flex: 1 }}><span style={{ display: 'block', color: '#fff', fontWeight: 500 }}>CII AI Admin</span><span style={{ fontSize: 11.5, color: '#7d8bab' }}>Control room</span></span>
+          <button className="icon-btn m-only" aria-label="Close menu" onClick={() => setMenu(false)} style={{ color: '#fff' }}><X size={18} /></button>
         </div>
         {TABS.map(t => (
           <div key={t.id}>
@@ -61,17 +63,19 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
         </div>
       </aside>
 
+      <AnimatePresence>{menu && <motion.div className="side-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenu(false)} />}</AnimatePresence>
       <main className="adm-main">
         <div className="adm-top">
-          <span className="muted" style={{ fontSize: 13 }}>Admin</span><span className="muted">/</span>
+          <button className="icon-btn m-only" aria-label="Open admin menu" onClick={() => setMenu(true)} style={{ marginLeft: -8 }}><Menu size={20} /></button>
+          <span className="muted d-only" style={{ fontSize: 13 }}>Admin</span><span className="muted d-only">/</span>
           <span style={{ fontSize: 13, fontWeight: 500 }}>{TABS.find(t => t.id === tab)!.l}</span>
-          <span className="chip line" style={{ height: 24, fontSize: 11, marginLeft: 8 }}><Dot h="ok" pulse /> Production · Mumbai</span>
+          <span className="chip line d-only" style={{ height: 24, fontSize: 11, marginLeft: 8 }}><Dot h="ok" pulse /> Production · Mumbai</span>
           <span className="chip amber" style={{ height: 24, fontSize: 11 }}>Sample data</span>
           <span style={{ flex: 1 }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid var(--line)', borderRadius: 10, padding: '0 10px', height: 34, width: 240 }}>
+          <div className="d-only" style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid var(--line)', borderRadius: 10, padding: '0 10px', height: 34, width: 240 }}>
             <Search size={14} color="var(--mute)" /><input placeholder="Search members, sources, bots" style={{ border: 'none', outline: 'none', fontSize: 13, flex: 1, background: 'transparent' }} />
           </div>
-          <div className="seg">
+          <div className="seg adm-range">
             {['7 days', '30 days', '90 days'].map(r => (
               <button key={r} className={range === r ? 'on' : ''} onClick={() => setRange(r)}>{range === r && <motion.span layoutId="adm-range" className="seg-pill" transition={spring} />}{r}</button>
             ))}
@@ -197,7 +201,7 @@ function Review() {
           <span className="chip amber">{items.filter(b => !b.verdict).length} pending</span>
         </div>
         {items.map((b, i) => (
-          <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
+          <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 'none' }}>
             <span style={{ width: 36, height: 36, borderRadius: '46% 54% 50% 50% / 52% 48% 52% 48%', background: b.hue, position: 'relative', flex: 'none' }}>{[0.34, 0.6].map((x, k) => <span key={k} style={{ position: 'absolute', left: `${x * 100}%`, top: '36%', width: 3.5, height: 5.5, borderRadius: 3, background: '#fff' }} />)}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 500 }}>{b.name} <span className="muted" style={{ fontWeight: 400, fontSize: 12.5 }}>· by {b.by} · {b.style}</span></div>
@@ -206,7 +210,7 @@ function Review() {
             {b.verdict ? (
               <span className={'chip ' + (b.verdict === 'no' ? 'line' : 'green')}>{b.verdict === 'no' ? 'Sent back with notes' : b.verdict === 'public' ? <><Check size={12} /> Approved and featured</> : <><Check size={12} /> Approved for members</>}</span>
             ) : (
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div className="rv-act" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button className="btn ghost sm" onClick={() => decide(b.id, 'no')}>Send back</button>
                 <button className="btn ghost sm" onClick={() => decide(b.id, 'members')}>Approve for members</button>
                 <button className="btn primary sm" onClick={() => decide(b.id, 'public')}>Approve and feature</button>

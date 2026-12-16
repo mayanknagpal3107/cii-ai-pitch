@@ -57,7 +57,7 @@ function Browser() {
         {['#f87171', '#fbbf24', '#4ade80'].map(c => <span key={c} style={{ width: 9, height: 9, borderRadius: 5, background: c }} />)}
         <span className="chip line" style={{ height: 22, fontSize: 11, marginLeft: 8, flex: 1, maxWidth: 300 }}>dgft.gov.in/notifications/2026-27/41</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 220px', minHeight: 230 }}>
+      <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 220px', minHeight: 230 }}>
         <div style={{ padding: 16 }}>
           <div style={{ fontWeight: 600, fontSize: 13 }}>Notification No. 41/2026-27</div>
           {[100, 92, 96, 70, 88, 60].map((w, i) => <div key={i} style={{ height: 6, borderRadius: 3, background: i === 3 ? '#fde68a' : 'var(--sunk)', width: w + '%', margin: '10px 0' }} />)}
@@ -100,7 +100,7 @@ export default function WhatsApp() {
           <h1 className="h1">One brain, everywhere you work</h1>
           <p className="sub">The same advisors, memory and permissions on WhatsApp, in the browser, on the home screen and inside every CII product.</p>
         </motion.div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 28, alignItems: 'start' }}>
+        <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 28, alignItems: 'start' }}>
           <motion.div variants={rise} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
             <Phone />
             <div className="meta">WhatsApp · voice notes in Hindi</div>
@@ -111,7 +111,7 @@ export default function WhatsApp() {
               <div className="meta" style={{ marginBottom: 10 }}>Reads the tab you're on and explains what it means for your business</div>
               <Browser />
             </motion.div>
-            <motion.div variants={rise} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 20, alignItems: 'start' }}>
+            <motion.div className="stack-m" variants={rise} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 20, alignItems: 'start' }}>
               <div>
                 <div className="h3" style={{ marginBottom: 4 }}>Home-screen widgets</div>
                 <div className="meta" style={{ marginBottom: 10 }}>iOS and Android</div>

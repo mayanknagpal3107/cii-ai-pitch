@@ -40,7 +40,7 @@ export default function Inbox({ go }: { go: (r: Route) => void }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 10, marginBottom: 18 }}>
+      <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 10, marginBottom: 18 }}>
         {[[Forward, 'Forward anything', 'An RFQ, a notice, a buyer email. Add a line about what you need.'], [Paperclip, 'Attach files', 'PDF, Word, Excel, photos of documents, YouTube links.'], [Reply, 'Get a reply with context', 'Answers use your profile, CII sources and your chats. Actions wait for your approval.']].map(([I, h, d]) => { const Icon = I as typeof Mail; return (
           <div key={h as string} className="card" style={{ padding: 14, boxShadow: 'none', display: 'flex', gap: 12 }}>
             <span style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--sunk)', display: 'grid', placeItems: 'center', flex: 'none', color: 'var(--cii)' }}><Icon size={16} /></span>
@@ -49,7 +49,7 @@ export default function Inbox({ go }: { go: (r: Route) => void }) {
         ) })}
       </div>
 
-      <div className="card" style={{ display: 'grid', gridTemplateColumns: '320px minmax(0,1fr)', minHeight: 520, overflow: 'hidden', boxShadow: 'none' }}>
+      <div className="card stack-m" style={{ display: 'grid', gridTemplateColumns: '320px minmax(0,1fr)', minHeight: 520, overflow: 'hidden', boxShadow: 'none' }}>
         <div style={{ borderRight: '1px solid var(--line-2)' }}>
           {THREADS.map(x => (
             <button key={x.id} onClick={() => setSel(x.id)} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '14px 16px', borderBottom: '1px solid var(--line-2)', background: sel === x.id ? '#f4f7fc' : 'transparent', position: 'relative' }}>

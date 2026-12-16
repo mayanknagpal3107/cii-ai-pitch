@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, useEffect, useRef } from 'react'
 import { Check, ArrowRight, ArrowUp, Mic, Sun, AudioLines, X, BellRing, MessageCircle, Sparkles, ListChecks, Users, ShieldCheck } from 'lucide-react'
-import { ease, spring, TextSwap } from '../ui/kit'
+import { ease, spring, TextSwap, useNarrow } from '../ui/kit'
 import { AdvisorIcon } from '../ui/advisors'
 import type { Route } from '../App'
 import KnowledgeGraph from '../ui/KnowledgeGraph'
@@ -229,6 +229,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
   const att = useAttachments()
   const [recs, setRecs] = useState<AdvisorId[]>(['niti', 'setu'])
   const [voice, setVoice] = useState(false)
+  const narrow = useNarrow()
   const VOICE: VoiceLine[] = [
     { who: 'ai', t: "I'm listening, Rakesh. Tell me where you sell today, and where you want to sell next." },
     { who: 'me', t: 'Germany and Italy mostly. We want the US for flanges.', act: 'Markets: Germany, Italy, United States' },
@@ -274,7 +275,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
   const widget = (w: Widget) => {
     if (w === 'start') return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+        <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
           {CAN.map((c, i) => (
             <motion.div key={c.t} initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * 0.07, duration: 0.45, ease }}
               className="card" style={{ padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'flex-start', boxShadow: 'none' }}>
@@ -356,10 +357,10 @@ function Flow({ go }: { go: (r: Route) => void }) {
         <div style={{ borderTop: '1px solid var(--line-2)', paddingTop: 14, marginTop: 2 }}>
           <div style={{ fontWeight: 500, marginBottom: 2 }}>Two advisors I recommend for you</div>
           <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>I can do everything they do. They each go deep on one job, in their own chat. Add more any time from the Library.</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
+          <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
             {(['niti', 'setu'] as AdvisorId[]).map(id => { const ad = advisor(id), on = recs.includes(id); return (
               <button key={id} onClick={() => setRecs(r => (on ? r.filter(x => x !== id) : [...r, id]))} style={{ textAlign: 'left', padding: 14, borderRadius: 14, border: '1px solid ' + (on ? 'var(--cii)' : 'var(--line)'), background: on ? '#f4f7fc' : '#fff', display: 'flex', flexDirection: 'column', gap: 8, position: 'relative' }}>
-                <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><AdvisorIcon id={id} size={34} /><span><span style={{ display: 'block', fontWeight: 500 }}>{ad.name}</span><span className="muted" style={{ fontSize: 12 }}>{ad.role}</span></span></span>
+                <span style={{ display: 'flex', gap: 10, alignItems: 'center', paddingRight: 28 }}><AdvisorIcon id={id} size={34} /><span><span style={{ display: 'block', fontWeight: 500 }}>{ad.name}</span><span className="muted" style={{ fontSize: 12 }}>{ad.role}</span></span></span>
                 <span style={{ fontSize: 12.5, lineHeight: 1.45 }}><b style={{ fontWeight: 500 }}>Goal: </b>{ABOUT[id].goal}</span>
                 <span style={{ fontSize: 12.5, lineHeight: 1.45, color: 'var(--ink-2)' }}><b style={{ fontWeight: 500 }}>How it works: </b>{ABOUT[id].experience}</span>
                 <span style={{ fontSize: 12, color: 'var(--mute)' }}>Why you: {id === 'niti' ? 'the new BIS order covers your flanges' : 'you want buyers in Germany'}</span>
@@ -382,23 +383,23 @@ function Flow({ go }: { go: (r: Route) => void }) {
   return (
     <div style={{ position: 'relative', height: '100%', minHeight: 640, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       {/* left: the conversation */}
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100vh' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100dvh' }}>
         <FlowBar step={2}
           left={<span style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 6, paddingLeft: 14, borderLeft: '1px solid var(--line)' }}>
             <motion.div layoutId="cii-orb" transition={{ duration: 0.7, ease }}><Orb size={28} mood={mood} particles={420} /></motion.div>
-            <span className="meta"><TextSwap text={streaming !== null ? 'speaking…' : busy ? 'thinking…' : view === 'form' ? 'form · about 1 min' : 'about 2 min'} /></span>
+            <span className="meta fb-status"><TextSwap text={streaming !== null ? 'speaking…' : busy ? 'thinking…' : view === 'form' ? 'form · about 1 min' : 'about 2 min'} /></span>
           </span>}
           right={<>
             <motion.button onClick={() => setBrainOpen(true)} whileHover={{ y: -1 }} title="See everything CII AI knows about you"
-              style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px 0 4px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--panel)', marginRight: 6 }}>
-              <span style={{ width: 56, height: 30, display: 'block' }}><KnowledgeGraph nodes={nodes} width={120} height={64} nodeScale={1.1} labels="none" thinking={busy} newest={nodes[nodes.length - 1]?.id} /></span>
+              style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 10px 0 4px', border: '1px solid var(--line)', borderRadius: 10, background: 'var(--panel)', marginRight: 6 }} className="fb-strength">
+              <span className="d-only" style={{ width: 56, height: 30, display: 'block' }}><KnowledgeGraph nodes={nodes} width={120} height={64} nodeScale={1.1} labels="none" thinking={busy} newest={nodes[nodes.length - 1]?.id} /></span>
               <span style={{ fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}><TextSwap text={`${strength}%`} /></span>
             </motion.button>
             <div role="tablist" aria-label="How to share your details" style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 10, padding: 3 }}>
               {(['chat', 'form'] as const).map(m => (
                 <button key={m} role="tab" aria-selected={view === m} onClick={() => setView(m)} style={{ position: 'relative', height: 26, padding: '0 10px', border: 'none', background: 'transparent', fontSize: 12.5, fontWeight: 500, whiteSpace: 'nowrap', color: view === m ? 'var(--ink)' : 'var(--mute)', cursor: 'pointer' }}>
                   {view === m && <motion.span layoutId="ob-view" transition={spring} style={{ position: 'absolute', inset: 0, background: 'var(--panel)', borderRadius: 8, boxShadow: 'var(--shadow)' }} />}
-                  <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6 }}>{m === 'chat' ? <><Sparkles size={13} /> AI guided</> : <><ListChecks size={13} /> Form</>}</span>
+                  <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 6 }}>{m === 'chat' ? <><Sparkles size={13} /> <span className="fb-tl">AI guided</span></> : <><ListChecks size={13} /> <span className="fb-tl">Form</span></>}</span>
                 </button>
               ))}
             </div>
@@ -408,7 +409,7 @@ function Flow({ go }: { go: (r: Route) => void }) {
         {view === 'form' ? (
           <FormView picked={picked} setPicked={setPicked} onSeen={() => setConfirmed(KNOWN.map(k => k.k))} onFinish={() => setMap(true)} />
         ) : <>
-        <div ref={scroller} style={{ flex: 1, overflowY: 'auto', padding: '32px 28px 16px' }}>
+        <div ref={scroller} className="ob-scroll" style={{ flex: 1, overflowY: 'auto', padding: '32px 28px 16px' }}>
           <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
             {msgs.map((m, i) => {
               const prevAi = i > 0 && msgs[i - 1].who === 'ai'
@@ -439,12 +440,12 @@ function Flow({ go }: { go: (r: Route) => void }) {
           </div>
         </div>
 
-        <div style={{ padding: '12px 28px 24px' }}>
+        <div className="ob-composer" style={{ padding: '12px 28px 24px' }}>
           <div className={'card composer' + (busy ? ' beam on' : '')} style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 8px 8px 16px', borderRadius: 24, borderColor: listening ? 'var(--ink)' : undefined }}>
             <AttachmentChips items={att.items} remove={att.remove} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()}
-              placeholder={listening ? 'Listening…' : active && active !== 'plan' ? (hint || 'Type, speak, or upload a document…') : 'CII AI is listening…'} disabled={!active || active === 'plan'}
+              placeholder={listening ? 'Listening…' : active && active !== 'plan' ? (narrow ? (hint ? 'Type your answer…' : 'Type or speak…') : (hint || 'Type, speak, or upload a document…')) : narrow ? 'Listening…' : 'CII AI is listening…'} disabled={!active || active === 'plan'}
               style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', font: 'inherit', fontSize: 15, height: 32 }} />
             <AttachButton onAdd={att.add} />
             <button className="btn ghost sm" aria-label="Voice mode" title="Talk instead" onClick={() => setVoice(true)} disabled={!active || active === 'plan'}><AudioLines size={14} /></button>
@@ -648,7 +649,7 @@ function Cover({ onChoose, onSkip }: { onChoose: (c: string) => void; onSkip: ()
           {phase >= 3 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginTop: 48 }}>
               <div className="meta" style={{ letterSpacing: '0.14em', fontSize: 10.5, marginBottom: 14 }}>WHAT I DO FOR YOU</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+              <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
                 {CAN.slice(0, 3).map((c, i) => (
                   <motion.div key={c.t} initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: i * 0.07, duration: 0.5, ease }}
                     className="card" style={{ position: 'relative', padding: '22px 18px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, boxShadow: 'none' }}>
@@ -681,7 +682,7 @@ function HsnWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOther
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease }} style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--line-2)', paddingTop: 12 }}>
             <span className="meta" style={{ fontSize: 10.5 }}>YOUR PRODUCTS · WHERE DOES EACH ONE SELL? · ● MAIN PRODUCT</span>
             {codes.map(c => { const h = hsFind(c); return (
-              <motion.div key={c} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center' }}>
+              <motion.div key={c} className="stack-m" layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, alignItems: 'center' }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
                   <button onClick={() => setMain(c)} title="Main product" aria-pressed={main === c}
                     style={{ width: 18, height: 18, borderRadius: '50%', border: '1.5px solid ' + (main === c ? 'var(--ink)' : 'var(--line)'), background: 'transparent', display: 'grid', placeItems: 'center', padding: 0, cursor: 'pointer', flex: 'none' }}>
@@ -690,7 +691,7 @@ function HsnWidget({ onDone, onOther }: { onDone: (v: string[]) => void; onOther
                   <span style={{ font: '500 12px var(--mono)', background: 'var(--sunk)', borderRadius: 6, padding: '3px 7px' }}>{c}</span>
                   <span style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h?.name}</span>
                 </div>
-                <div style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 9, padding: 2 }}>
+                <div className="hsn-seg" style={{ display: 'flex', background: 'var(--sunk)', borderRadius: 9, padding: 2 }}>
                   {HSN_USE.map(u => (
                     <button key={u} onClick={() => setUse(x => ({ ...x, [c]: u }))}
                       style={{ position: 'relative', height: 26, padding: '0 9px', border: 'none', background: 'transparent', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer', color: use[c] === u ? 'var(--ink)' : 'var(--mute)' }}>

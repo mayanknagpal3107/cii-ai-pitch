@@ -103,3 +103,11 @@ export function Typewriter({ text, speed = 14, onDone }: { text: string; speed?:
   }, [text])
   return <>{text.slice(0, n)}</>
 }
+
+/** True on phone-width screens; follows resizes and rotation. */
+export function useNarrow(max = 640) {
+  const q = `(max-width: ${max}px)`
+  const [n, setN] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches)
+  useEffect(() => { const m = matchMedia(q); const on = () => setN(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [q])
+  return n
+}

@@ -86,7 +86,7 @@ export default function Sources() {
       </motion.div>
 
       <motion.div variants={rise} className="card card-pad" style={{ boxShadow: 'none', marginTop: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: 1 }}><div className="h3">Open web: allowed and blocked sites</div><div className="meta">Today the portal steers web search with a prompt. Here CII keeps an explicit list, and answers label web results as unverified.</div></div>
           <input className="adm-in" style={{ width: 220, height: 34 }} placeholder="Add a domain, e.g. dpiit.gov.in" value={dom} onChange={e => setDom(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && dom.trim()) { setAllow(a => [dom.trim(), ...a]); setDom('') } }} />
         </div>
@@ -138,7 +138,7 @@ function SourceDetail({ s, upd, remove }: { s: Source; upd: (p: Partial<Source>)
         <div className="meta" style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}><span>Last read {s.last}</span><span>Next {s.next}</span></div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+      <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <Field l="How often to read"><select className="adm-in" value={s.every} onChange={e => upd({ every: e.target.value })}>{['Every 15 min', 'Every 30 min', 'Hourly', 'Every 2 h', 'Every 6 h', 'Daily, 02:00', 'Daily', 'Weekly', 'On upload', 'Live, per question', s.every].filter((v, i, a) => a.indexOf(v) === i).map(o => <option key={o}>{o}</option>)}</select></Field>
         <Field l="Priority in answers" hint="Higher sources win when two disagree"><div style={{ height: 38, display: 'flex', alignItems: 'center' }}><PriDots p={s.pri} onSet={n => upd({ pri: n })} /><span className="meta" style={{ marginLeft: 10 }}>{['', 'Low', 'Below normal', 'Normal', 'High', 'Highest'][s.pri]}</span></div></Field>
         <Field l="Freshness rule" hint="Dated vs undated information"><select className="adm-in" value={s.fresh} onChange={e => upd({ fresh: e.target.value })}>{[s.fresh, 'Newest wins', 'Keep 12 months', 'Keep 24 months', 'Keep all', 'Drop after closing date'].filter((v, i, a) => a.indexOf(v) === i).map(o => <option key={o}>{o}</option>)}</select></Field>
@@ -214,7 +214,7 @@ function AddSource({ open, onClose, onAdd }: { open: boolean; onClose: () => voi
               <input className="adm-in" autoFocus value={url} placeholder={T!.ph} onChange={e => { setUrl(e.target.value); setChecks(0) }} onBlur={() => !name && url && setName(host)} />
             </Field>
             {type === 'API' && <Field l="API key" hint="Stored in the secrets vault; staff never see it again"><input className="adm-in" type="password" placeholder="••••••••••••" /></Field>}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 10 }}>
+            <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 10 }}>
               <Field l="Name members will see in sources"><input className="adm-in" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. IBEF sector reports" /></Field>
               <Field l="Belongs to"><div className="seg" style={{ height: 38 }}>{(['Internal', 'External'] as const).map(k => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)} style={{ flex: 1 }}>{kind === k && <motion.span layoutId="add-k" className="seg-pill" transition={spring} />}{k === 'Internal' ? 'CII' : 'External'}</button>)}</div></Field>
               <Field l="How often to read"><select className="adm-in" value={every} onChange={e => setEvery(e.target.value)}>{['Every 15 min', 'Hourly', 'Every 6 h', 'Daily', 'Weekly', 'On upload'].map(o => <option key={o}>{o}</option>)}</select></Field>

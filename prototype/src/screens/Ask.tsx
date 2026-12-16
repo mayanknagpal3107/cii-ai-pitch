@@ -123,7 +123,7 @@ function SourcesUsed({ ids }: { ids: number[] }) {
       </button>
       <AnimatePresence>{open && (
         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8, paddingTop: 10 }}>
+          <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8, paddingTop: 10 }}>
             {ids.map((n, i) => { const S = SOURCES[n - 1]; const on = big === n; return (
               <motion.button key={n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} onClick={() => setBig(on ? null : n)} className="card" style={{ padding: '10px 12px', boxShadow: 'none', textAlign: 'left', gridColumn: on ? '1 / -1' : undefined }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -392,14 +392,14 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 56px)' }}>
-      <div style={{ borderBottom: '1px solid var(--line-2)', padding: '10px 28px', display: 'flex', gap: 12, alignItems: 'center', position: 'sticky', top: 0, background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(8px)', zIndex: 5 }}>
+      <div className="ask-head" style={{ borderBottom: '1px solid var(--line-2)', padding: '10px 28px', display: 'flex', gap: 12, alignItems: 'center', position: 'sticky', top: 0, background: 'rgba(255,255,255,.9)', backdropFilter: 'blur(8px)', zIndex: 5 }}>
         <AdvisorIcon id={who} size={30} live={busy} />
         <div style={{ lineHeight: 1.25 }}><div style={{ fontWeight: 500 }}>{msgs.length ? (msgs[0].text || '').slice(0, 60) : a.name}</div><div className="muted" style={{ fontSize: 12 }}>{a.name} · {busy ? <span className="shimmer">working…</span> : 'one continuous chat'}</div></div>
         <span style={{ flex: 1 }} />
         <button className="btn ghost sm" onClick={() => go('advisors')}>Other bots</button>
       </div>
 
-      <div ref={scroller} style={{ flex: 1, maxWidth: 820, width: '100%', margin: '0 auto', padding: '28px 28px 24px' }}>
+      <div ref={scroller} className="ask-scroll" style={{ flex: 1, maxWidth: 820, width: '100%', margin: '0 auto', padding: '28px 28px 24px' }}>
         {msgs.length === 0 && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} style={{ padding: '28px 0 20px' }}>
             <div style={{ textAlign: 'center' }}>
@@ -407,7 +407,7 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
               <h1 className="h1" style={{ fontSize: 34 }}><span className={who === 'cii' ? 'gtext' : undefined}>{a.name}</span><span className="muted"> · {a.role}</span></h1>
               <p className="sub" style={{ maxWidth: 540, margin: '10px auto 0' }}>{a.line}</p>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 10, marginTop: 22 }}>
+            <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 10, marginTop: 22 }}>
               {([['Role', a.role], ['Goal', ABOUT[who].goal], ['How it works', ABOUT[who].experience]] as const).map(([k, v], i) => (
                 <motion.div key={k} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.07 }} className="card" style={{ padding: 14, boxShadow: 'none' }}>
                   <div className="meta" style={{ fontSize: 10.5, marginBottom: 4 }}>{k}</div><div style={{ fontSize: 13.5, lineHeight: 1.45 }}>{v}</div>
@@ -448,7 +448,7 @@ export default function Ask({ go, who = 'cii' }: { go: (r: Route) => void; who?:
         </div>
       </div>
 
-      <div style={{ position: 'sticky', bottom: 0, padding: '10px 28px 18px', background: 'linear-gradient(to top, var(--bg) 75%, transparent)' }}>
+      <div className="ask-composer" style={{ position: 'sticky', bottom: 0, padding: '10px 28px 18px', background: 'linear-gradient(to top, var(--bg) 75%, transparent)' }}>
         <AnimatePresence>{!atBottom && <motion.button initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onClick={() => { stick.current = true; setAtBottom(true); pane()?.scrollTo({ top: 1e7, behavior: 'smooth' }) }} className="icon-btn" style={{ position: 'absolute', top: -40, left: '50%', marginLeft: -16, background: '#fff', border: '1px solid var(--line)' }}><ArrowDown size={15} /></motion.button>}</AnimatePresence>
         <div className={'card composer' + (busy ? ' beam on' : '')} style={{ maxWidth: 820, margin: '0 auto', borderRadius: 24, padding: 10 }}>
           {att.items.length > 0 && <div style={{ padding: '2px 4px 8px' }}><AttachmentChips items={att.items} remove={att.remove} /></div>}

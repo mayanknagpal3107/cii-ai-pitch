@@ -142,7 +142,7 @@ function Events() {
   const [on, setOn] = useState(0)
   return (<>
     <Head I={MapPin} t="Events across India" sub="engineering and auto" hue="#4285f4" />
-    <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 12, alignItems: 'center' }}>
+    <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 12, alignItems: 'center' }}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%' }}>
         <path d={path} fill="var(--sunk)" stroke="#c4c7c5" strokeWidth={0.6} />
         {EVENTS.map((e, i) => { const [x, y] = project(e.lon, e.lat, W, H); return (

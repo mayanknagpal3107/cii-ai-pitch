@@ -658,6 +658,7 @@ h3{font-weight:500}
 .crumb,.ex,.pnote{font-size:12px}
 .brand #markTop{display:none}
 .uc .who,.uc .get b{font-size:11px;text-transform:none;letter-spacing:0}
+#heroQ,#dockQ{text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1740,6 +1741,7 @@ $('#whyBtn').onclick=()=>{const o=$('#why').classList.toggle('on');$('#whyBtn').
 addEventListener('hashchange',route);
 route();
 }
+if(matchMedia('(max-width:640px)').matches){const d=document.getElementById('dockQ');if(d)d.placeholder='Ask CII AI anything'}
 </script>
 </body>
 </html>

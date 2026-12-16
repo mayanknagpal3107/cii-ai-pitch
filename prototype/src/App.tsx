@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock } from 'lucide-react'
+import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, History, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock, Menu, X } from 'lucide-react'
 import { advisor, readMine, AdvisorIcon, type AdvisorId } from './ui/advisors'
 import { CHATS, STATUS_LABEL } from './ui/chats'
 import Chats from './screens/Chats'
@@ -54,6 +54,7 @@ export default function App() {
   const [mine, setMine] = useState<AdvisorId[]>(readMine)
   const [newMenu, setNewMenu] = useState(false)
   const [builder, setBuilder] = useState(false)
+  const [drawer, setDrawer] = useState(false)
   const pl = usePlan()
   useEffect(() => { const on = () => setMine(readMine()); addEventListener('cii-mine', on); return () => removeEventListener('cii-mine', on) }, [])
   useEffect(() => { const on = () => setBuilder(true); addEventListener('cii-new-bot', on); return () => removeEventListener('cii-new-bot', on) }, [])
@@ -79,7 +80,7 @@ export default function App() {
     return () => removeEventListener('keydown', on)
   }, [])
 
-  const go = (r: Route) => { location.hash = r; setRoute(r) }
+  const go = (r: Route) => { location.hash = r; setRoute(r); setDrawer(false) }
   const cur = NAV.find(n => n.id === route)
   const auth = readAuth()
 
@@ -98,10 +99,11 @@ export default function App() {
   return (
     <HorizonCtx.Provider value={{ h, setH }}>
       <div className="shell">
-        <aside className="side">
+        <aside className={'side' + (drawer ? ' open' : '')}>
           <div className="side-top">
             <span className="brand" style={{ padding: '0 6px', flex: 1 }}><span className="brand-mark">CII</span><span className="brand-name">AI</span></span>
             <button className="icon-btn" aria-label="Search chats" onClick={() => setCmd(true)}><Search size={18} /></button>
+            <button className="icon-btn m-only" aria-label="Close menu" onClick={() => setDrawer(false)}><X size={18} /></button>
           </div>
           <span style={{ position: 'relative' }}>
             <button data-tour="newchat" className="newchat" onClick={() => setNewMenu(v => !v)}><Plus size={18} color="#fff" /> New</button>
@@ -152,8 +154,11 @@ export default function App() {
           <MeMenu go={go} photo={auth?.photo} active={route === 'profile'} />
         </aside>
 
+        <AnimatePresence>{drawer && <motion.div className="side-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />}</AnimatePresence>
+
         <main className="main">
           <header className="top">
+            <button className="icon-btn m-only" aria-label="Open menu" onClick={() => setDrawer(true)} style={{ marginLeft: -8 }}><Menu size={20} /></button>
             <div className="crumb" style={{ fontSize: 18, color: "var(--ink)", fontFamily: "var(--display)" }}>CII AI <span style={{ color: "var(--mute)", fontSize: 14 }}>&nbsp;· {cur?.label}</span></div>
           </header>
 
@@ -180,6 +185,18 @@ export default function App() {
               </motion.div>
             </AnimatePresence>
           </div>
+
+          <nav className="tabbar m-only" aria-label="Main">
+            {([['today', Home, 'Home'], ['library', Blocks, 'Library'], ['ask', Sparkles, 'Ask'], ['chats', History, 'Chats'], ['inbox', Mail, 'Inbox']] as const).map(([id, I, l]) => {
+              const on = route === id || (id === 'library' && route === 'advisors')
+              return (
+                <button key={id} className={'tab' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined} onClick={() => (id === 'ask' ? openBot('cii') : go(id))}>
+                  {on && <motion.span layoutId="tab-on" className="tab-pill" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+                  <I size={20} strokeWidth={on ? 2.1 : 1.7} /><span>{l}</span>
+                </button>
+              )
+            })}
+          </nav>
         </main>
       </div>
       {route === 'today' && <Tour />}

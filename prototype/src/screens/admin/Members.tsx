@@ -72,7 +72,7 @@ function Companies() {
       <Modal open={add} onClose={() => setAdd(false)} w={560}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Building2 size={18} color="var(--cii)" /><span className="h2" style={{ fontSize: 20 }}>Add a company</span></div>
         <p className="muted" style={{ fontSize: 13.5, margin: '6px 0 16px' }}>The company admin gets an email and invites their own team.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field l="Company name"><input className="adm-in" value={f.n} onChange={e => setF({ ...f, n: e.target.value })} placeholder="Raghav Engineering Works" /></Field>
           <Field l="CII membership number" hint={chk === 'ok' ? 'Active member in the CII directory' : 'Checked against the membership directory'}>
             <span style={{ display: 'flex', gap: 6 }}>

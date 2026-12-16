@@ -455,7 +455,7 @@ function Enrich({ method, mode, onDone, onBack, onBlank }: { method: Method; mod
   ]
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <FlowBar step={0} right={<button className="btn ghost sm" onClick={onBack}><ArrowLeft size={13} /> Use another account</button>} />
+      <FlowBar step={0} right={<button className="btn ghost sm" onClick={onBack}><ArrowLeft size={13} /> <span className="d-only">Use another account</span><span className="m-only">Back</span></button>} />
       <div className="enrich-grid" style={{ padding: '32px 40px' }}>
         {/* left: the pipeline */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>

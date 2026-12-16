@@ -78,7 +78,7 @@ export default function Advisors() {
 
           {tab === 'market' && (
             <motion.div key="m" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }}>
-              <div className="card" style={{ padding: 24, marginBottom: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 20, alignItems: 'center', background: '#0b0b0c', color: '#fff', borderColor: '#0b0b0c' }}>
+              <div className="card stack-m" style={{ padding: 24, marginBottom: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 20, alignItems: 'center', background: '#0b0b0c', color: '#fff', borderColor: '#0b0b0c' }}>
                 <div>
                   <div className="meta" style={{ color: '#a1a1aa' }}>Featured this week</div>
                   <div className="h2" style={{ fontSize: 26, margin: '6px 0' }}>CBAM Readiness Agent</div>
@@ -111,7 +111,7 @@ export default function Advisors() {
           )}
 
           {tab === 'auto' && (
-            <motion.div key="t" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }}
+            <motion.div key="t" className="stack-m" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease }}
               style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 16 }}>
               <div className="card" style={{ overflow: 'hidden' }}>
                 <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--line-2)' }}><div className="h3">Skills</div><div className="meta">Turn on what your advisors do for you</div></div>

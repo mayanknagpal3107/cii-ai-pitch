@@ -108,7 +108,7 @@ export default function Library({ go, openBot, start = 'All' }: { go: (r: Route)
           : <button className="btn ghost" onClick={() => go('plans')}><Lock size={14} /> Make a bot · {pl.need('bot:make').short}</button>}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14, marginBottom: 24 }}>
+      <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14, marginBottom: 24 }}>
         {[
           { k: 'Featured bot', t: 'Policy', d: ABOUT.niti.goal, bg: 'linear-gradient(135deg, #0b3d91, #3b6cf6 70%, #7aa2ff)', icon: <AdvisorIcon id="niti" size={30} />, on: mine.includes('niti'), act: () => toggleB('niti'), yes: 'In your sidebar', no: 'Add to sidebar' },
           { k: 'Featured widget', t: 'Compliance calendar', d: WIDGETS.find(w => w.id === 'compliance')!.d, bg: 'linear-gradient(135deg, #7a0f14, #d71f26 65%, #ff7a6b)', icon: null, on: board.includes('compliance'), act: () => toggleW('compliance'), yes: 'On your Home', no: 'Add to Home' },

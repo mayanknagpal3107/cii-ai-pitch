@@ -51,12 +51,12 @@ function BrainCard() {
   const nodes = [...BASE, ...LEARNING.slice(0, n)]
   const log = LEARNING.slice(0, n).reverse()
   return (
-    <motion.div variants={rise} className="card" style={{ marginTop: 14, padding: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 240px', overflow: 'hidden' }}>
-      <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderRight: '1px solid var(--line-2)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <motion.div variants={rise} className="card stack-m" style={{ marginTop: 14, padding: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 240px', overflow: 'hidden' }}>
+      <div className="brain-l" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderRight: '1px solid var(--line-2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px 10px', flexWrap: 'wrap' }}>
           <span className="h3">Your CII brain</span>
           <span className="chip line" style={{ height: 22, fontSize: 11 }}><span className="dot live" style={{ width: 6, height: 6 }} /> Ever evolving</span>
-          <span className="meta" style={{ marginLeft: 'auto' }}>{nodes.length} signals · updated just now</span>
+          <span className="meta" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>{nodes.length} signals · updated just now</span>
         </div>
         <KnowledgeGraph nodes={nodes} width={720} height={380} center="Rakesh" labels="all" newest={LEARNING[n - 1]?.id} />
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -108,7 +108,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
         {REQUESTS.map((r, i) => {
           const st = reqs[r.name]
           return (
-            <div key={r.name} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
+            <div key={r.name} className="req-row" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 0', borderTop: i ? '1px solid var(--line-2)' : 0 }}>
               <CompanyMark co={r.co} size={44} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}><b style={{ fontWeight: 500 }}>{r.name}</b><Verified v /></div>
@@ -188,7 +188,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
     <div className="page feed-page">
       <motion.div variants={stagger} initial="hidden" animate="show" className="feed-grid">
         <div className="feed-col" data-tour="feed">
-          <motion.div variants={rise} style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 22 }}>
+          <motion.div variants={rise} className="greet" style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 22 }}>
             <OrbMoment go={go} />
             <div style={{ flex: 1 }}>
               <div className="meta" style={{ marginBottom: 6 }}>Monday, 14 December · Faridabad</div>

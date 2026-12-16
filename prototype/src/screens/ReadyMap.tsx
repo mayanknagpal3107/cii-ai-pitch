@@ -93,10 +93,10 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
   const lit = Math.round((nSrc / SOURCES.length) * 112)
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}
+    <motion.div className="rm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}
       style={{ position: 'absolute', inset: 0, background: '#0b0b0c', color: '#fff', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 420px', overflow: 'hidden', zIndex: 10 }}>
       {/* ---------- map ---------- */}
-      <div style={{ position: 'relative', display: 'grid', placeItems: 'center', padding: 24, minWidth: 0 }}>
+      <div className="rm-map" style={{ position: 'relative', display: 'grid', placeItems: 'center', padding: 24, minWidth: 0 }}>
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 720, maxHeight: '100%' }}>
           <defs>
             <linearGradient id="arc" x1="0" x2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient>
@@ -151,7 +151,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
         </svg>
 
         {/* tender alerts */}
-        <div style={{ position: 'absolute', left: 24, bottom: 24, display: 'flex', flexDirection: 'column', gap: 8, width: 300 }}>
+        <div className="rm-tenders" style={{ position: 'absolute', left: 24, bottom: 24, display: 'flex', flexDirection: 'column', gap: 8, width: 300 }}>
           <AnimatePresence>
             {TENDERS.slice(0, tenders).map(t => (
               <motion.div key={t.org} layout initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring}
@@ -169,7 +169,7 @@ export default function ReadyMap({ onDone }: { onDone: () => void }) {
       </div>
 
       {/* ---------- panel ---------- */}
-      <div style={{ borderLeft: '1px solid #1f1f22', padding: 32, display: 'flex', flexDirection: 'column', gap: 20, overflowY: 'auto' }}>
+      <div className="rm-panel" style={{ borderLeft: '1px solid #1f1f22', padding: 32, display: 'flex', flexDirection: 'column', gap: 20, overflowY: 'auto' }}>
         <div style={{ display: 'flex', gap: 6 }}>
           {['Gather', 'Match', 'Curate', 'Ready'].map((l, i) => (
             <span key={l} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>

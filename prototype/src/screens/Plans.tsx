@@ -49,7 +49,7 @@ export default function Plans({ go }: { go?: (r: Route) => void }) {
         </motion.div>
 
         {/* your plan */}
-        <motion.div variants={rise} className="card" style={{ padding: 20, marginBottom: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)', gap: 24, alignItems: 'center' }}>
+        <motion.div variants={rise} className="card stack-m" style={{ padding: 20, marginBottom: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)', gap: 24, alignItems: 'center' }}>
           <div>
             <div className="meta">Your plan</div>
             <div style={{ fontSize: 22, fontWeight: 500, margin: '4px 0 2px' }}><TextSwap text={pl.info.name} /></div>
@@ -66,7 +66,7 @@ export default function Plans({ go }: { go?: (r: Route) => void }) {
           </div>
         </motion.div>
 
-        <motion.div variants={stagger} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
+        <motion.div className="stack-m" variants={stagger} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 12 }}>
           {PLANS.map(t => {
             const cur = t.id === pl.plan
             const hot = t.id === 'connect'
@@ -118,7 +118,7 @@ export default function Plans({ go }: { go?: (r: Route) => void }) {
           ))}
         </motion.div>
 
-        <motion.div variants={rise} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 16 }}>
+        <motion.div className="stack-m" variants={rise} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 16 }}>
           <div className="card" style={{ padding: 18, display: 'flex', gap: 14 }}>
             <Building2 size={18} style={{ flex: 'none', color: 'var(--cii)' }} />
             <div style={{ fontSize: 13.5 }}><b style={{ fontWeight: 500 }}>For companies.</b> <span className="muted">A company buys seats on Plus or Connect. Its admin invites staff, and every seat gets the plan's full tokens. CII checks the membership number against the member directory before seats switch on.</span></div>

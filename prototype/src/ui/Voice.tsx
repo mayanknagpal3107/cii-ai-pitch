@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Keyboard, X, Mic, MicOff, Check, FileText, Image as ImageIcon, MonitorPlay as Youtube, FileType2, Paperclip, Link2, Loader2 } from 'lucide-react'
 import Orb from './Orb'
-import { spring, ease } from './kit'
+import { spring, ease, useNarrow } from './kit'
 
 /* ---------- Voice: talk in real time, see the transcript, watch CII AI act ---------- */
 export type VoiceLine = { who: 'ai' | 'me'; t: string; act?: string }
@@ -14,6 +14,7 @@ export function VoiceSheet({ title, script, onClose, onDone }: { title: string; 
   const [muted, setMuted] = useState(false)
   const [acts, setActs] = useState<string[]>([])
   const end = useRef<HTMLDivElement>(null)
+  const narrow = useNarrow()
   const line = script[i]
   const finished = i >= script.length
   useEffect(() => {
@@ -26,17 +27,17 @@ export function VoiceSheet({ title, script, onClose, onDone }: { title: string; 
   const mood = finished ? 'happy' : muted ? 'idle' : line.who === 'ai' ? 'responding' : 'listening'
   const shown = script.slice(0, i + 1)
   return createPortal(
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+    <motion.div className="voice" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
       style={{ position: 'fixed', inset: 0, zIndex: 70, background: '#f7f6f3', backdropFilter: 'blur(10px)', display: 'grid', gridTemplateRows: 'auto 1fr auto', padding: '22px 28px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span className="chip" style={{ height: 30 }}><span className="rec-dot" /> {title}</span>
-        <span className="meta">Hindi and English · live transcript saved to this chat</span>
+        <span className="meta d-only">Hindi and English · live transcript saved to this chat</span>
         <button className="icon-btn" style={{ marginLeft: 'auto' }} aria-label="End voice" onClick={onClose}><X size={18} /></button>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 32, minHeight: 0, maxWidth: 1100, width: '100%', margin: '0 auto' }}>
+      <div className="stack-m voice-mid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 32, minHeight: 0, maxWidth: 1100, width: '100%', margin: '0 auto' }}>
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           <div style={{ display: 'grid', placeItems: 'center', padding: '10px 0 18px' }}>
-            <Orb size={200} mood={mood} particles={1500} />
+            <Orb size={narrow ? 120 : 200} mood={mood} particles={narrow ? 900 : 1500} />
             <div className="meta" style={{ marginTop: 6 }}>{finished ? 'Done' : muted ? 'Paused' : line.who === 'ai' ? 'CII AI is speaking' : 'Listening…'}</div>
           </div>
           <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, maskImage: 'linear-gradient(to bottom, transparent, #000 18%)', paddingTop: 30 }}>
@@ -45,7 +46,7 @@ export function VoiceSheet({ title, script, onClose, onDone }: { title: string; 
               const text = cur ? l.t.slice(0, chars) : l.t
               return (
                 <motion.div key={k} initial={{ opacity: 0, y: 8 }} animate={{ opacity: cur ? 1 : 0.5, y: 0 }} transition={{ duration: 0.3, ease }}
-                  style={{ fontFamily: 'var(--display)', fontSize: 21, lineHeight: 1.35, fontWeight: l.who === 'ai' ? 400 : 300, color: l.who === 'ai' ? 'var(--ink)' : 'var(--ink-2)', alignSelf: l.who === 'me' ? 'flex-end' : 'flex-start', maxWidth: '85%', textAlign: l.who === 'me' ? 'right' : 'left' }}>
+                  style={{ fontFamily: 'var(--display)', fontSize: narrow ? 17 : 21, lineHeight: 1.35, fontWeight: l.who === 'ai' ? 400 : 300, color: l.who === 'ai' ? 'var(--ink)' : 'var(--ink-2)', alignSelf: l.who === 'me' ? 'flex-end' : 'flex-start', maxWidth: '85%', textAlign: l.who === 'me' ? 'right' : 'left' }}>
                   <span className="meta" style={{ display: 'block', fontSize: 10.5 }}>{l.who === 'ai' ? 'CII AI' : 'You'}</span>
                   {text}{cur && <span className="caret" />}
                 </motion.div>
@@ -54,9 +55,9 @@ export function VoiceSheet({ title, script, onClose, onDone }: { title: string; 
             <div ref={end} />
           </div>
         </div>
-        <div className="card" style={{ alignSelf: 'center', padding: 18, boxShadow: 'none' }}>
+        <div className="card voice-acts" style={{ alignSelf: 'center', padding: 18, boxShadow: 'none' }}>
           <div style={{ fontWeight: 500, marginBottom: 2 }}>Doing as we talk</div>
-          <div className="muted" style={{ fontSize: 12.5, marginBottom: 12 }}>CII AI fills in details and takes actions while you speak.</div>
+          <div className="muted d-only" style={{ fontSize: 12.5, marginBottom: 12 }}>CII AI fills in details and takes actions while you speak.</div>
           {acts.length === 0 && <div className="sk" style={{ height: 14, borderRadius: 6, width: '70%' }} />}
           <AnimatePresence initial={false}>
             {acts.map(a => (
@@ -68,7 +69,7 @@ export function VoiceSheet({ title, script, onClose, onDone }: { title: string; 
           </AnimatePresence>
         </div>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, paddingTop: 12 }}>
+      <div className="voice-ctl" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, paddingTop: 12, flexWrap: 'wrap' }}>
         <button className="btn ghost" onClick={onClose}><Keyboard size={14} /> Switch to text</button>
         <motion.button whileTap={{ scale: 0.92 }} className="btn" onClick={() => setMuted(m => !m)} aria-label={muted ? 'Unmute' : 'Mute'}
           style={{ width: 56, height: 56, borderRadius: 28, justifyContent: 'center', background: muted ? 'var(--cii-red)' : 'var(--ink)', color: '#fff', border: 'none' }}>{muted ? <MicOff size={20} /> : <Mic size={20} />}</motion.button>

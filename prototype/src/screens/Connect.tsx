@@ -43,7 +43,7 @@ export default function Connect() {
           <span className="meta" style={{ marginLeft: 'auto' }}>3 strong matches from 9,214 network members · 20 weak matches hidden</span>
         </motion.div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 16, alignItems: 'start' }}>
+        <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 300px', gap: 16, alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {PEOPLE.map((x, i) => (
               <motion.div key={x.id} variants={rise} layoutId={'person-' + x.id} className="card" style={{ padding: 18, display: 'grid', gridTemplateColumns: '48px minmax(0,1fr) auto', gap: 16, cursor: 'pointer' }} onClick={() => setOpen(x.id)} whileHover={{ y: -2 }}>
