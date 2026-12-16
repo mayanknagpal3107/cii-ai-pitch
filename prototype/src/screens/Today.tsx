@@ -174,7 +174,7 @@ export default function Today({ go }: { go: (r: Route) => void }) {
   if (intro.length) posts[3].acts = <span className="muted" style={{ fontSize: 12.5 }}>Network is drafting {intro.length === 1 ? 'the intro' : intro.length + ' intros'} for you to approve. <button className="s-more" style={{ padding: 0, color: 'var(--cii)' }} onClick={() => go('connect')}>See drafts</button></span>
   // widgets from the board slot in between posts, like cards in a feed
   const feed: React.ReactNode[] = []
-  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights'].includes(w.id))
+  const ws = mine.filter(w => w.C && MVP_WIDGETS.includes(w.id) && !['people', 'tenders', 'insights', 'compliance'].includes(w.id))
   posts.filter(p => !gone.includes(p.id)).forEach((p, i) => {
     feed.push(<Post key={p.id} {...p} onHide={() => dismiss(p.id)} go={go} />)
     const w = ws[i]
@@ -228,6 +228,11 @@ export default function Today({ go }: { go: (r: Route) => void }) {
             </div>
             <div className="muted" style={{ fontSize: 12, marginTop: 10 }}>{CONNECT_STATS.left} requests left on your Connect plan</div>
           </motion.div>
+          {(() => { const cw = WIDGETS.find(w => w.id === 'compliance'); return cw?.C ? (
+            <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }}>
+              <div className="meta" style={{ fontSize: 10.5, marginBottom: 10, display: 'flex', gap: 6, alignItems: 'center' }}><LayoutGrid size={11} /> Widget · {cw.name}</div>
+              <cw.C />
+            </motion.div>) : null })()}
           <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none' }} data-tour="widgets">
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}><span style={{ fontWeight: 500 }}>Your widgets</span><button className="s-more" style={{ marginLeft: 'auto', padding: 0 }} onClick={() => go('library')}>Library</button></div>
             {mine.map(w => (
