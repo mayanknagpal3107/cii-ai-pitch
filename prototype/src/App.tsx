@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock, Menu, X, Puzzle, Plug } from 'lucide-react'
+import { ChevronDown, Smartphone, Sparkles, Sun, Users, LayoutGrid, MessageCircle, SlidersHorizontal, Search, Fingerprint, Gem, Plus, Home, Pin, Blocks, MessageSquarePlus, Bot, Mail, Hourglass, Lock, Menu, X, Puzzle, Plug } from 'lucide-react'
 import { advisor, readMine, AdvisorIcon, type AdvisorId } from './ui/advisors'
 import { CHATS, STATUS_LABEL } from './ui/chats'
 import Chats from './screens/Chats'
@@ -62,6 +62,7 @@ export default function App() {
   const [newMenu, setNewMenu] = useState(false)
   const [builder, setBuilder] = useState(false)
   const [drawer, setDrawer] = useState(false)
+  const [recentsOpen, setRecentsOpen] = useState(true)
   const pl = usePlan()
   useEffect(() => { const on = () => setMine(readMine()); addEventListener('cii-mine', on); return () => removeEventListener('cii-mine', on) }, [])
   useEffect(() => { const on = () => setBuilder(true); addEventListener('cii-new-bot', on); return () => removeEventListener('cii-new-bot', on) }, [])
@@ -158,6 +159,21 @@ export default function App() {
                 <span className="s-status">{c.status === 'running' ? <span className="spin-arc" /> : c.status === 'needs-you' ? <span className="pulse-dot" /> : c.status === 'waiting' ? <Hourglass size={12} color="var(--mute)" /> : c.unread ? <span className="u" /> : null}</span>
               </button>
             ))}
+          </div>
+
+          <div className="nav">
+            <button className="s-label" onClick={() => setRecentsOpen(o => !o)} style={{ width: '100%', cursor: 'pointer' }}>Recents <ChevronDown size={12} style={{ marginLeft: 4, transform: recentsOpen ? 'none' : 'rotate(-90deg)', transition: 'transform .2s' }} /></button>
+            <AnimatePresence initial={false}>{recentsOpen && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} style={{ overflow: 'hidden' }}>
+                {CHATS.filter(c => !c.pinned).map(c => (
+                  <button key={c.id} className="s-item" title={c.status ? STATUS_LABEL[c.status] + ': ' + c.sub : c.title} onClick={() => openBot(c.who)} style={{ height: 32, fontSize: 13.5 }}>
+                    <span className="t">{c.title}</span>
+                    <span className="s-status">{c.status === 'running' ? <span className="spin-arc" /> : c.status === 'needs-you' ? <span className="pulse-dot" /> : c.status === 'waiting' ? <Hourglass size={12} color="var(--mute)" /> : c.unread ? <span className="u" /> : null}</span>
+                  </button>
+                ))}
+                <button className="s-item" onClick={() => go('chats')} style={{ height: 32, fontSize: 13.5, color: 'var(--mute)' }}><span className="t">View all</span></button>
+              </motion.div>
+            )}</AnimatePresence>
           </div>
 
           <MeMenu go={go} photo={auth?.photo} active={route === 'profile'} />
