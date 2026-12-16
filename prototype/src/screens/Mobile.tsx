@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, Minus, Smartphone, MessageCircle, Send, Mail, Bell, Mic, FileText, Pencil, Reply, Paperclip, Star, Inbox } from 'lucide-react'
+import { ArrowLeft, Check, Minus, Smartphone, MessageCircle, Send, Mail, Bell, Mic, FileText, Pencil, Reply, Paperclip, Star, Inbox, Puzzle } from 'lucide-react'
 import { Phone, AppIcon, type OS } from '../ui/devices'
 import MobileApp, { CII_EMAIL, type Tab } from './mobile/MobileApp'
 import { IOSLock, IOSHome, AndroidHome } from './mobile/HomeScreens'
@@ -11,7 +11,7 @@ import type { Route } from '../App'
 const SECTIONS = [['app', 'The app'], ['widgets', 'Widgets'], ['chat', 'WhatsApp and Telegram'], ['digest', 'Digest']] as const
 
 const STEPS: { tab: Tab; t: string; d: string }[] = [
-  { tab: 'home', t: 'Home: the morning brief', d: 'Three things that need you, a 2-minute audio brief in Hindi or English, and a feed from CII built around your sectors.' },
+  { tab: 'home', t: 'Home: the morning brief', d: 'An Ask CII bar that stays on top, three things that need you, a 2-minute audio brief in Hindi or English, and a feed from CII. The grid button switches to MyCII, Events, Knowledge and other CII apps, with CII AI inside each.' },
   { tab: 'ask', t: 'Ask: talk, don’t type', d: 'Hold the mic and speak. CII AI shows what it is checking, answers with sources, and turns the answer into a next step.' },
   { tab: 'advisors', t: 'Advisors: six specialists, one memory', d: 'Policy, Tenders, Network, Mentor and Business. Each knows your company, and they hand work to each other.' },
   { tab: 'you', t: 'You: your channels, your rules', d: 'Choose where CII AI reaches you, how often the digest comes, and which CII apps it works inside.' },
@@ -329,7 +329,8 @@ export default function Mobile({ go }: { go: (r: Route) => void }) {
         <button className="btn ghost sm" onClick={() => go('today')} style={{ gap: 6 }}><ArrowLeft size={14} /> Back to app</button>
         <span className="brand" style={{ marginLeft: 6 }}><span className="brand-mark">CII</span><span className="brand-name">AI</span></span>
         <span className="meta" style={{ marginLeft: 4 }}>· Mobile and chat</span>
-        <nav className="mb-nav">
+        <button className="btn ghost sm" style={{ marginLeft: 'auto', gap: 6 }} onClick={() => go('extension')}><Puzzle size={14} /> Chrome extension</button>
+        <nav className="mb-nav" style={{ marginLeft: 8 }}>
           {SECTIONS.map(([id, l]) => (
             <button key={id} onClick={() => jump(id)} className={cur === id ? 'on' : ''}>
               {cur === id && <motion.span layoutId="mbnav" className="mb-nav-pill" transition={spring} />}<span style={{ position: 'relative' }}>{l}</span>

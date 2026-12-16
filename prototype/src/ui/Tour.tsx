@@ -6,6 +6,7 @@ import { spring } from './kit'
 /* First visit after onboarding: CII AI walks you round your new home. */
 const STEPS: { sel: string; t: string; d: string; mood: OrbMood }[] = [
   { sel: '[data-tour="feed"]', t: 'This is your Home', d: 'A feed made for you: policy changes, tenders, people to meet and insights, ranked by what matters to your business today.', mood: 'happy' },
+  { sel: '[data-tour="askbar"]', t: 'Ask CII, always on top', d: 'This bar stays at the top while you scroll. Type, talk, or tap a suggested question. Press / to jump to it.', mood: 'curious' },
   { sel: '[data-tour="bot-cii"]', t: 'Meet CII AI, your main assistant', d: 'Ask anything, by text or voice, in English or Hindi. It knows your profile and uses only trusted CII sources.', mood: 'excited' },
   { sel: '[data-tour="bots"]', t: 'Your advisors', d: 'CII AI plus two specialists picked for you. Each one does one job, in its own continuous chat. Find more, or make your own, in the Library.', mood: 'curious' },
   { sel: '[data-tour="nav-library"]', t: 'Library of widgets and plugins', d: 'Add a compliance calendar, GST filer, policy tracker or events map to your Home in one tap.', mood: 'curious' },
