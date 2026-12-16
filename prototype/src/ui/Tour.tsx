@@ -19,7 +19,7 @@ export const KEY = 'cii-tour-done'
 export default function Tour() {
   const [i, setI] = useState<number | null>(null)
   const [r, setR] = useState<DOMRect | null>(null)
-  useEffect(() => { if (!localStorage.getItem(KEY)) { const id = setTimeout(() => setI(0), 1400); return () => clearTimeout(id) } }, [])
+  useEffect(() => { if (!localStorage.getItem(KEY) && !new URLSearchParams(location.search).has('embed')) { const id = setTimeout(() => setI(0), 1400); return () => clearTimeout(id) } }, [])
   useLayoutEffect(() => {
     if (i === null) return
     const measure = () => { const el = document.querySelector(STEPS[i].sel); if (el) { el.scrollIntoView({ block: 'nearest' }); setR(el.getBoundingClientRect()) } }

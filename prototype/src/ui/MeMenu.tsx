@@ -40,7 +40,7 @@ export default function MeMenu({ go, photo, active }: { go: (r: Route) => void; 
           {([[Settings, 'Profile and settings', 'profile'], [SlidersHorizontal, 'Admin portal', 'control']] as const).map(([I, t, r]) => (
             <button key={t} className="menu-row" onClick={() => nav(r)} style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '9px 10px', borderRadius: 10, fontSize: 14 }}><I size={16} /> <span style={{ flex: 1, textAlign: 'left' }}>{t}</span>{r === 'control' && <span className="chip line" style={{ height: 22, fontSize: 11 }}>CII staff</span>}</button>
           ))}
-          <div className="s-label" style={{ margin: '12px 0 4px' }}>CII AI everywhere</div>
+          <div className="s-label" style={{ margin: '12px 0 4px', display: 'flex', alignItems: 'center' }}><span style={{ flex: 1 }}>CII AI everywhere</span><a href="../showcase/" target="_blank" rel="noopener" style={{ color: 'var(--cii)', textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>See all surfaces ↗</a></div>
           {SURFACES.filter(s => s.id !== 'web').map(s => (
             <button key={s.id} className="menu-row" onClick={() => s.route && nav(s.route)} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', textAlign: 'left', padding: '9px 10px', borderRadius: 10 }}>
               <span style={{ width: 32, height: 32, borderRadius: 9, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><s.I size={15} /></span>

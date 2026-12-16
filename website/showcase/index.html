@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CII AI · Every surface, today</title>
+<meta name="description" content="Every way a member and CII use CII AI today: web app, mobile, Chrome extension, email, Library, MCP connector and the admin portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff;--sunk:#f3f2ef;--side:#f7f6f3;--ink:#0a0a0a;--ink-2:#3f3f46;--mute:#71717a;--faint:#a1a1aa;
+  --line:#dde3ea;--line-2:#e9eef4;--blue:#3b6cf6;--violet:#8b5cf6;--green:#15803d;--green-bg:#ecfdf3;--amber:#b45309;--amber-bg:#fff7e6;
+  --cii:#0b3d91;--cii-red:#d71f26;
+  --text:'Google Sans','Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:14px;--r-lg:20px;
+  --shadow:0 1px 2px rgba(10,10,10,.04),0 4px 16px rgba(10,10,10,.04);
+  --shadow-lg:0 2px 4px rgba(10,10,10,.04),0 16px 48px rgba(10,10,10,.08);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line-2)}
+.bar{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.brand i{font-style:normal;background:var(--cii);color:#fff;border-radius:7px;padding:1px 7px;font-size:13px;letter-spacing:.02em}
+.brand span{color:var(--mute);font-weight:400;font-size:13.5px;margin-left:8px;padding-left:12px;border-left:1px solid var(--line)}
+.bar nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.lnk{padding:7px 12px;border-radius:10px;color:var(--ink-2);font-size:14px;transition:background .2s}
+.lnk:hover{background:var(--sunk)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;background:var(--cii);color:#fff;font-size:14px;font-weight:500;transition:transform .2s var(--ease),box-shadow .2s}
+.btn:hover{box-shadow:0 6px 18px rgba(11,61,145,.25);transform:translateY(-1px)}
+
+/* hero */
+.hero{padding:64px 0 36px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:8px}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.04;letter-spacing:-.035em;font-weight:500;margin:16px 0 14px;max-width:16ch}
+h1 em{font-style:normal;background:linear-gradient(74deg,#0b3d91 0,#3b6cf6 30%,#d71f26 60%,#0b3d91 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:18px;color:var(--ink-2);max-width:62ch;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.stat{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--side)}
+.stat b{font-weight:500;font-size:20px;letter-spacing:-.02em}
+.stat span{color:var(--mute);font-size:13px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:28px}
+.jump a{font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);transition:border-color .2s,color .2s}
+.jump a:hover{border-color:var(--cii);color:var(--cii)}
+
+/* groups */
+.group{padding:28px 0 8px}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:16px;border-top:1px solid var(--line-2);padding-top:22px}
+.ghead h2{font-size:13px;font-family:var(--mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin:0;color:var(--ink)}
+.ghead p{margin:0;color:var(--mute);font-size:14px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s;opacity:0;transform:translateY(14px)}
+.card.in{opacity:1;transform:none}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#c9d3df}
+.card.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.card.wide .shot{border-bottom:0;border-right:1px solid var(--line-2);aspect-ratio:auto;min-height:440px}
+
+/* preview */
+.shot{position:relative;aspect-ratio:16/10;background:var(--side);border-bottom:1px solid var(--line-2);overflow:hidden}
+.chrome{position:absolute;inset:0 0 auto 0;height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line-2);z-index:2}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#e4e2dd}
+.chrome .url{margin-left:10px;flex:1;max-width:300px;height:18px;border-radius:6px;background:var(--sunk);font:11px/18px var(--mono);color:var(--mute);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vp{position:absolute;left:0;right:0;top:30px;bottom:0;overflow:hidden}
+.vp iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .6s var(--ease);background:#fff}
+.vp iframe.ok{opacity:1}
+.skel{position:absolute;inset:0;padding:18px;display:grid;grid-template-columns:22% 1fr;gap:16px}
+.skel div{border-radius:10px;background:linear-gradient(90deg,#eeece8 0,#f6f5f2 40%,#eeece8 80%);background-size:200% 100%;animation:sh 1.6s linear infinite}
+.skel .r{display:grid;gap:10px;grid-auto-rows:min-content;background:none;animation:none}
+.skel .r div{height:14px}.skel .r div:nth-child(1){height:28px;width:60%}.skel .r div:nth-child(4){height:120px}
+@keyframes sh{to{background-position:-200% 0}}
+.open{position:absolute;right:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:rgba(10,10,10,.82);color:#fff;font-size:12.5px;font-weight:500;
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .3s var(--ease)}
+.card:hover .open,.card:focus-visible .open{opacity:1;transform:none}
+
+/* body */
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.hrow{display:flex;align-items:center;gap:12px}
+.ic{width:38px;height:38px;border-radius:11px;background:var(--cii);color:#fff;display:grid;place-items:center;flex:none}
+.ic svg{width:18px;height:18px}
+.ic.alt{background:#fff;color:var(--cii);border:1px solid var(--line)}
+.hrow h3{margin:0;font-size:19px;font-weight:500;letter-spacing:-.015em}
+.hrow small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+.tag{margin-left:auto;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:7px;background:var(--green-bg);color:var(--green);white-space:nowrap}
+.tag.staff{background:#eef3fc;color:var(--cii)}
+.tag.dev{background:var(--amber-bg);color:var(--amber)}
+.desc{margin:0;color:var(--ink-2);font-size:14.5px}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pts li{display:flex;gap:10px;font-size:13.5px;color:var(--ink-2)}
+.pts li:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--cii-red);margin-top:8px}
+.foot{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.foot code{font:12px var(--mono);color:var(--mute);background:var(--sunk);padding:3px 7px;border-radius:6px}
+.foot .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--cii);font-weight:500;font-size:14px}
+.foot .go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
+.card:hover .foot .go svg{transform:translate(2px,-2px)}
+
+/* small links */
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.mini a{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:#fff;transition:border-color .2s,transform .3s var(--ease),box-shadow .3s}
+.mini a:hover{border-color:var(--cii);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mini b{font-weight:500;font-size:14.5px;display:flex;align-items:center;justify-content:space-between}
+.mini b svg{width:14px;height:14px;color:var(--mute)}
+.mini span{color:var(--mute);font-size:12.5px;line-height:1.45}
+.mini code{font:11px var(--mono);color:var(--faint);margin-top:4px}
+
+footer{margin-top:56px;padding:26px 0 40px;border-top:1px solid var(--line-2);color:var(--mute);font-size:13px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+
+@media (max-width:1000px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .card.wide{grid-template-columns:1fr}
+  .card.wide .shot{border-right:0;border-bottom:1px solid var(--line-2);min-height:0;aspect-ratio:16/10}
+  .brand span{display:none}
+  .bar nav .lnk{display:none}
+  .open{opacity:1;transform:none}
+}
+@media (max-width:520px){.wrap{padding:0 18px}.hero{padding:40px 0 20px}.mini{grid-template-columns:1fr}.lede{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../"><i>CII</i>AI<span>Every surface, today</span></a>
+    <nav>
+      <a class="lnk" href="../">Website</a>
+      <a class="lnk" href="../architecture/" target="_blank" rel="noopener">Architecture</a>
+      <a class="btn" href="../app/#today" target="_blank" rel="noopener">Open the app
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><b></b>Live prototype · every card opens in a new window</div>
+      <h1>One CII AI, <em>wherever members work.</em></h1>
+      <p class="lede">The same assistant, the same memory and the same CII sources, on the web, on a phone, inside the browser, over email, inside Claude or ChatGPT, and run by CII from one admin portal. Click any card to open it.</p>
+      <div class="stats">
+        <div class="stat"><b>7</b><span>surfaces</span></div>
+        <div class="stat"><b>1</b><span>member memory across all of them</span></div>
+        <div class="stat"><b>1</b><span>admin portal for CII</span></div>
+      </div>
+      <nav class="jump" aria-label="Jump to a surface" id="jump"></nav>
+    </div>
+  </section>
+
+  <section class="group" id="members">
+    <div class="wrap">
+      <div class="ghead"><h2>For members</h2><p>Where an MSME owner meets CII AI day to day.</p></div>
+      <div class="grid" id="g-member"></div>
+    </div>
+  </section>
+
+  <section class="group" id="anywhere">
+    <div class="wrap">
+      <div class="ghead"><h2>In the tools they already use</h2><p>CII AI goes to the member, not the other way round.</p></div>
+      <div class="grid" id="g-reach"></div>
+    </div>
+  </section>
+
+  <section class="group" id="cii">
+    <div class="wrap">
+      <div class="ghead"><h2>For CII</h2><p>How CII runs, governs and earns from the platform.</p></div>
+      <div class="grid" id="g-cii"></div>
+    </div>
+  </section>
+
+  <section class="group" id="more">
+    <div class="wrap">
+      <div class="ghead"><h2>Also in the pitch</h2><p>The pages around the product.</p></div>
+      <div class="mini" id="g-more"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>CII AI pitch prototype. All people, companies and numbers are sample data.</span>
+    <span>Sample member: Gupta Precision Forgings, Faridabad</span>
+  </div>
+</footer>
+
+<script>
+const IC = {
+  web:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  puzzle:'<path d="M14 4a2 2 0 1 0-4 0v2H6v4h2a2 2 0 1 1 0 4H6v4h12v-4h-2a2 2 0 1 1 0-4h2V6h-4z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'
+}
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`
+const ARROW = svg('<path d="M7 17 17 7M8 7h9v9"/>')
+
+const SURFACES = [
+  { g:'member', wide:true, id:'web', ic:'web', t:'Web app', s:'The member’s home base', tag:'Members', route:'today', w:1440, h:900,
+    d:'A personal feed, CII AI and six specialist advisors, all working from one profile of the member’s business.',
+    p:['Home feed of policy, tenders, people and events, each with a line on why it matters to this member',
+       'Ask CII AI: streamed answers with every source listed and verified contacts to reach',
+       'Advisors with one job each (policy, network, tenders, exports) and their own running chat',
+       'Recent and pinned chats, plan usage and a context meter on every conversation'] },
+  { g:'member', id:'library', ic:'grid', t:'Marketplace · Library', s:'Bots and widgets in one place', tag:'Members', route:'library', w:1440, h:900,
+    d:'Add a bot for one job or a widget for the Home page. Members can build their own bots, and CII reviews them before they reach others.',
+    p:['Bots like Subsidy Finder, Compliance Assistant and DPDP Compliance','Widgets already filled with the member’s data','“Available on Connect” locks tied to the plan'] },
+  { g:'member', id:'inbox', ic:'mail', t:'Email inbox', s:'Forward anything to CII AI', tag:'Members', route:'inbox', w:1440, h:900,
+    d:'Email or forward a notice, a tender or a buyer query with attachments. CII AI reads it with the member’s profile in mind and replies.',
+    p:['One address for every member (ask@ciiai.in, placeholder)','Replies land in the mailbox and in the app','Attachments read and cited like any other source'] },
+  { g:'reach', id:'mobile', ic:'phone', t:'Mobile app', s:'iOS, Android, widgets and chat apps', tag:'Members', route:'mobile', w:1440, h:900,
+    d:'The morning brief in a pocket. Talk instead of type, with Home Screen widgets and CII AI on WhatsApp and Telegram.',
+    p:['iPhone and Android apps with a voice-first Ask','Lock Screen and Home Screen widgets for deadlines and tenders','WhatsApp and Telegram bots plus a daily email digest'] },
+  { g:'reach', id:'extension', ic:'puzzle', t:'Chrome extension', s:'CII AI on any web page', tag:'Members', route:'extension', w:1440, h:900,
+    d:'Fills government tender and event forms from the member’s profile, and gives CII’s point of view on any page they read.',
+    p:['Fill a GeM or state tender in one click','Save a page, or get CII’s view on it','Ask CII on any page, and it remembers how they like it'] },
+  { g:'reach', wide:true, id:'connector', ic:'plug', t:'MCP connector', s:'CII AI inside Claude, ChatGPT and more', tag:'Members', route:'connector', w:1440, h:900,
+    d:'Members who already use an AI assistant add CII as a connector. They sign in once with their CII account and choose what it may use.',
+    p:['Tools: ask_cii, search_policy, find_tenders, member_directory, cii_events, memory','CII sign-in consent; the plan decides what is unlocked','Answers keep CII’s sources, even inside another app'] },
+  { g:'cii', wide:true, id:'control', ic:'sliders', t:'Admin portal', s:'How CII runs the platform', tag:'CII staff', staff:true, route:'control', w:1440, h:900,
+    d:'One portal for CII’s team to run, govern and grow CII AI: health, models, sources, plans and the review queue.',
+    p:['Overview and platform health, maintenance and feature switches','Models on Amazon Bedrock: per-job routing, backups, prompts and guardrails',
+       'Source registry: add websites, APIs, feeds and uploads, with priority and freshness','Plans and revenue, what each plan unlocks, members, companies and tokens',
+       'Review queue for member-built bots and flagged answers'] },
+]
+const MORE = [
+  { t:'Public website', d:'Ask before signing up, with real answers from the live portal', href:'../', path:'/' },
+  { t:'Sign up and onboarding', d:'Sign in, profile check and the guided setup', href:'../app/#signup', path:'/app/#signup' },
+  { t:'Plans and pricing', d:'Plus, Connect and Intelligence, with usage', href:'../app/#plans', path:'/app/#plans' },
+  { t:'Architecture', d:'How it works, in plain words or in detail', href:'../architecture/', path:'/architecture/' },
+  { t:'User flows', d:'Every journey mapped end to end', href:'../flows/', path:'/flows/' },
+]
+
+const card = x => {
+  const url = `../app/#${x.route}`
+  return `<a class="card${x.wide?' wide':''}" id="s-${x.id}" href="${url}" target="_blank" rel="noopener" aria-label="Open ${x.t} in a new window">
+    <div class="shot">
+      <div class="chrome"><i></i><i></i><i></i><span class="url">ciiai.vercel.app/app/#${x.route}</span></div>
+      <div class="vp" data-src="../app/?embed=1#${x.route}" data-w="${x.w}" data-h="${x.h}">
+        <div class="skel"><div></div><div class="r"><div></div><div></div><div></div><div></div></div></div>
+      </div>
+      <span class="open">Open in new window ${ARROW.replace('<svg','<svg width="13" height="13"')}</span>
+    </div>
+    <div class="body">
+      <div class="hrow"><span class="ic">${svg(IC[x.ic])}</span><div><h3>${x.t}</h3><small>${x.s}</small></div><span class="tag${x.staff?' staff':''}">${x.tag}</span></div>
+      <p class="desc">${x.d}</p>
+      <ul class="pts">${x.p.map(p=>`<li>${p}</li>`).join('')}</ul>
+      <div class="foot"><code>/app/#${x.route}</code><span class="go">Open ${ARROW}</span></div>
+    </div>
+  </a>`
+}
+for (const [g, el] of [['member','g-member'],['reach','g-reach'],['cii','g-cii']])
+  document.getElementById(el).innerHTML = SURFACES.filter(s => s.g === g).map(card).join('')
+document.getElementById('g-more').innerHTML = MORE.map(m => `<a href="${m.href}" target="_blank" rel="noopener"><b>${m.t}${ARROW}</b><span>${m.d}</span><code>${m.path}</code></a>`).join('')
+document.getElementById('jump').innerHTML = SURFACES.map(s => `<a href="#s-${s.id}">${s.t}</a>`).join('')
+
+// Live previews: load each surface when its card nears the screen, scaled to fit.
+const fit = vp => {
+  const f = vp.querySelector('iframe'); if (!f) return
+  const w = +vp.dataset.w, k = vp.clientWidth / w
+  f.style.width = w + 'px'; f.style.height = Math.max(+vp.dataset.h, vp.clientHeight / k) + 'px'; f.style.transform = `scale(${k})`
+}
+const load = vp => {
+  if (vp.querySelector('iframe')) return
+  const f = document.createElement('iframe')
+  f.src = vp.dataset.src; f.title = 'Preview'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true')
+  f.onload = () => setTimeout(() => { f.classList.add('ok'); vp.querySelector('.skel')?.remove() }, 500)
+  vp.appendChild(f); fit(vp)
+}
+const ro = new ResizeObserver(es => es.forEach(e => fit(e.target)))
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target) } }), { rootMargin: '300px' })
+document.querySelectorAll('.vp').forEach(vp => { ro.observe(vp); io.observe(vp) })
+
+// Cards ease in as they scroll into view.
+const rv = new IntersectionObserver(es => es.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('in'), i * 70); rv.unobserve(e.target) } }), { threshold: .08 })
+document.querySelectorAll('.card').forEach(c => rv.observe(c))
+</script>
+</body>
+</html>

@@ -677,6 +677,7 @@ h3{font-weight:500}
       <a class="opt" href="#platform">Platform</a>
       <a class="opt" href="#insights">Insights</a>
       <a class="opt" href="#ecosystem">Ecosystem</a>
+      <a class="opt" href="/showcase/" target="_blank" rel="noopener">Showcase</a>
       <a class="opt" href="https://www.cii.in" target="_blank" rel="noopener">About CII</a>
       <a class="opt" href="/app/#login">Log in</a>
       <a class="pill" href="/app/#signup">Sign up</a>
@@ -1614,7 +1615,7 @@ function blockH(b){
  if(b.type==='bars'){const mx=Math.max(...b.rows.map(r=>r[1]));return `<div class="blk"><h4>${esc(b.title)}</h4><div class="hbars">${b.rows.map(([l,v,d])=>`<div class="r"><span>${esc(l)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><em>${esc(d)}</em></div>`).join('')}</div>${n}</div>`}
  if(b.type==='stats')return `<div class="blk kpis">${b.items.map(([v,l],i)=>`<div style="--d:${i*90}ms"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
  if(b.type==='signup')return `<div class="blk gate"><h4>Continue with your business</h4><ul><li>Answers for your products, size and location</li><li>The source behind every line</li><li>This question saved to your account</li></ul><div class="gb"><a class="pill" href="/app/#welcome" data-pend="${esc(b.q)}">Sign up free</a><a class="pill ghost" href="/app/" data-pend="${esc(b.q)}">Log in</a></div></div>`;
- if(b.type==='links')return `<div class="links" style="margin:0">${b.items.map(([h,t])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}>${esc(t)}</a>`).join('')}</div>`;
+ if(b.type==='links')return `<div class="links" style="margin:0">${b.items.map(([h,t])=>`<a href="${/^(http|\/)/.test(h)?h:'#'+h}"${/^(http|\/)/.test(h)?' target="_blank" rel="noopener"':''}>${esc(t)}</a>`).join('')}</div>`;
  return '';
 }
 const IC2={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',save:'<path d="M6 3h12v18l-6-4-6 4z"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>',up:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7"/>'};
@@ -1730,8 +1731,8 @@ function dockCheck(){const onAsk=$('#v-ask').classList.contains('on');$('#dock')
 addEventListener('scroll',()=>$('#top').classList.toggle('lined',scrollY>8),{passive:true});
 
 /* menu */
-const MENU=[['home','Home','Start with a question'],['platform','Platform','What CII AI does and how it works'],['ecosystem','Ecosystem','Every CII source, and why it matters to you'],['sources','Sources','Where answers come from'],['insights','Insights','Videos and briefs'],['roadmap','What\'s ahead','New in 2027'],['privacy','Privacy','How your data is handled'],['https://www.cii.in','About CII','Opens cii.in']];
-$('#menuList').innerHTML=MENU.map(([h,t,d])=>`<a href="${h.startsWith('http')?h:'#'+h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}><b>${t}</b><span>${d}</span></a>`).join('')+`<a href="/app/#login"><b>Log in or sign up</b><span>Open the CII AI platform</span></a>`;
+const MENU=[['home','Home','Start with a question'],['platform','Platform','What CII AI does and how it works'],['ecosystem','Ecosystem','Every CII source, and why it matters to you'],['sources','Sources','Where answers come from'],['insights','Insights','Videos and briefs'],['roadmap','What\'s ahead','New in 2027'],['privacy','Privacy','How your data is handled'],['/showcase/','Showcase','Every CII AI surface in one place'],['https://www.cii.in','About CII','Opens cii.in']];
+$('#menuList').innerHTML=MENU.map(([h,t,d])=>`<a href="${/^(http|\/)/.test(h)?h:'#'+h}"${/^(http|\/)/.test(h)?' target="_blank" rel="noopener"':''}><b>${t}</b><span>${d}</span></a>`).join('')+`<a href="/app/#login"><b>Log in or sign up</b><span>Open the CII AI platform</span></a>`;
 function closeMenu(){$('#menu').classList.remove('open');$('#menuBtn')?.setAttribute('aria-expanded','false')}
 if($('#menuBtn'))$('#menuBtn').onclick=()=>{$('#menu').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');$('#menuClose').focus()};
 $('#menuClose').onclick=closeMenu;
