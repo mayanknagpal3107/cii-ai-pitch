@@ -15,8 +15,8 @@ export default function Integrations() {
   const cats = [...new Set(APIS.map(a => a.cat))]
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
-      <Head k="Admin · Data" t="Integrations" d="Every system CII AI talks to directly, and how healthy each connection is right now."
-        right={<button className="btn primary" onClick={() => setAdd(true)}><Plus size={14} /> Add integration</button>} />
+      <Head k="CII AI · External sources" t="Integrations" d="Every system CII AI connects to sits outside the admin portal and is treated as an external source. Here is how healthy each connection is right now."
+        right={<button className="btn primary" onClick={() => setAdd(true)}><Plus size={14} /> Add external source</button>} />
       <motion.div variants={rise} className="adm-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr))', marginBottom: 18 }}>
         <Kpi l="Connected" v={APIS.filter(a => !a.plan).length + added.length} d="1 planned" tone="var(--mute)" />
         <Kpi l="Calls in 24 h" v={APIS.reduce((s, a) => s + a.calls, 0)} d="+11% on yesterday" />

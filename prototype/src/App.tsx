@@ -14,6 +14,7 @@ import Onboarding from './screens/Onboarding'
 import Plans from './screens/Plans'
 import Billing from './screens/Billing'
 import Status from './screens/Status'
+import External from './screens/External'
 import WhatsApp from './screens/WhatsApp'
 import Admin from './screens/admin/Admin'
 import { usePlan } from './ui/plan'
@@ -28,7 +29,7 @@ import Extension from './screens/Extension'
 import Connector from './screens/Connector'
 import Everywhere from './screens/Everywhere'
 
-export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile' | 'extension' | 'connector' | 'everywhere' | 'billing' | 'status'
+export type Route = 'login' | 'signup' | 'welcome' | 'today' | 'ask' | 'advisors' | 'connect' | 'whatsapp' | 'plans' | 'control' | 'chats' | 'profile' | 'library' | 'inbox' | 'mobile' | 'extension' | 'connector' | 'everywhere' | 'billing' | 'status' | 'integrations'
 
 export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; group: 'member' | 'surface' | 'cii'; h?: Horizon }[] = [
   { id: 'welcome', label: 'Onboarding', icon: Fingerprint, key: '0', group: 'member' },
@@ -51,7 +52,7 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
 
 const readHash = (): Route => {
   const h = location.hash.replace('#', '').split('/')[0] as Route
-  return h === 'login' || h === 'signup' || h === 'billing' || h === 'status' || NAV.some(n => n.id === h) ? h : 'today'
+  return h === 'login' || h === 'signup' || h === 'billing' || h === 'status' || h === 'integrations' || NAV.some(n => n.id === h) ? h : 'today'
 }
 
 export default function App() {
@@ -97,6 +98,7 @@ export default function App() {
 
   if (route === 'mobile') return <Mobile go={go} />
   if (route === 'status') return <Status go={go} />
+  if (route === 'integrations') return <External go={go} />
 
   if (route === 'extension') return <Extension go={go} />
 

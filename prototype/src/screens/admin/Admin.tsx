@@ -1,14 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart, ScrollText, TrendingUp, Clapperboard, FileText, FileCheck2 } from 'lucide-react'
+import { LayoutDashboard, Cpu, Database, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart, ScrollText, TrendingUp, Clapperboard, FileText, FileCheck2 } from 'lucide-react'
 import type { Route } from '../../App'
 import { ease, spring, stagger, rise } from '../../ui/kit'
 import { readBots, saveBots, type CustomBot } from '../../ui/BotBuilder'
 import { Head, Kpi, Dot, Bars, Spark, Pill } from './ui'
-import { SOURCES, APIS, SERVICES } from './data'
+import { SOURCES, SERVICES } from './data'
 import { Models } from './Platform'
 import Sources from './Sources'
-import Integrations from './Integrations'
 import Revenue from './Revenue'
 import Members from './Members'
 import Usage from './Usage'
@@ -25,7 +24,6 @@ const TABS: { id: Tab; l: string; I: typeof Gem; g?: string }[] = [
   { id: 'models', l: 'Models and routing', I: Cpu, g: 'Platform' },
   { id: 'prompts', l: 'Prompts', I: ScrollText },
   { id: 'sources', l: 'Data sources', I: Database, g: 'Data' },
-  { id: 'apis', l: 'Integrations', I: Plug },
   { id: 'plans', l: 'Plans and revenue', I: Gem, g: 'Business' },
   { id: 'members', l: 'Members and teams', I: Users },
   { id: 'usage', l: 'Usage analytics', I: BarChart3, g: 'Insights' },
@@ -43,10 +41,9 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
   const [range, setRange] = useState('30 days')
   const [menu, setMenu] = useState(false)
   useEffect(() => { const on = () => setTab(readTab()); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on) }, [])
-  const open = (t: Tab) => { location.hash = 'control/' + t; setTab(t); setMenu(false); document.querySelector('.adm-main')?.scrollTo({ top: 0 }) }
+  const open = (t: Tab) => { if (t === 'apis') { window.open('#integrations', '_blank', 'noopener'); return } location.hash = 'control/' + t; setTab(t); setMenu(false); document.querySelector('.adm-main')?.scrollTo({ top: 0 }) }
   const badge: Partial<Record<Tab, [number, boolean]>> = {
     sources: [SOURCES.filter(s => s.h === 'down' || s.h === 'warn').length, true],
-    apis: [APIS.filter(a => a.h === 'warn' || a.h === 'down').length, false],
     feedback: [3, false],
     insights: [1, true],
     review: [readBots().filter(b => b.status === 'pending').length + 2 + 3, false],
@@ -102,7 +99,6 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
               {tab === 'overview' && <Overview open={open} />}
               {tab === 'models' && <Models />}
               {tab === 'sources' && <Sources />}
-              {tab === 'apis' && <Integrations />}
               {tab === 'plans' && <Revenue />}
               {tab === 'members' && <Members />}
               {tab === 'review' && <Review />}
@@ -163,7 +159,7 @@ function Overview({ open }: { open: (t: Tab) => void }) {
         <motion.div variants={rise} className="card card-pad" style={{ boxShadow: 'none' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
             <div style={{ flex: 1 }}><div className="h3">Systems</div><div className="meta">Live status of each part of CII AI</div></div>
-            <a className="btn ghost sm" href="#status" target="_blank" rel="noopener">Status page ↗</a>
+            <a className="btn ghost sm" href="#integrations" target="_blank" rel="noopener">External sources ↗</a><a className="btn ghost sm" href="#status" target="_blank" rel="noopener" style={{ marginLeft: 6 }}>Status page ↗</a>
           </div>
           {SERVICES.map(s => (
             <div key={s.n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderTop: '1px solid var(--line-2)', fontSize: 13 }}>
