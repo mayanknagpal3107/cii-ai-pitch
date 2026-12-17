@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "website/kit/kit.css"
+        ],
+        "createdAt": "2026-12-17T10:05:31.487Z",
+        "reason": "Kit reproduces the existing site/app: gradient h1 (.gtext) was Mayank's 16 Dec decision per project notes; shimmer is the AI-thinking loading state"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "website/style/index.html"
+        ],
+        "createdAt": "2026-12-17T10:07:49.232Z",
+        "reason": "Style guide documents the site's gradient h1, Mayank's 16 Dec decision per project notes"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "website/style/index.html"
+        ],
+        "createdAt": "2026-12-17T10:07:49.246Z",
+        "reason": "Style guide documents the existing aurora live-dot from the app/site brand lockup"
+      },
+      {
+        "rule": "icon-tile-stack",
+        "value": "*",
+        "files": [
+          "website/style/index.html"
+        ],
+        "createdAt": "2026-12-17T10:09:01.969Z",
+        "reason": "Documents the website's existing .card .glyph pattern (contact cards) so it can be reused as-is"
+      }
+    ]
+  }
+}
