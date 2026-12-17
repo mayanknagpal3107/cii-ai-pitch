@@ -1,5 +1,5 @@
 import { animate, AnimatePresence, motion, useInView } from 'motion/react'
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 
 export type Horizon = 0 | 1 | 2
 export const HORIZONS = ['Now', 'Q2 2027', 'Q4 2027'] as const
@@ -110,4 +110,9 @@ export function useNarrow(max = 640) {
   const [n, setN] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches)
   useEffect(() => { const m = matchMedia(q); const on = () => setN(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [q])
   return n
+}
+
+/** Roadmap tag for features that are not in the first release. */
+export function Planned({ q, style }: { q: 'Q2' | 'Q3'; style?: CSSProperties }) {
+  return <span className="chip line" style={{ height: 22, fontSize: 11, gap: 5, color: 'var(--cii)', borderColor: '#c9d6ee', background: '#f3f6fc', fontWeight: 500, whiteSpace: 'nowrap', letterSpacing: 'normal', fontFamily: 'var(--text)', lineHeight: 1, ...style }}>Roadmap · planned for {q} 2027</span>
 }

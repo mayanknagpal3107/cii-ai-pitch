@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Lock, RotateCcw, Check, X, Sparkles, Bookmark, Brain, MessageSquareQuote, ShieldCheck, Ban, ToggleRight, RefreshCcw, ArrowUp, Building2, CalendarDays, FileText, Globe2, Smartphone, AlertTriangle, Puzzle, Keyboard, MousePointer2 } from 'lucide-react'
 import Orb from '../ui/Orb'
-import { spring, ease, rise, stagger } from '../ui/kit'
+import { spring, ease, rise, stagger, Planned } from '../ui/kit'
 import type { Route } from '../App'
 
 type Scene = 'tender' | 'event' | 'prefs' | 'page' | 'anywhere'
@@ -449,7 +449,7 @@ export default function Extension({ go }: { go: (r: Route) => void }) {
       </header>
 
       <motion.section className="mb-hero" variants={stagger} initial="hidden" animate="show" style={{ paddingBottom: 28 }}>
-        <motion.div variants={rise} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><span className="meta" style={{ color: 'var(--cii)' }}>CII AI · in your browser</span><span className="chip line" style={{ height: 24, fontSize: 12, color: 'var(--amber)', borderColor: '#f3d9a8', background: 'var(--amber-bg)' }}>(Experimental feature, depends upon feasibility)</span></motion.div>
+        <motion.div variants={rise} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><span className="meta" style={{ color: 'var(--cii)' }}>CII AI · in your browser</span><span className="chip line" style={{ height: 24, fontSize: 12, color: 'var(--amber)', borderColor: '#f3d9a8', background: 'var(--amber-bg)' }}>(Experimental feature, depends upon feasibility)</span><Planned q="Q3" style={{ height: 24, fontSize: 12 }} /></motion.div>
         <motion.h1 variants={rise} className="h1" style={{ fontSize: 56, marginTop: 14, maxWidth: 900 }}>Every form already filled. <span className="gtext">Every page, explained for your company.</span></motion.h1>
         <motion.p variants={rise} className="sub" style={{ fontSize: 18, maxWidth: 680, lineHeight: 1.5 }}>The CII extension knows your company profile. It fills tender and event forms, remembers how you like them filled, saves any page to your CII memory, and tells you what CII thinks of it. Ask CII is one shortcut away, on every site.</motion.p>
         <motion.div variants={rise} style={{ display: 'flex', gap: 10, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -509,7 +509,7 @@ export default function Extension({ go }: { go: (r: Route) => void }) {
         </div>
       </section>
 
-      <footer style={{ padding: '40px 32px 60px', textAlign: 'center' }} className="meta">Chrome extension: experimental feature, depends upon feasibility · All sites shown are fictional mockups · Sample data for Gupta Precision Forgings (fictional)</footer>
+      <footer style={{ padding: '40px 32px 60px', textAlign: 'center' }} className="meta">Chrome extension: experimental feature, depends upon feasibility, on the roadmap for Q3 2027 · All sites shown are fictional mockups · Sample data for Gupta Precision Forgings (fictional)</footer>
     </div>
   )
 }

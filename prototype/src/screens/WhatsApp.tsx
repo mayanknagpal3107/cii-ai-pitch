@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Play, Check, CheckCheck, Mic } from 'lucide-react'
 import { AdvisorIcon } from '../ui/advisors'
-import { rise, stagger, ease, spring } from '../ui/kit'
+import { rise, stagger, ease, spring, Planned } from '../ui/kit'
 
 const CHAT = [
   { me: false, t: 'Good morning Rakesh ☀️ 3 updates for Gupta Precision Forgings:', time: '8:00' },
@@ -101,12 +101,12 @@ export default function WhatsApp() {
         <div className="stack-m" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 28, alignItems: 'start' }}>
           <motion.div variants={rise} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
             <Phone />
-            <div className="meta">WhatsApp · voice notes in Hindi</div>
+            <div className="meta">WhatsApp · voice notes in Hindi</div><Planned q="Q2" />
           </motion.div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <motion.div variants={rise}>
               <div className="h3" style={{ marginBottom: 4 }}>Chrome extension that understands the page</div>
-              <div className="meta" style={{ marginBottom: 10 }}>Reads the tab you're on and explains what it means for your business · <span style={{ color: 'var(--amber)' }}>(Experimental feature, depends upon feasibility)</span></div>
+              <div className="meta" style={{ marginBottom: 10 }}>Reads the tab you're on and explains what it means for your business · <span style={{ color: 'var(--amber)' }}>(Experimental feature, depends upon feasibility) · Roadmap: Q3 2027</span></div>
               <Browser />
             </motion.div>
             <motion.div className="stack-m" variants={rise} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 20, alignItems: 'start' }}>

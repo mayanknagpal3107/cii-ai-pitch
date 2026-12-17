@@ -4,9 +4,9 @@ import { Puzzle, Smartphone, MessageCircle, Send, Mail, Globe, LayoutGrid, Plug 
 export const CII_EMAIL = 'ask@ciiai.in'
 
 export const SURFACES = [
-  { id: 'ext', I: Puzzle, t: 'CII Chrome extension', x: '(Experimental feature, depends upon feasibility)', d: 'Fills tender and event forms with the details in your CII profile, never tax IDs or bank details. Save or track any page, and get CII\'s point of view on it.', a: 'See it work', route: 'extension' as const, g: 'apps' },
+  { id: 'ext', I: Puzzle, t: 'CII Chrome extension', x: '(Experimental feature, depends upon feasibility) · Roadmap: planned for Q3 2027', d: 'Fills tender and event forms with the details in your CII profile, never tax IDs or bank details. Save or track any page, and get CII\'s point of view on it.', a: 'See it work', route: 'extension' as const, g: 'apps' },
   { id: 'app', I: Smartphone, t: 'CII app for iOS and Android', d: 'Talk in Hindi or English, Home screen widgets for tenders and deadlines, and alerts that matter.', a: 'Get the app', route: 'mobile' as const, g: 'apps' },
-  { id: 'wa', I: MessageCircle, t: 'WhatsApp', d: 'Chat, voice notes, your morning brief and a weekly digest of your interests.', a: 'Connected', on: true, route: 'mobile' as const, g: 'chat' },
+  { id: 'wa', I: MessageCircle, t: 'WhatsApp', x: 'Roadmap: planned for Q2 2027', d: 'Chat, voice notes, your morning brief and a weekly digest of your interests.', a: 'Connected', on: true, route: 'mobile' as const, g: 'chat' },
   { id: 'tg', I: Send, t: 'Telegram', d: 'The same CII AI and digest, if your team prefers Telegram.', a: 'Connect', route: 'mobile' as const, g: 'chat' },
   { id: 'mail', I: Mail, t: 'Email CII AI', d: 'Email a question about CII, policy or tenders. A short text reply links you back to the same chat in CII AI.', a: 'Open inbox', route: 'inbox' as const, g: 'chat' },
   { id: 'web', I: Globe, t: 'CII web app', d: 'ciiai.cii.in, the same account and chats in any browser.', a: 'Open', href: 'https://ciiai.cii.in', g: 'apps' },

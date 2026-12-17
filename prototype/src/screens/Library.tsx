@@ -5,7 +5,7 @@ import { usePlan } from '../ui/plan'
 import { MVP_WIDGETS, WIDGETS, readBoard, saveBoard, type WidgetDef } from '../ui/widgets'
 import { ADVISORS, ABOUT, AdvisorIcon, readMine, saveMine, type AdvisorId } from '../ui/advisors'
 import { readBots, type CustomBot } from '../ui/BotBuilder'
-import { ease, spring } from '../ui/kit'
+import { ease, spring, Planned } from '../ui/kit'
 import type { Route } from '../App'
 
 const CATS = ['All', 'Bots', 'Widgets', 'Community', 'Made by you'] as const
@@ -102,7 +102,7 @@ export default function Library({ go, openBot, start = 'All' }: { go: (r: Route)
     <div className="page">
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, marginBottom: 18, flexWrap: 'wrap' }}>
         <div style={{ flex: 1 }}>
-          <h1 className="h1"><span className="gtext">Library</span></h1>
+          <h1 className="h1" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><span className="gtext">Library</span><Planned q="Q2" style={{ fontSize: 12, height: 26 }} /></h1>
           <p className="sub">Bots and widgets in one place. A bot is an advisor for one job, with its own chat. A widget lives on your Home, already filled with your data.</p>
         </div>
         <button className="btn ghost" onClick={() => go('plans')} style={{ gap: 8 }}><Gem size={14} color="var(--cii)" /><span>You're on <b style={{ fontWeight: 600 }}>{pl.info.short}</b></span></button>
@@ -169,7 +169,7 @@ export default function Library({ go, openBot, start = 'All' }: { go: (r: Route)
             </Section>
           )}
           {show('Widgets') && widgets.length > 0 && <Section t="Widgets" d="Live cards for your Home">{widgets.map((w, i) => <Widget key={w.id} w={w} i={i} />)}</Section>}
-          {show('Community') && community.length > 0 && <Section t="From the community" d="Built by members and CII centres, reviewed by CII">{community.map((b, i) => <Custom key={b.id} b={b} i={i} />)}</Section>}
+          {show('Community') && community.length > 0 && <Section t="From the community" d="Built by members and CII centres, reviewed by CII · marketplace on the roadmap for Q2 2027">{community.map((b, i) => <Custom key={b.id} b={b} i={i} />)}</Section>}
           {show('Made by you') && (cat === 'Made by you' || mineMade.length > 0) && (
             <Section t="Made by you" d="Bots you created">
               {mineMade.map((b, i) => <Custom key={b.id} b={b} i={i} />)}

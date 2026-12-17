@@ -5,7 +5,7 @@ import { Phone, AppIcon, type OS } from '../ui/devices'
 import MobileApp, { CII_EMAIL, type Tab } from './mobile/MobileApp'
 import { IOSLock, IOSHome, AndroidHome } from './mobile/HomeScreens'
 import { ChatPhone, WA_SCRIPT, TG_SCRIPT, type Msg } from './mobile/ChatBots'
-import { spring, ease, rise, stagger } from '../ui/kit'
+import { spring, ease, rise, stagger, Planned } from '../ui/kit'
 import type { Route } from '../App'
 
 const SECTIONS = [['app', 'The app'], ['widgets', 'Widgets'], ['chat', 'WhatsApp and Telegram'], ['digest', 'Digest']] as const
@@ -29,10 +29,10 @@ function Seg<T extends string>({ value, set, options, id }: { value: T; set: (v:
   )
 }
 
-function Head({ k, t, d }: { k: string; t: string; d: string }) {
+function Head({ k, t, d, tag }: { k: string; t: string; d: string; tag?: React.ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.6, ease }} style={{ maxWidth: 680, marginBottom: 34 }}>
-      <div className="meta" style={{ marginBottom: 10, color: 'var(--cii)' }}>{k}</div>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' }}><span className="meta" style={{ color: 'var(--cii)' }}>{k}</span>{tag}</div>
       <h2 className="h1" style={{ fontSize: 36 }}>{t}</h2>
       <p className="sub" style={{ fontSize: 16, lineHeight: 1.5 }}>{d}</p>
     </motion.div>
@@ -133,7 +133,7 @@ function ChatSection() {
   return (
     <section id="chat" className="mb-sec">
       <div className="mb-wrap">
-        <Head k="03 · WhatsApp and Telegram" t="They don't have to come to us. CII AI goes to them." d="The same assistant, memory and permissions, inside the chat apps members already open fifty times a day. Voice notes, documents, buttons for quick decisions, and a real CII person when it matters." />
+        <Head tag={<Planned q="Q2" />} k="03 · WhatsApp and Telegram" t="They don't have to come to us. CII AI goes to them." d="The same assistant, memory and permissions, inside the chat apps members already open fifty times a day. Voice notes, documents, buttons for quick decisions, and a real CII person when it matters." />
         <div className="mb-row" style={{ alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
             <ChatPhone skin="wa" os="android" script={WA_SCRIPT} title="CII AI" subtitle="Official business account" />
