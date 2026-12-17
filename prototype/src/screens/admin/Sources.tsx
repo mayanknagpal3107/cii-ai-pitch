@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { Plus, Globe, Plug, Smartphone, Rss, Upload, Database, Video, Search, Play, Pause, Trash2, Lock, Check, Loader2, AlertTriangle, X, FileText } from 'lucide-react'
+import { Plus, Globe, Plug, Smartphone, Rss, Upload, Database, Video, Search, Play, Trash2, Lock, Check, Loader2, AlertTriangle, X, FileText } from 'lucide-react'
 import { rise, stagger, spring, ease } from '../../ui/kit'
 import { Head, Kpi, Pill, Toggle, Drawer, Modal, Field, Table, Row } from './ui'
 import { SOURCES, type Source, type SourceType } from './data'
@@ -24,7 +24,7 @@ const DOMAINS: Record<string, string[]> = {
 const SAMPLES: Record<string, string[]> = {
   gaz: ['Notification S.O. 5512(E): steel QCO amendment', 'Notification G.S.R. 801(E): customs tariff'], gov: ['DGFT Trade Notice 41/2026', 'CBIC Circular 22/2026-Customs', 'BIS QCO: flanges and fittings'],
 }
-const COLS = 'minmax(0,1.7fr) 92px 112px 92px 96px 72px 96px 40px'
+const COLS = 'minmax(0,1.7fr) 92px 112px 92px 96px 72px 96px'
 const PriDots = ({ p, onSet }: { p: number; onSet?: (n: 1 | 2 | 3 | 4 | 5) => void }) => (
   <span style={{ display: 'flex', gap: 3 }} title={'Priority ' + p + ' of 5'}>
     {[1, 2, 3, 4, 5].map(n => <button key={n} aria-label={'Priority ' + n} onClick={e => { e.stopPropagation(); onSet?.(n as 1) }} style={{ width: 8, height: 14, borderRadius: 3, background: n <= p ? 'var(--cii)' : 'var(--line)', transition: 'background .2s' }} />)}
@@ -70,7 +70,7 @@ export default function Sources() {
       </motion.div>
 
       <motion.div variants={rise}>
-        <Table cols={[['Source', 'minmax(0,1.7fr)'], ['Type', '92px'], ['Schedule', '112px'], ['Last read', '92px'], ['Priority', '96px'], ['Docs', '72px'], ['Status', '96px'], ['On', '40px']]}>
+        <Table cols={[['Source', 'minmax(0,1.7fr)'], ['Type', '92px'], ['Schedule', '112px'], ['Last read', '92px'], ['Priority', '96px'], ['Docs', '72px'], ['Status', '96px']]}>
           <AnimatePresence initial={false}>
             {shown.map(s => {
               const I = TYPE_ICON[s.type]
@@ -86,7 +86,6 @@ export default function Sources() {
                   <PriDots p={s.pri} onSet={n => upd(s.id, { pri: n })} />
                   <span className="meta">{s.docs ? s.docs.toLocaleString('en-IN') : 'live'}</span>
                   <Pill h={s.on ? s.h : 'paused'} />
-                  <Toggle on={s.on} label={s.name} onChange={v => upd(s.id, { on: v, h: v ? (s.h === 'paused' ? 'ok' : s.h) : 'paused' })} />
                 </Row>
               )
             })}
@@ -228,7 +227,6 @@ function SourceDetail({ s, upd, remove }: { s: Source; upd: (p: Partial<Source>)
         <button className="btn primary" disabled={run === 'run'} onClick={() => { setRun('run'); setTimeout(() => { setRun('done'); upd({ last: 'Just now', h: s.h === 'down' ? 'warn' : s.h }) }, 2200) }}>
           {run === 'run' ? <><Loader2 size={14} className="spin" /> Reading…</> : run === 'done' ? <><Check size={14} /> {s.h === 'down' ? '0 new, still failing' : '14 new documents'}</> : <><Play size={14} /> Read now</>}
         </button>
-        <button className="btn ghost" onClick={() => upd({ on: !s.on, h: s.on ? 'paused' : 'ok' })}>{s.on ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Resume</>}</button>
       </div>
 
       <div style={{ border: '1px solid #f3b4b6', borderRadius: 14, padding: 14, background: '#fffafa' }}>
@@ -240,12 +238,11 @@ function SourceDetail({ s, upd, remove }: { s: Source; upd: (p: Partial<Source>)
         <AnimatePresence>{confirm && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }}>
             <div style={{ fontSize: 12.5, color: '#9b1218', margin: '12px 0 8px', lineHeight: 1.5 }}>
-              {s.docs ? s.docs.toLocaleString('en-IN') + ' documents will be deleted from the index. ' : ''}{s.pri >= 4 ? 'This is a high-priority source: answers on ' + (s.kind === 'Internal' ? 'CII topics' : 'government rules') + ' will get weaker. ' : ''}Pausing keeps everything and can be undone.
+              {s.docs ? s.docs.toLocaleString('en-IN') + ' documents will be deleted from the index. ' : ''}{s.pri >= 4 ? 'This is a high-priority source: answers on ' + (s.kind === 'Internal' ? 'CII topics' : 'government rules') + ' will get weaker. ' : ''}
             </div>
             <Field l={<>Type <b style={{ fontWeight: 600 }}>{s.name}</b> to confirm</>}><input className="adm-in" autoFocus value={typed} onChange={e => setTyped(e.target.value)} style={{ borderColor: '#f3b4b6' }} /></Field>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 10 }}>
               <button className="btn ghost sm" onClick={() => { setConfirm(false); setTyped('') }}>Keep it</button>
-              {s.on && <button className="btn ghost sm" onClick={() => { upd({ on: false, h: 'paused' }); setConfirm(false); setTyped('') }}><Pause size={12} /> Pause instead</button>}
               <button className="btn sm" disabled={typed !== s.name} onClick={remove} style={{ background: typed === s.name ? '#d71f26' : '#f3b4b6', color: '#fff' }}><Trash2 size={12} /> Remove for good</button>
             </div>
           </motion.div>
