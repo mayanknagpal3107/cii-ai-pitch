@@ -29,6 +29,15 @@
         ],
         "createdAt": "2026-12-17T10:07:49.246Z",
         "reason": "Style guide documents the existing aurora live-dot from the app/site brand lockup"
+      },
+      {
+        "rule": "icon-tile-stack",
+        "value": "*",
+        "files": [
+          "website/style/index.html"
+        ],
+        "createdAt": "2026-12-17T10:09:01.969Z",
+        "reason": "Documents the website's existing .card .glyph pattern (contact cards) so it can be reused as-is"
       }
     ]
   }

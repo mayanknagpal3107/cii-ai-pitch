@@ -48,7 +48,7 @@
 .k-tag.ink { background: var(--ink); color: #fff; }
 .k-tag.new { background: var(--accent); color: #fff; }
 .k-tag .d { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.k-kbd { font-family: var(--mono); font-size: 10.5px; color: var(--mute); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; background: var(--bg); }
+.k-kbd { font-family: var(--mono); font-size: 11px; color: var(--mute); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; background: var(--bg); }
 
 /* ---------- cards ---------- */
 .k-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px; transition: box-shadow .25s, transform .25s; }
