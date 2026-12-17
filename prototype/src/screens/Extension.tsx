@@ -444,12 +444,12 @@ export default function Extension({ go }: { go: (r: Route) => void }) {
       <header className="mb-top">
         <button className="btn ghost sm" onClick={() => go('today')} style={{ gap: 6 }}><ArrowLeft size={14} /> Back to app</button>
         <span className="brand" style={{ marginLeft: 6 }}><span className="brand-mark">CII</span><span className="brand-name">AI</span></span>
-        <span className="meta ext-hide-sm" style={{ marginLeft: 4 }}>· Chrome extension</span>
+        <span className="meta ext-hide-sm" style={{ marginLeft: 4 }}>· Chrome extension (experimental)</span>
         <button className="btn ghost sm" style={{ marginLeft: 'auto', gap: 6 }} onClick={() => go('mobile')}><Smartphone size={14} /> <span className="ext-hide-sm">Mobile and chat apps</span><span className="ext-show-sm">Mobile</span></button>
       </header>
 
       <motion.section className="mb-hero" variants={stagger} initial="hidden" animate="show" style={{ paddingBottom: 28 }}>
-        <motion.div variants={rise} className="meta" style={{ color: 'var(--cii)' }}>CII AI · in your browser</motion.div>
+        <motion.div variants={rise} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><span className="meta" style={{ color: 'var(--cii)' }}>CII AI · in your browser</span><span className="chip line" style={{ height: 24, fontSize: 12, color: 'var(--amber)', borderColor: '#f3d9a8', background: 'var(--amber-bg)' }}>(Experimental feature, depends upon feasibility)</span></motion.div>
         <motion.h1 variants={rise} className="h1" style={{ fontSize: 56, marginTop: 14, maxWidth: 900 }}>Every form already filled. <span className="gtext">Every page, explained for your company.</span></motion.h1>
         <motion.p variants={rise} className="sub" style={{ fontSize: 18, maxWidth: 680, lineHeight: 1.5 }}>The CII extension knows your company profile. It fills tender and event forms, remembers how you like them filled, saves any page to your CII memory, and tells you what CII thinks of it. Ask CII is one shortcut away, on every site.</motion.p>
         <motion.div variants={rise} style={{ display: 'flex', gap: 10, marginTop: 24, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -509,7 +509,7 @@ export default function Extension({ go }: { go: (r: Route) => void }) {
         </div>
       </section>
 
-      <footer style={{ padding: '40px 32px 60px', textAlign: 'center' }} className="meta">All sites shown are fictional mockups · Sample data for Gupta Precision Forgings (fictional)</footer>
+      <footer style={{ padding: '40px 32px 60px', textAlign: 'center' }} className="meta">Chrome extension: experimental feature, depends upon feasibility · All sites shown are fictional mockups · Sample data for Gupta Precision Forgings (fictional)</footer>
     </div>
   )
 }

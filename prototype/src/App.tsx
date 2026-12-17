@@ -44,7 +44,7 @@ export const NAV: { id: Route; label: string; icon: typeof Sun; key: string; gro
   { id: 'connect', label: 'Connect', icon: Users, key: '4', group: 'member' },
   { id: 'whatsapp', label: 'Everywhere', icon: MessageCircle, key: '5', group: 'surface', h: 1 },
   { id: 'mobile', label: 'Mobile and chat apps', icon: Smartphone, key: 'm', group: 'surface' },
-  { id: 'extension', label: 'Chrome extension', icon: Puzzle, key: 'x', group: 'surface' },
+  { id: 'extension', label: 'Chrome extension (experimental)', icon: Puzzle, key: 'x', group: 'surface' },
   { id: 'plans', label: 'Plans and pricing', icon: Gem, key: '6', group: 'surface' },
   { id: 'control', label: 'Admin portal', icon: SlidersHorizontal, key: '7', group: 'cii' },
 ]

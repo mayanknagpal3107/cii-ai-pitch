@@ -412,7 +412,7 @@ function YouTab({ os }: { os: OS }) {
         </div>
         <div style={label}>CII AI in your other apps</div>
         <div style={group}>
-          {[[Puzzle, 'Browser extension', 'Fills tenders, explains any page'], [LayoutGrid, 'MyCII app', 'Membership and events'], [CalendarDays, 'CII Events app', 'Live Q&A and session notes'], [FileText, 'Email', CII_EMAIL]].map(([I, t, s], i) => {
+          {[[Puzzle, 'Browser extension', 'Fills tenders, explains any page (experimental)'], [LayoutGrid, 'MyCII app', 'Membership and events'], [CalendarDays, 'CII Events app', 'Live Q&A and session notes'], [FileText, 'Email', CII_EMAIL]].map(([I, t, s], i) => {
             const Ic = I as typeof Bell
             return (
               <div key={t as string} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 12px', borderTop: i ? '1px solid #f1f0ed' : 0 }}>

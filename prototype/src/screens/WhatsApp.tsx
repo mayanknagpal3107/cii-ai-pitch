@@ -106,7 +106,7 @@ export default function WhatsApp() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <motion.div variants={rise}>
               <div className="h3" style={{ marginBottom: 4 }}>Chrome extension that understands the page</div>
-              <div className="meta" style={{ marginBottom: 10 }}>Reads the tab you're on and explains what it means for your business</div>
+              <div className="meta" style={{ marginBottom: 10 }}>Reads the tab you're on and explains what it means for your business · <span style={{ color: 'var(--amber)' }}>(Experimental feature, depends upon feasibility)</span></div>
               <Browser />
             </motion.div>
             <motion.div className="stack-m" variants={rise} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 20, alignItems: 'start' }}>

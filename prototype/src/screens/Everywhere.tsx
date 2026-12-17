@@ -34,7 +34,7 @@ export default function Everywhere({ go }: { go: (r: Route) => void }) {
                   <span style={{ width: 46, height: 46, borderRadius: 13, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={20} /></span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontWeight: 500 }}>{x.t}{LOCK[x.id] && <span className="chip line" style={{ height: 20, fontSize: 10.5, gap: 4, color: 'var(--cii)', fontWeight: 500 }}><Lock size={10} /> {pl.need(LOCK[x.id]).short} plan</span>}</span>
-                    <span className="muted" style={{ fontSize: 13, display: 'block', marginTop: 2 }}>{x.d}</span>
+                    {'x' in x && x.x && <span style={{ display: 'block', fontSize: 11.5, color: 'var(--amber)', fontWeight: 400 }}>{x.x}</span>}<span className="muted" style={{ fontSize: 13, display: 'block', marginTop: 2 }}>{x.d}</span>
                     <span style={{ display: 'block', marginTop: 12 }}>
                       {LOCK[x.id] && !pl.can(LOCK[x.id]) ? <button className="btn ghost sm" onClick={() => go('plans')}><Lock size={12} /> Upgrade to {pl.need(LOCK[x.id]).short}</button>
                         : 'href' in x && x.href ? <a className="btn ghost sm" href={x.href} target="_blank" rel="noreferrer">{x.a} <ArrowUpRight size={12} /></a>

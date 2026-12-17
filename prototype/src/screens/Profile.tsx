@@ -107,7 +107,7 @@ function Ecosystem({ go }: { go: (r: Route) => void }) {
         {pick.map(x => (
           <motion.button key={x.id} whileHover={{ y: -2 }} className="card" onClick={() => x.route && go(x.route)} style={{ padding: 16, boxShadow: 'none', display: 'flex', gap: 14, alignItems: 'center', textAlign: 'left' }}>
             <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--cii)', color: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><x.I size={19} /></span>
-            <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span><span className="muted" style={{ fontSize: 12.5 }}>{x.d}</span></span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontWeight: 500 }}>{x.t}</span>{'x' in x && x.x && <span style={{ display: 'block', fontSize: 11.5, color: 'var(--amber)', fontWeight: 400 }}>{x.x}</span>}<span className="muted" style={{ fontSize: 12.5 }}>{x.d}</span></span>
             <span className="btn primary sm" style={{ flex: 'none' }}>{x.a}</span>
           </motion.button>
         ))}

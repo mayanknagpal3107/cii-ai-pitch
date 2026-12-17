@@ -329,7 +329,7 @@ export default function Mobile({ go }: { go: (r: Route) => void }) {
         <button className="btn ghost sm" onClick={() => go('today')} style={{ gap: 6 }}><ArrowLeft size={14} /> Back to app</button>
         <span className="brand" style={{ marginLeft: 6 }}><span className="brand-mark">CII</span><span className="brand-name">AI</span></span>
         <span className="meta" style={{ marginLeft: 4 }}>· Mobile and chat</span>
-        <button className="btn ghost sm" style={{ marginLeft: 'auto', gap: 6 }} onClick={() => go('extension')}><Puzzle size={14} /> Chrome extension</button>
+        <button className="btn ghost sm" style={{ marginLeft: 'auto', gap: 6 }} onClick={() => go('extension')}><Puzzle size={14} /> Chrome extension (experimental)</button>
         <nav className="mb-nav" style={{ marginLeft: 8 }}>
           {SECTIONS.map(([id, l]) => (
             <button key={id} onClick={() => jump(id)} className={cur === id ? 'on' : ''}>
