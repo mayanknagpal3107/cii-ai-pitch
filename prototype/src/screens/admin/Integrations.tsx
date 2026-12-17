@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Plus, RefreshCw, KeyRound, Check, Loader2, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, AlertTriangle } from 'lucide-react'
 import { rise, stagger } from '../../ui/kit'
-import { Head, Kpi, Pill, Spark, Drawer, Modal } from './ui'
+import { Head, Pill, Dot, Uptime, Drawer, Modal } from './ui'
 import { APIS, type Api } from './data'
 
 const DIR = { In: ArrowDownLeft, Out: ArrowUpRight, Both: ArrowLeftRight }
@@ -17,12 +17,18 @@ export default function Integrations() {
     <motion.div variants={stagger} initial="hidden" animate="show">
       <Head k="CII AI · External sources" t="Integrations" d="Every system CII AI connects to sits outside the admin portal and is treated as an external source. Here is how healthy each connection is right now."
         right={<button className="btn primary" onClick={() => setAdd(true)}><Plus size={14} /> Add external source</button>} />
-      <motion.div variants={rise} className="adm-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr))', marginBottom: 18 }}>
-        <Kpi l="Connected" v={APIS.filter(a => !a.plan).length + added.length} d="1 planned" tone="var(--mute)" />
-        <Kpi l="Calls in 24 h" v={APIS.reduce((s, a) => s + a.calls, 0)} d="+11% on yesterday" />
-        <Kpi l="Error rate" v={0.4} dec={1} s="%" d="Below 1% target" />
-        <Kpi l="Needs attention" v={APIS.filter(a => a.h === 'warn' || a.note?.includes('expires')).length} d="MyCII slow · WhatsApp token" tone="var(--amber)" />
-      </motion.div>
+      {(() => {
+        const bad = APIS.filter(a => !a.plan && a.h !== 'ok')
+        return (
+          <motion.div variants={rise} className="card" style={{ padding: 16, boxShadow: 'none', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 12, background: bad.length ? '#fffaf0' : '#f3fbf6', borderColor: bad.length ? '#f5deb0' : '#bfe5cd' }}>
+            <Dot h={bad.length ? 'warn' : 'ok'} pulse />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 500 }}>{bad.length ? 'Most external sources are up' : 'All external sources are up'}</div>
+              <div className="muted" style={{ fontSize: 13 }}>{bad.length ? 'Needs attention: ' + bad.map(a => a.name).join(', ') : 'Checked every minute'}</div>
+            </div>
+          </motion.div>
+        )
+      })()}
 
       {cats.map(c => (
         <motion.section key={c} variants={rise} style={{ marginBottom: 18 }}>
@@ -36,21 +42,10 @@ export default function Integrations() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <span style={{ flex: 1, fontWeight: 500 }}>{a.name}</span>
                     <span title={a.dir === 'Both' ? 'Two-way' : a.dir === 'In' ? 'Data comes in' : 'CII AI calls out'} style={{ color: 'var(--mute)' }}><D size={14} /></span>
-                    <Pill h={a.h} label={a.plan ? 'Planned' : a.h === 'ok' ? 'Healthy' : undefined} />
+                    <Pill h={a.plan ? 'paused' : a.h} label={a.plan ? 'Planned' : a.h === 'ok' ? 'Up' : a.h === 'down' ? 'Down' : 'Slow'} />
                   </div>
-                  {!a.plan && (
-                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'auto auto auto', gap: '2px 14px', flex: 1 }}>
-                        <span className="meta" style={{ fontSize: 10 }}>p95</span><span className="meta" style={{ fontSize: 10 }}>errors</span><span className="meta" style={{ fontSize: 10 }}>24 h</span>
-                        <b style={{ fontWeight: 500, fontSize: 13, color: a.p95 > 3000 ? 'var(--amber)' : undefined }}>{a.p95 >= 1000 ? (a.p95 / 1000).toFixed(1) + ' s' : a.p95 + ' ms'}</b>
-                        <b style={{ fontWeight: 500, fontSize: 13 }}>{a.err}%</b>
-                        <b style={{ fontWeight: 500, fontSize: 13 }}>{a.calls.toLocaleString('en-IN')}</b>
-                      </div>
-                      <Spark data={a.spark} w={72} h={26} color={a.h === 'warn' ? '#b45309' : 'var(--cii)'} />
-                    </div>
-                  )}
                   <div className="muted" style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'flex-start', color: warn ? 'var(--amber)' : undefined }}>
-                    {warn && <AlertTriangle size={12} style={{ flex: 'none', marginTop: 2 }} />}{a.note ?? 'Last success ' + a.last}
+                    {warn && <AlertTriangle size={12} style={{ flex: 'none', marginTop: 2 }} />}{a.note ?? 'Last checked ' + (a.last === 'Live' ? 'just now' : a.last)}
                   </div>
                 </motion.button>
               )
@@ -82,31 +77,20 @@ export default function Integrations() {
 function ApiDetail({ a }: { a: Api }) {
   const [test, setTest] = useState<'idle' | 'run' | 'ok'>('idle')
   const [rot, setRot] = useState(false)
-  const log = a.h === 'warn'
-    ? [['14:02', 'GET /tenders?since=13:10', '504', '30.0 s'], ['13:47', 'GET /tenders?since=13:10', '504', '30.0 s'], ['13:31', 'GET /members/48213', '200', '3.9 s'], ['13:10', 'GET /tenders?since=12:55', '200', '4.4 s']]
-    : [['14:06', 'POST /messages', '200', '0.4 s'], ['14:05', 'GET /status', '200', '0.1 s'], ['14:03', 'POST /messages', '200', '0.5 s'], ['13:58', 'POST /messages', '429', '0.1 s']]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ paddingRight: 40 }}><div className="meta">{a.cat}</div><div className="h2" style={{ fontSize: 22 }}>{a.name}</div></div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Pill h={a.h} /><span className="meta">Last success {a.last}</span></div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Pill h={a.h} label={a.h === 'ok' ? 'Up' : a.h === 'down' ? 'Down' : 'Slow'} /><span className="meta">Last checked {a.last === 'Live' ? 'just now' : a.last}</span></div>
       {a.note && <div style={{ fontSize: 13, padding: 12, borderRadius: 12, background: 'var(--side)' }}>{a.note}</div>}
       <div className="card" style={{ padding: 14, boxShadow: 'none' }}>
-        <div className="meta" style={{ marginBottom: 8 }}>Response time, last 16 h</div>
-        <Spark data={a.spark} w={400} h={60} color={a.h === 'warn' ? '#b45309' : 'var(--cii)'} />
-      </div>
-      <div>
-        <div className="meta" style={{ marginBottom: 6 }}>Recent calls</div>
-        {log.map(([t, p, c, ms]) => (
-          <div key={t + p} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0,1fr) 40px 50px', gap: 8, fontFamily: 'var(--mono)', fontSize: 11.5, padding: '7px 0', borderTop: '1px solid var(--line-2)' }}>
-            <span className="muted">{t}</span><span className="ell">{p}</span><span style={{ color: c === '200' ? 'var(--green)' : '#d71f26' }}>{c}</span><span className="muted" style={{ textAlign: 'right' }}>{ms}</span>
-          </div>
-        ))}
+        <div className="meta" style={{ marginBottom: 8 }}>Up or down, last 60 days</div>
+        <Uptime warn={a.h === 'warn' ? [57, 58, 59] : []} bad={a.h === 'down' ? [59] : []} />
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button className="btn primary" onClick={() => { setTest('run'); setTimeout(() => setTest('ok'), 1600) }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={test} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              {test === 'run' ? <><Loader2 size={14} className="spin" /> Testing…</> : test === 'ok' ? <><Check size={14} /> Connected · {a.h === 'warn' ? '3.7 s' : '210 ms'}</> : <><RefreshCw size={14} /> Test connection</>}
+              {test === 'run' ? <><Loader2 size={14} className="spin" /> Testing…</> : test === 'ok' ? <><Check size={14} /> Connected</> : <><RefreshCw size={14} /> Test connection</>}
             </motion.span>
           </AnimatePresence>
         </button>

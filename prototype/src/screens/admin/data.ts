@@ -38,7 +38,7 @@ export const APIS: Api[] = [
   { id: 'members', name: 'Membership directory', cat: 'CII systems', dir: 'In', h: 'ok', p95: 310, err: 0.1, calls: 1240, last: '3 min ago', note: 'Validates membership numbers before company seats switch on', spark: S(300) },
   { id: 'bedrock', name: 'Amazon Bedrock', cat: 'AI', dir: 'Out', h: 'ok', p95: 2300, err: 0.2, calls: 62110, last: 'Live', note: 'Mumbai region (ap-south-1)', spark: S(2200) },
   { id: 'search', name: 'Vector search (OpenSearch)', cat: 'AI', dir: 'Out', h: 'ok', p95: 140, err: 0, calls: 88400, last: 'Live', spark: S(130) },
-  { id: 'razorpay', name: 'Razorpay', cat: 'Payments', dir: 'Both', h: 'ok', p95: 620, err: 0.4, calls: 312, last: '18 min ago', note: 'Webhooks: 41 payments, 3 failed mandates today', spark: S(600) },
+  { id: 'razorpay', name: 'Razorpay', cat: 'Payments', dir: 'Both', h: 'ok', p95: 620, err: 0.4, calls: 312, last: '18 min ago', note: 'Payments and auto-pay webhooks', spark: S(600) },
   { id: 'ses', name: 'Email (Amazon SES)', cat: 'Messaging', dir: 'Out', h: 'ok', p95: 210, err: 0.3, calls: 4620, last: '1 min ago', note: 'ask@ciiai.in inbound + intros + digests', spark: S(200) },
   { id: 'wa', name: 'WhatsApp Business', cat: 'Messaging', dir: 'Both', h: 'ok', p95: 480, err: 0.6, calls: 9310, last: 'Live', note: 'Access token expires in 9 days', spark: S(460) },
   { id: 'tg', name: 'Telegram bot', cat: 'Messaging', dir: 'Both', h: 'ok', p95: 260, err: 0.1, calls: 1180, last: 'Live', spark: S(250) },
