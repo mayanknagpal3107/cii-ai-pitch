@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { LayoutDashboard, Activity, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart, ScrollText, TrendingUp, Clapperboard, FileText, FileCheck2 } from 'lucide-react'
+import { LayoutDashboard, Cpu, Database, Plug, Gem, Users, ShieldCheck, ArrowLeft, Search, AlertTriangle, ArrowRight, Check, Clock, Menu, X, BarChart3, MessageSquareHeart, ScrollText, TrendingUp, Clapperboard, FileText, FileCheck2 } from 'lucide-react'
 import type { Route } from '../../App'
 import { ease, spring, stagger, rise } from '../../ui/kit'
 import { readBots, saveBots, type CustomBot } from '../../ui/BotBuilder'
 import { Head, Kpi, Dot, Bars, Spark, Pill } from './ui'
 import { SOURCES, APIS, SERVICES } from './data'
-import Platform, { Models } from './Platform'
+import { Models } from './Platform'
 import Sources from './Sources'
 import Integrations from './Integrations'
 import Revenue from './Revenue'
@@ -19,11 +19,10 @@ import Insights from './Insights'
 import Pages from './Pages'
 import Consent from './Consent'
 
-export type Tab = 'usage' | 'feedback' | 'prompts' | 'conversion' | 'insights' | 'pages' | 'consent' | 'overview' | 'platform' | 'models' | 'sources' | 'apis' | 'plans' | 'members' | 'review'
+export type Tab = 'usage' | 'feedback' | 'prompts' | 'conversion' | 'insights' | 'pages' | 'consent' | 'overview' | 'models' | 'sources' | 'apis' | 'plans' | 'members' | 'review'
 const TABS: { id: Tab; l: string; I: typeof Gem; g?: string }[] = [
   { id: 'overview', l: 'Overview', I: LayoutDashboard },
-  { id: 'platform', l: 'Health and uptime', I: Activity, g: 'Platform' },
-  { id: 'models', l: 'Models and routing', I: Cpu },
+  { id: 'models', l: 'Models and routing', I: Cpu, g: 'Platform' },
   { id: 'prompts', l: 'Prompts', I: ScrollText },
   { id: 'sources', l: 'Data sources', I: Database, g: 'Data' },
   { id: 'apis', l: 'Integrations', I: Plug },
@@ -101,7 +100,6 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease }}>
               {tab === 'overview' && <Overview open={open} />}
-              {tab === 'platform' && <Platform />}
               {tab === 'models' && <Models />}
               {tab === 'sources' && <Sources />}
               {tab === 'apis' && <Integrations />}
@@ -165,7 +163,7 @@ function Overview({ open }: { open: (t: Tab) => void }) {
         <motion.div variants={rise} className="card card-pad" style={{ boxShadow: 'none' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
             <div style={{ flex: 1 }}><div className="h3">Systems</div><div className="meta">Live status of each part of CII AI</div></div>
-            <button className="btn ghost sm" onClick={() => open('platform')}>Details</button>
+            <a className="btn ghost sm" href="#status" target="_blank" rel="noopener">Status page ↗</a>
           </div>
           {SERVICES.map(s => (
             <div key={s.n} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderTop: '1px solid var(--line-2)', fontSize: 13 }}>

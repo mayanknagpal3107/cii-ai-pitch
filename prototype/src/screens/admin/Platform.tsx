@@ -5,7 +5,7 @@ import { rise, stagger, ease } from '../../ui/kit'
 import { Head, Kpi, Uptime, Dot, Pill, Spark, Toggle, Modal, Field, Table, Row } from './ui'
 import { SERVICES, MODELS, TASKS, PROMPTS } from './data'
 
-export default function Platform() {
+export default function Platform({ kicker = 'Admin · Platform' }: { kicker?: string }) {
   const [maint, setMaint] = useState([
     { t: 'Search index upgrade', w: 'Sat 20 Dec, 01:00–02:00 IST', who: 'Members see a banner; answers keep working', state: 'Scheduled' },
     { t: 'Ingestion workers restarted', w: 'Mon 15 Dec, 13:42 IST', who: 'Tenders delayed 20 min', state: 'Done' },
@@ -15,7 +15,7 @@ export default function Platform() {
   const [flags, setFlags] = useState({ 'Voice mode (Hindi and English)': true, 'WhatsApp and Telegram': true, 'Cross-chat memory': false, 'Browser extension': true, 'Make your own bot': true })
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
-      <Head k="Admin · Platform" t="Health and uptime" d="Is CII AI up, is it fast, and what is changing. CII sees this live, not in a monthly report."
+      <Head k={kicker} t="Health and uptime" d="Is CII AI up, is it fast, and what is changing. CII sees this live, not in a monthly report."
         right={<button className="btn primary" onClick={() => setAdd(true)}><CalendarClock size={14} /> Schedule maintenance</button>} />
       <motion.div variants={rise} className="adm-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr))', marginBottom: 16 }}>
         <Kpi l="Uptime, last 30 days" v={99.96} dec={2} s="%" d="Target 99.9%" />
