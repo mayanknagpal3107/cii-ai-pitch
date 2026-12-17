@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { ThumbsDown, ThumbsUp, Lightbulb, Bug, Search, MessageSquare, Smartphone, Mail, Globe, ChevronDown } from 'lucide-react'
 import { stagger, rise, spring, ease } from '../../ui/kit'
-import { Head, Kpi, Spark, Pill, type Health } from './ui'
+import { Head, Kpi, Spark, Pill, type Health, AnalyticsNote } from './ui'
 
 /* Member feedback: thumbs on answers, comments, feature requests and bug reports, from every channel. Fictional members. */
 type Kind = 'Bad answer' | 'Good answer' | 'Feature request' | 'Bug' | 'Missing content'
@@ -36,6 +36,7 @@ export default function Feedback() {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
       <Head k="Admin · Insights" t="Feedback" d="Every thumbs-down, comment and request from members, from the app, WhatsApp and email, in one inbox." />
+      <AnalyticsNote />
       <motion.div variants={rise} className="adm-grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0,1fr))', marginBottom: 12 }}>
         <Kpi l="Answers rated" v={4812} d="7.1% of all answers" tone="var(--mute)" />
         <Kpi l="Thumbs up" v={87} s="%" d="+4 pts this month" spark={[78, 80, 79, 82, 84, 85, 86, 87]} />

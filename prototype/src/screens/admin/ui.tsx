@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Check, Search, Upload, FileText } from 'lucide-react'
+import { X, Check, Search, Upload, FileText, BarChart3 } from 'lucide-react'
 import { NumberRoll, ease, spring } from '../../ui/kit'
 
 export type Health = 'ok' | 'warn' | 'down' | 'paused' | 'new'
@@ -191,5 +191,15 @@ export function FilePick({ label, files, set, multi }: { label: string; files: s
       {files.length === 0 && <span className="muted" style={{ fontSize: 12.5 }}>No file chosen</span>}
       {files.map(f => <span key={f} className="chip" style={{ height: 24, fontSize: 12 }}><FileText size={11} /> {f}<button aria-label={'Remove ' + f} onClick={() => set(files.filter(x => x !== f))}><X size={11} /></button></span>)}
     </div>
+  )
+}
+
+/** Note on Insights screens: the numbers come from a dedicated analytics tool, not built by hand. */
+export function AnalyticsNote() {
+  return (
+    <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="card" style={{ boxShadow: 'none', padding: '10px 14px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10, background: '#f3f7ff', borderColor: '#cfdcf5', fontSize: 13 }}>
+      <BarChart3 size={15} color="var(--cii)" style={{ flex: 'none' }} />
+      <span><b style={{ fontWeight: 500 }}>We will use an analytics tool for Insights.</b> <span className="muted">These charts and numbers will come from a dedicated product analytics tool connected to CII AI. What you see here shows the views it will give you.</span></span>
+    </motion.div>
   )
 }

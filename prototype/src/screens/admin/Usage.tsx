@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Download, Bookmark, TrendingUp, TrendingDown, X, Check } from 'lucide-react'
 import { stagger, rise, ease } from '../../ui/kit'
-import { Head, Kpi, Bars, Spark } from './ui'
+import { Head, Kpi, Bars, Spark, AnalyticsNote } from './ui'
 
 /* Usage analytics. Every number is sample data and moves with the segment filters,
    so CII can slice by any combination of plan, member type, region, sector and channel. */
@@ -68,6 +68,7 @@ export default function Usage() {
           <button className="btn ghost" onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 2000) }}>{saved ? <><Check size={14} /> Segment saved</> : <><Bookmark size={14} /> Save segment</>}</button>
           <button className="btn ghost"><Download size={14} /> Export CSV</button>
         </div>} />
+      <AnalyticsNote />
 
       {/* segment builder */}
       <motion.div variants={rise} className="card" style={{ padding: 14, boxShadow: 'none', marginBottom: 14, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>

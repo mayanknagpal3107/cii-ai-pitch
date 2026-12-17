@@ -58,7 +58,7 @@ export default function Admin({ go }: { go: (r: Route) => void }) {
         </div>
         {TABS.map(t => (
           <div key={t.id}>
-            {t.g && <div className="s-label">{t.g}</div>}
+            {t.g && <div className="s-label">{t.g}{t.g === 'Insights' && <span style={{ textTransform: 'none', letterSpacing: 0, opacity: .7 }}> · via analytics tool</span>}</div>}
             <button className={'adm-nav' + (tab === t.id ? ' on' : '')} onClick={() => open(t.id)}>
               {tab === t.id && <motion.span layoutId="adm-pill" className="pill" transition={spring} />}
               <t.I size={16} strokeWidth={1.8} /><span>{t.l}</span>

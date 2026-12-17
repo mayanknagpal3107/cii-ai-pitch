@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Clock, Gift, Send, ArrowRight, Zap, Mail, Smartphone, MessageSquare } from 'lucide-react'
 import { stagger, rise, spring, ease } from '../../ui/kit'
-import { Head, Kpi, Table, Row, Toggle, Modal, Field, SearchBox, useToast } from './ui'
+import { Head, Kpi, Table, Row, Toggle, Modal, Field, SearchBox, useToast, AnalyticsNote } from './ui'
 
 /* Trial to paid: the funnel, cohorts, what converters do differently, trials about to end, and the nudges that run automatically.
    Also what happens when a trial ends without payment (drop to Free, or pause). Sample numbers, fictional members. */
@@ -59,6 +59,7 @@ export default function Conversion() {
   return (
     <motion.div variants={stagger} initial="hidden" animate="show">
       <Head k="Admin · Insights" t="Trial to paid conversion" d="Where trial members drop off, what the ones who pay do differently, and who to help before their trial ends." />
+      <AnalyticsNote />
       <motion.div variants={rise} className="adm-grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0,1fr))', marginBottom: 12 }}>
         <Kpi l="Trials started · 30 days" v={1512} d="+14% on last month" spark={[980, 1040, 1120, 1210, 1300, 1420, 1512]} />
         <Kpi l="Trial to paid" v={20.6} dec={1} s="%" d="+3.1 pts · goal 25%" spark={[14, 15.2, 16.8, 17.5, 18.9, 19.7, 20.6]} />
