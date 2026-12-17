@@ -322,5 +322,16 @@ function route(){
 addEventListener('hashchange',route);route();
 }
 </script>
+<!-- phone-only notice: mobile version not optimised yet (dismissed once per visit) -->
+<style>
+#mnotice{position:fixed;left:10px;right:10px;bottom:calc(var(--mn-b,16px) + env(safe-area-inset-bottom));z-index:9999;display:none;align-items:flex-start;gap:10px;padding:11px 8px 11px 12px;border-radius:14px;background:#0c1a33;color:#dfe6f3;font:12.5px/1.45 'Google Sans',Inter,system-ui,sans-serif;box-shadow:0 14px 36px -10px rgba(10,20,40,.45);opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
+#mnotice.on{opacity:1;transform:none}#mnotice b{color:#fff;font-weight:500}
+#mnotice button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:#9fb0cf;font-size:18px;line-height:1;cursor:pointer;flex:none}
+@media (max-width:860px){#mnotice{display:flex}}
+</style>
+<div id="mnotice" role="status"><span style="flex:1"><b>Mobile version not optimised yet.</b> Some sections may look off on a phone. For the full experience, open this on a laptop or desktop.</span><button type="button" aria-label="Dismiss notice">&times;</button></div>
+<script>(function(){var n=document.getElementById('mnotice');if(!n)return;if(sessionStorage.getItem('cii-mobile-notice')||!matchMedia('(max-width:860px)').matches){n.remove();return}
+if(document.querySelector('.dock'))n.style.setProperty('--mn-b','96px');setTimeout(function(){n.classList.add('on')},1200);
+n.querySelector('button').onclick=function(){sessionStorage.setItem('cii-mobile-notice','1');n.classList.remove('on');setTimeout(function(){n.remove()},400)}})();</script>
 </body>
 </html>

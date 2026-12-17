@@ -30,7 +30,7 @@ export default function Platform({ kicker = 'Admin · Platform' }: { kicker?: st
           <span className="meta">Green operational · amber degraded · red outage</span>
         </div>
         {SERVICES.map((s, i) => (
-          <motion.div key={s.n} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.04 }} className="adm-row" style={{ gridTemplateColumns: '220px minmax(0,1fr) 70px 80px' }}>
+          <motion.div key={s.n} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.04 }} className="adm-row svc-row" style={{ gridTemplateColumns: '220px minmax(0,1fr) 70px 80px' }}>
             <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Dot h={s.h} pulse={s.h !== 'ok'} /><span><span style={{ display: 'block', fontWeight: 500 }}>{s.n}</span><span className="muted ell" style={{ fontSize: 11.5, display: 'block' }}>{s.d}</span></span></span>
             <Uptime bad={s.bad} warn={s.warn} />
             <span className="meta" style={{ textAlign: 'right' }}>{s.up}%</span>

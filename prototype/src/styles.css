@@ -552,3 +552,24 @@ input, textarea { font: inherit; color: inherit; }
   .ext-trust { grid-template-columns: 1fr; }
   .ext-tab { width: 160px; }
 }
+
+/* ---------- standalone pages (#status, #integrations) on phones ---------- */
+@media (max-width: 860px) {
+  .solo-top { flex-wrap: wrap; gap: 8px 10px !important; padding: calc(10px + env(safe-area-inset-top)) 14px 10px !important; }
+  .solo-top .solo-title { flex: 1 1 calc(100% - 44px) !important; }
+  .solo-top .solo-title .meta { display: none; }
+  .solo .adm-page { padding: 18px 14px 60px !important; }
+}
+/* any full-page screen without its own scroller (sign-in, sign-up) can still scroll on short phones */
+@media (max-width: 860px) { #root { overflow-y: auto; -webkit-overflow-scrolling: touch; } }
+@media (max-width: 640px) {
+  .svc-row { grid-template-columns: minmax(0, 1fr) auto auto !important; row-gap: 8px !important; }
+  .svc-row > :nth-child(2) { grid-column: 1 / -1; order: 5; }
+}
+
+/* ---------- phone-only "not optimised yet" notice ---------- */
+.m-notice { position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: flex-start; gap: 10px; padding: 11px 8px 11px 12px; border-radius: 14px; background: #0c1a33; color: #dfe6f3; font-size: 12.5px; line-height: 1.45; box-shadow: 0 14px 36px -10px rgba(10,20,40,.45); }
+.m-notice b { color: #fff; }
+.m-notice-ic { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.1); display: grid; place-items: center; flex: none; color: #fff; }
+.m-notice-x { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #9fb0cf; }
+.m-notice-x:hover { background: rgba(255,255,255,.08); color: #fff; }
